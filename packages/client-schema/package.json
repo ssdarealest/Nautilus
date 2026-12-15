@@ -1,0 +1,8 @@
+{
+  "name": "@nautilus/client-schema",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@nautilus/crypto": "workspace:*"
+  }
+}
