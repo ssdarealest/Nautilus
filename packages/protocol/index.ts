@@ -1,4 +1,4 @@
-import { check, day, money, localDay } from '../shared/index.ts'
+import { check, day, money, localDay, plain } from '../shared/index.ts'
 
 export const categories = ['Ăn uống','Đi lại','Hóa đơn','Mua sắm','Giải trí','Sức khỏe','Học tập','Khác']
 export const unknown = 'Chưa phân loại'
@@ -6,13 +6,20 @@ export const incomes = ['Lương','Thưởng','Trợ cấp','Thu khác']
 export type Kind = 'in' | 'out'
 export type Entry = {
   id: string, amount: number, kind: Kind, note: string, category: string, date: string,
-  time: string, source: 'manual'|'voice'|'receipt', confirmed: boolean, bill?: string
+  time: string, source: 'manual'|'voice'|'receipt', confirmed: boolean, bill?: string, wallet?:string
 }
 export type Goal = { id: string, name: string, target: number, due: string, saved: number }
 export type Bill = { id: string, name: string, amount: number, due: number }
+export type Wallet = {id:string, name:string, opening:number}
+export type Move = {id:string, from:string, to:string, date:string, amount:number}
+export type Schedule = {
+  id:string, note:string, amount:number, category:string, kind:Kind, wallet:string,
+  start:string, next:string, cycle:'week'|'month', paused:boolean
+}
 export type Book = {
   opening: number, salary: number, limits: Record<string, number>, entries: Entry[],
-  goals: Goal[], bills: Bill[], learned: Record<string,string>
+  goals: Goal[], bills: Bill[], learned: Record<string,string>,
+  wallets?: Wallet[], moves?: Move[], schedules?: Schedule[], history?: Record<string,Record<string,number>>
 }
 export function newBook(opening: string, salary: string, limits: Record<string,number>): Book {
   const book = {opening: money(opening,true), salary: money(salary,true),
@@ -41,12 +48,42 @@ export function validate(b: Book, today = localDay()) {
     check(categories.includes(category),'Danh mục không hợp lệ.')
     amount(limit)
   }
+  const wallets = new Set(['main'])
+  const names = new Set(['tien mat'])
+  for (const wallet of b.wallets || []) {
+    const name=plain(wallet.name)
+    check(name && wallet.name.length<=40 && !names.has(name) && wallet.id!=='main','Tên ví trống hoặc trùng.')
+    names.add(name)
+    wallets.add(wallet.id)
+    amount(wallet.opening,true)
+  }
+  for (const move of b.moves || []) {
+    check(wallets.has(move.from) && wallets.has(move.to) && move.from!==move.to,'Kiểm tra ví nguồn và ví nhận.')
+    check(day(move.date)<=day(today),'Ngày chuyển ví không hợp lệ.')
+    amount(move.amount)
+  }
+  for (const [key,limits] of Object.entries(b.history||{})) {
+    check(day(key+'-01')<=day(today),'Tháng ngân sách không hợp lệ.')
+    for (const [cat,n] of Object.entries(limits)) {
+      check(categories.includes(cat),'Danh mục không hợp lệ.')
+      amount(n)
+    }
+  }
+  for (const r of b.schedules || []) {
+    check(['week','month'].includes(r.cycle) && day(r.start)<=day(r.next) &&
+      typeof r.paused==='boolean' && r.note.trim() && r.note.length<=160 &&
+      wallets.has(r.wallet) && ['in','out'].includes(r.kind) && choices(r.kind).includes(r.category),'Lịch ghi sổ không hợp lệ.')
+    amount(r.amount)
+  }
   const ids = new Set<string>()
-  for (const row of [...b.entries,...b.goals,...b.bills]) {
+  for (const row of [...b.entries,...b.goals,...b.bills,...b.wallets||[],...b.moves||[],...b.schedules||[]]) {
     check(typeof row.id === 'string' && /^[\w-]{1,64}$/.test(row.id) && !ids.has(row.id),'Mã bản ghi không hợp lệ hoặc bị trùng.')
     ids.add(row.id)
   }
-  for (const e of b.entries) validateEntry(e,today)
+  for (const e of b.entries) {
+    validateEntry(e,today)
+    check(wallets.has(e.wallet??'main'),'Không tìm thấy ví của giao dịch.')
+  }
   for (const item of [...b.goals,...b.bills]) {
     check(item.name.trim() && item.name.length <= 70,'Hãy kiểm tra tên mục tiêu hoặc hóa đơn.')
   }
