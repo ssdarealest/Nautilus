@@ -1,3 +1,7 @@
+import {accrue,balances,changeLimits,signature,nextDate,transfer} from '/packages/finance/planning.js'
+import {answer,drafts} from '/packages/finance/conversation.js'
+import {walletPanel,walletForm,moveForm,chat,exchange,filtered,review,scheduleForm} from './planning.js'
+import {downloadRows,readRows} from './exchange.js'
 import {read,save} from '/packages/client-schema/storage.js'
 import {derive,salt,unlock} from '/packages/crypto/vault.js'
 import {categories,unknown,validate,newBook} from '/packages/protocol/index.js'
@@ -13,7 +17,7 @@ import {esc} from './ui.js'
 
 const app=document.querySelector('#app'), dialog=document.querySelector('#modal')
 const status=document.querySelector('#toast')
-const state={page:'home',unit:'month',offset:0,filter:false,demo:false,deferred:new Set()}
+const state={max:50,search:{},dark:localStorage.getItem('theme')==='dark',page:'home',unit:'month',offset:0,filter:false,demo:false,deferred:new Set()}
 let book, packet, key, draft, controller, idle, toastTimer, busy=false, today=localDay()
 const id=()=>crypto.randomUUID()
 function toast(message) {
@@ -23,6 +27,7 @@ function toast(message) {
 }
 function render() {
   today=localDay()
+  document.documentElement.classList.toggle('dark',state.dark)
   app.innerHTML=book?view(book,today,state):locked()
 }
 function hide() {
@@ -44,6 +49,7 @@ function lock() {
   clearTimeout(idle)
   status.textContent=''
   state.deferred.clear()
+  state.search={}
   key=null
   book=null
   state.page='home'
@@ -55,12 +61,24 @@ function active() {
   idle=setTimeout(()=>{ if (busy) active(); else lock() },600000)
 }
 for (const event of ['pointerdown','keydown','scroll']) window.addEventListener(event,active,{passive:true})
-setInterval(()=>{ if (book && today!==localDay()) render() },30000)
-document.addEventListener('visibilitychange',()=>{if (!document.hidden && book && today!==localDay()) render()})
+function due(b) {
+  return b.schedules?.some(r=>!r.paused && r.next<=localDay())
+}
+function rollover() {
+  if (book && !busy && !dialog.open && today!==localDay()) {
+    if (due(book)) run(()=>commit(structuredClone(book)))
+    else render()
+  }
+}
+setInterval(rollover,30000)
+document.addEventListener('visibilitychange',()=>{if (!document.hidden) rollover()})
 dialog.addEventListener('cancel',e=>{e.preventDefault(); if (!busy) hide()})
 
 async function commit(next,sessionKey=key,seed=packet?.seed) {
   validate(next)
+  const posted=due(next)?accrue(next,localDay()):null
+  if (posted) validate(next)
+  balances(next)
   available(next)
   if (sessionKey) {
     packet=await save(next,sessionKey,seed,packet)
@@ -72,6 +90,7 @@ async function commit(next,sessionKey=key,seed=packet?.seed) {
   book=next
   hide()
   render()
+  if (posted) toast('Theo lịch · Đã ghi '+posted.added+' khoản, bỏ qua '+posted.skipped+' khoản trùng.')
 }
 async function run(job) {
   if (busy) return
@@ -103,10 +122,29 @@ async function capture(file) {
   submit.disabled=true
   try {
     const row=await (file?receipt(file):voice(signal))
-    if (!signal.aborted) openEntry(row)
+    if (!signal.aborted) {
+      if (!file && /[,;]\s+|\s+(và|va|rồi|roi)\s+/iu.test(row.transcript)) {
+        return showRows(drafts(book,row.transcript,localDay(),'voice'),true)
+      }
+      openEntry(row)
+    }
   } catch (err) {
     if (!signal.aborted) message.textContent=err.message
   } finally { submit.disabled=false }
+}
+function showRows(rows,editable) {
+  show('Kiểm tra trước khi lưu',review(book,rows,editable),{rows,editable})
+}
+function ask(text) {
+  const q=text.trim()
+  check(q,'Hãy nhập câu hỏi hoặc giao dịch.')
+  if (/\d/.test(q) && !/\?|bao nhiêu|tại sao|tháng trước|đầu tư|otp|mật khẩu|chuyển tiền/i.test(q))
+    return showRows(drafts(book,q,localDay()),true)
+  const messages=[...(draft.messages||[]),[q,answer(book,q,localDay())]].slice(-8)
+  show('Trợ lý Nautilus',chat(messages),{messages})
+  const log=dialog.querySelector('.chat')
+  log.scrollTop=log.scrollHeight
+  dialog.querySelector('input').focus()
 }
 function backup() {
   const url=URL.createObjectURL(new Blob([JSON.stringify(packet)],{type:'application/octet-stream'}))
@@ -124,6 +162,8 @@ document.addEventListener('click',e=>{
   if (!book) return
   if (['home','entries','budget','goals','reports'].includes(a)) {
     state.filter=a==='entries' && !!button.closest('.notice')
+    state.search={}
+    state.max=50
     state.page=a
     state.offset=0
     hide()
@@ -132,6 +172,29 @@ document.addEventListener('click',e=>{
     return
   }
   switch(a) {
+    case 'theme':
+      state.dark=!state.dark
+      localStorage.setItem('theme',state.dark?'dark':'light')
+      break
+    case 'assistant': return show('Trợ lý Nautilus',chat())
+    case 'ask': return run(()=>ask(ref))
+    case 'wallets': return show('Ví của tôi',walletPanel(book))
+    case 'wallet': return show('Thêm ví',walletForm())
+    case 'move': return show('Chuyển giữa các ví',moveForm(book))
+    case 'schedule': return show('Giao dịch định kỳ',scheduleForm(book))
+    case 'stop-schedule': case 'undo-move':
+      return show('Xác nhận xóa',form('delete',a==='stop-schedule'?'<p>Chỉ xóa lịch, giữ các giao dịch đã ghi.</p>':'<p>Hoàn lại số dư giữa hai ví trong sổ.</p>','Xóa'),{group:a==='stop-schedule'?'schedules':'moves',id:ref})
+    case 'toggle-schedule': return run(async()=>{
+      const next=structuredClone(book)
+      const r=next.schedules.find(s=>s.id===ref)
+      r.paused=!r.paused
+      if (!r.paused) while (r.next<localDay()) r.next=nextDate(r)
+      await commit(next)
+    })
+    case 'exchange': return show('CSV và Excel',exchange(filtered(book,state).length))
+    case 'export': return run(()=>downloadRows(book,filtered(book,state),ref))
+    case 'reset': state.search={};state.filter=false;state.max=50;break
+    case 'more': state.max+=50;break
     case 'create': return show('Tạo sổ cá nhân',profile(null,false,true))
     case 'restore': return show('Khôi phục từ bản sao',restore())
     case 'backup': return backup()
@@ -179,9 +242,18 @@ document.addEventListener('input',e=>{
     e.target.removeAttribute('aria-invalid')
     f.querySelector('.error').textContent=''
   }
-  if (f?.dataset.type!=='entry') return
+  if (f?.dataset.type==='review') {
+    if (e.target.name!=='confirm') f.elements.confirm.checked=false
+    if (e.target.name.startsWith('kind')) {
+      const i=e.target.name.slice(4)
+      f.elements['category'+i].innerHTML=options(e.target.value,classify(book,e.target.value,f.elements['note'+i].value))
+    }
+    return
+  }
+  if (!['entry','schedule'].includes(f?.dataset.type)) return
+  if (!['duplicate','confirm'].includes(e.target.name)) f.querySelector('[data-duplicate]')?.remove()
   const el=f.elements
-  if (e.target.name!=='confirm' && el.confirm) el.confirm.checked=false
+  if (!['duplicate','confirm'].includes(e.target.name) && el.confirm) el.confirm.checked=false
   if (e.target.name==='category') f.dataset.custom='1'
   if (e.target.name==='kind') f.dataset.custom=''
   if (!f.dataset.custom && ['note','kind'].includes(e.target.name) && !draft.bill) {
@@ -217,6 +289,15 @@ document.addEventListener('submit',e=>{
   if (f.querySelector('button.primary')?.disabled) return
   run(async()=>{
     const d=Object.fromEntries(new FormData(f))
+    if (type==='search') {
+      check(!d.from || !d.to || d.from<=d.to,'Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.')
+      state.search=d
+      state.max=50
+      render()
+      return
+    }
+    if (type==='chat') return ask(d.query)
+    if (type==='import') return showRows(await readRows(book,d.file),false)
     if (type==='unlock' || type==='restore') {
       if (type==='restore') check(d.backup.size<25000000,'Bản sao quá lớn.')
       const source=type==='restore'?JSON.parse(await d.backup.text()):await read()
@@ -227,8 +308,9 @@ document.addEventListener('submit',e=>{
         state.page='home'
         await commit(session.book,session.key,source.seed)
       } else {
-        key=session.key
         packet=source
+        if (due(session.book)) return commit(session.book,session.key,source.seed)
+        key=session.key
         book=session.book
         active()
         render()
@@ -247,20 +329,51 @@ document.addEventListener('submit',e=>{
     const next=structuredClone(book)
     const ref=draft.id
     let message='Đã cập nhật sổ.'
-    if (type==='set-limit') {
+    if (type==='wallet') {
+      next.wallets??=[]
+      next.wallets.push({id:id(),name:d.name.trim(),opening:money(d.opening,true)})
+      await commit(next)
+      return show('Ví của tôi',walletPanel(book))
+    } else if (type==='move') {
+      transfer(next,d.from,d.to,money(d.amount),localDay())
+      await commit(next)
+      return show('Ví của tôi',walletPanel(book))
+    } else if (type==='schedule') {
+      check(d.start>=localDay(),'Chọn ngày bắt đầu từ hôm nay.')
+      next.schedules??=[]
+      next.schedules.push({id:id(),note:d.note.trim(),amount:money(d.amount),wallet:d.wallet,kind:d.kind,
+        category:d.category,cycle:d.cycle,start:d.start,next:d.start,paused:false})
+      return commit(next)
+    } else if (type==='review') {
+      check(d.confirm==='on','Vui lòng xác nhận trước khi lưu.')
+      const chosen=draft.rows.flatMap((r,i)=>{
+        if (!d['pick'+i]) return []
+        return [{...r,confirmed:true,...(draft.editable?{amount:money(d['amount'+i]),note:d['note'+i].trim(),
+          wallet:d['wallet'+i],category:d['category'+i],kind:d['kind'+i]}:{})}]
+      })
+      check(chosen.length,'Chọn ít nhất một giao dịch để ghi.')
+      next.entries.push(...chosen)
+      message='Đã lưu '+chosen.length+' giao dịch.'
+    } else if (type==='set-limit') {
       check(categories.includes(draft.category),'Danh mục không hợp lệ.')
-      next.limits[draft.category]=money(d.limit)
+      changeLimits(next,{...next.limits,[draft.category]:money(d.limit)},localDay())
       message='Đã đặt hạn mức cho '+draft.category+'.'
     } else if (type==='profile') {
-      Object.assign(next,{opening:money(d.opening,true),salary:money(d.salary,true),limits:limits(d)})
+      Object.assign(next,{opening:money(d.opening,true),salary:money(d.salary,true)})
+      changeLimits(next,limits(d),localDay())
     } else if (type==='delete') {
       next[draft.group]=next[draft.group].filter(t=>t.id!==ref)
     } else if (type==='entry') {
       const row={id:ref||id(),note:d.note.trim(),date:d.date,time:d.time,kind:d.kind||'out',
-        category:d.category,amount:money(d.amount),source:draft.source||'manual',
+        wallet:d.wallet,category:d.category,amount:money(d.amount),source:draft.source||'manual',
         confirmed:d.confirm==='on',bill:draft.bill}
       if (row.bill) check(!next.entries.some(t=>t.id!==ref && t.bill===row.bill && t.date.startsWith(month(row.date))),
         'Hóa đơn này đã được ghi chi trong tháng.')
+      const sig=signature(row)
+      if (!ref && d.duplicate!=='on' && next.entries.some(t=>signature(t)===sig)) {
+        f.querySelector('.error').insertAdjacentHTML('beforebegin','<label data-duplicate class="confirm"><input type="checkbox" required name="duplicate">Đã có khoản tương tự trong ngày. Đây là giao dịch khác, vẫn ghi thêm.</label>')
+        return
+      }
       if (f.dataset.custom) learn(next,row.kind,row.note,row.category)
       if (ref) next.entries[next.entries.findIndex(t=>t.id===ref)]=row
       else next.entries.push(row)
@@ -277,6 +390,7 @@ document.addEventListener('submit',e=>{
       else group.push(row)
       if (type==='goal') check(available(next)>=Math.min(0,available(book)),'Số dư khả dụng không đủ.')
     } else return
+    if (available(next)<0 && available(next)<available(book)) message='Số dư khả dụng đang âm '+vnd(-available(next))+'. Hãy kiểm tra lại sổ.'
     await commit(next)
     toast(message)
   })
