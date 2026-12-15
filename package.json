@@ -2,7 +2,7 @@
   "name": "nautilus",
   "private": true,
   "type": "module",
-  "version": "1.0.0-mvp.1",
+  "version": "2.0.0-mvp.1",
   "packageManager": "pnpm@11.25.0",
   "engines": {
     "node": ">=24.12"
