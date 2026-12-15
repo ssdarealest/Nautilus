@@ -1,0 +1,17 @@
+{
+  "name": "@nautilus/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node ../../scripts/build.mjs"
+  },
+  "dependencies": {
+    "@nautilus/finance": "workspace:*",
+    "@nautilus/client-schema": "workspace:*",
+    "@nautilus/protocol": "workspace:*",
+    "@nautilus/crypto": "workspace:*",
+    "@nautilus/shared": "workspace:*",
+    "tesseract.js": "7.0.0",
+    "tesseract.js-core": "7.0.0"
+  }
+}
