@@ -1,3 +1,5 @@
+import {outlook,pace,recurring,search,filtered} from './planning.js'
+import {limitsAt,wallets} from '/packages/finance/planning.js'
 import {esc,btn,small,bar,badge,color,icon,brand,donut,empty} from './ui.js'
 import {available,reserved,period} from '/packages/finance/reports.js'
 import {advice,billStatus,budgetPercent} from '/packages/finance/assistant.js'
@@ -11,11 +13,12 @@ const when=(s,today)=>s===today?'Hôm nay':s===shift(today,-1)?'Hôm qua':shortD
 const link=(action,text)=>btn(action,text,'','link')
 export const options=(kind,cat)=>choices(kind).map(c=>`<option ${c===cat?'selected':''}>${c}</option>`).join('')
 
-function entries(rows,today,max) {
+function entries(rows,today,max,b) {
+  const names=new Map(wallets(b).map(w=>[w.id,w.name]))
   return [...rows].reverse().sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)).slice(0,max).map(e=>
     `<div class="transaction line">${badge(e.category)}
       <button class="plain detail" data-action="edit" data-id="${e.id}"><b>${esc(e.note)||e.category}</b>
-        <small>${when(e.date,today)} · ${e.time}</small></button>
+        <small>${when(e.date,today)} · ${e.time} · ${esc(names.get(e.wallet??'main'))}</small></button>
       <select data-correct="${e.id}" class="tag ${e.category===unknown?'flag':''}" aria-label="Đổi danh mục của ${esc(e.note)}">${options(e.kind,e.category)}</select>
       <strong class="${e.kind}">${e.kind==='in'?'+':'−'}${vnd(e.amount)}</strong>
     </div>`).join('')||empty('Chưa có giao dịch. Chọn “Thêm giao dịch” để ghi khoản đầu tiên.')
@@ -53,7 +56,7 @@ function plans(b,today) {
       <p>${g.saved===g.target?'Đã đạt mục tiêu':(g.due<today?'Quá hạn':'Hạn')+' · '+shortDate(g.due)}</p>
       ${bar(g.saved/g.target*100,'#0c9b86')}
       ${line(`<span>${vnd(g.saved)} / ${vnd(g.target)}</span>`,`<b>${Math.floor(g.saved/g.target*100)}%</b>`)}
-      ${g.saved<g.target?btn('fund','Ghi khoản để dành','plus','quiet',g.id):''}</div>`).join('')||empty('Thêm một mục tiêu để theo dõi tiến độ mỗi tháng.')}
+      ${pace(g,today)}${g.saved<g.target?btn('fund','Ghi khoản để dành','plus','quiet',g.id):''}</div>`).join('')||empty('Thêm một mục tiêu để theo dõi tiến độ mỗi tháng.')}
     <p>Tiền để dành giảm số dư khả dụng và không tính vào chi tiêu. Nautilus chỉ ghi sổ, không chuyển tiền.</p>
   </section><section>${heading('Hóa đơn định kỳ',btn('bill','Thêm','plus'))}
     ${b.bills.map(bill=>{
@@ -61,7 +64,7 @@ function plans(b,today) {
       return `<div class="plan">${line(`<h3>${esc(bill.name)}</h3>`,small('bill','Sửa hóa đơn','edit',bill.id))}
       <p>Ngày ${status.due} tháng này · ${vnd(bill.amount)}</p>
       ${status.paid?'<b class="in">Đã ghi chi tháng này</b>':btn('pay','Ghi nhận đã trả','bill','quiet',bill.id)}</div>`
-    }).join('')||empty('Thêm tiền điện, nước hoặc Internet để được nhắc trước 3 ngày.')}</section></div>`
+    }).join('')||empty('Thêm tiền điện, nước hoặc Internet để được nhắc trước 3 ngày.')}</section></div>${recurring(b)}`
 }
 function reports(b,today,{unit,offset}) {
   const p=period(b,today,unit,offset)
@@ -74,7 +77,8 @@ function reports(b,today,{unit,offset}) {
     <div class="stats">${line('Tổng thu','<b>'+vnd(p.income)+'</b>')}${line('Tổng chi','<b>'+vnd(p.expense)+'</b>')}${line('Chênh lệch','<b>'+vnd(p.net)+'</b>')}</div>
     <p>Chi tiêu ${p.delta?(p.delta>0?'tăng ':'giảm ')+vnd(Math.abs(p.delta)):'không đổi'}${p.percent===null?'':' ('+Math.abs(p.percent).toFixed(1)+'%)'} so với cả kỳ trước (${vnd(p.prior.expense)}).</p></section>
     ${donut(p)}</div>
-    <section>${heading('Giao dịch trong kỳ')}${entries(p.rows,today)}</section>`
+    ${unit==='month'?`<section>${heading('Hạn mức áp dụng trong kỳ')}<div class="stats">${Object.entries(limitsAt(b,p.start)).map(([c,n])=>line(c,vnd(p.by[c]||0)+' / '+vnd(n))).join('')||empty('Chưa đặt hạn mức.')}</div></section>`:''}
+    <section>${heading('Giao dịch trong kỳ')}${entries(p.rows,today,undefined,b)}</section>`
 }
 export function view(b,today,state) {
   const {page,demo,filter}=state
@@ -84,13 +88,17 @@ export function view(b,today,state) {
   const setup=visible.find(a=>a.type==='setup')
   const first=alerts.find(a=>a.type!=='setup')
   const review=b.entries.filter(e=>e.category===unknown)
+  const matches=page==='entries'?filtered(b,state):[]
   const now=month(today).split('-')
   const content={
-    home:()=>`<div class="columns"><div class="stack">${balance(b,p)}
-      <section>${heading('Giao dịch gần đây',link('entries','Xem tất cả'))}${entries(b.entries,today,5)}</section></div>
+    home:()=>`<div class="columns"><div class="stack">${balance(b,p)}${outlook(b,today)}
+      <section>${heading('Giao dịch gần đây',link('entries','Xem tất cả'))}${entries(b.entries,today,5,b)}</section></div>
       <div class="stack">${donut(p)}${budgets(b,p,true)}</div></div>`,
     entries:()=>`<section>${heading('Sổ giao dịch',btn('filter',filter?'Xem tất cả':'Chưa phân loại ('+review.length+')','','quiet'))}
-      ${entries(filter?review:b.entries,today)}</section>`,
+      ${search(b,state.search)}
+      ${line('<p>'+matches.length+' giao dịch</p>',btn('exchange','Nhập / xuất','save','link'))}
+      ${matches.length?entries(matches,today,state.max,b):empty('Không có giao dịch phù hợp.')}
+      ${matches.length>state.max?btn('more','Xem thêm','','quiet full'):''}</section>`,
     budget:()=>`<div class="columns">${budgets(b,p,false)}<section><h2>Gợi ý ngân sách</h2>${notices(visible.filter(a=>a.action==='budget'||a.type==='setup'))}</section></div>`,
     reports:()=>reports(b,today,state),
     goals:()=>plans(b,today)
@@ -99,9 +107,10 @@ export function view(b,today,state) {
     <div class="foot">${btn('profile','Thiết lập','settings')}${demo?btn('create','Tạo sổ riêng','lock','primary'):btn('lock','Khóa sổ','lock')}</div></aside>
     <main>${demo?`<div class="demo"><span>Dữ liệu mẫu · Thay đổi sẽ mất khi tải lại</span>${link('create','Tạo sổ riêng →')}</div>`:''}
     <header><div><div class="mobile">${brand}</div><h1>${pages[page]}</h1>
-    <small>Tháng ${Number(now[1])}, ${now[0]} · ${demo?'Bản trải nghiệm V2':'Sổ cá nhân · V2'}</small></div>
+    <small>Tháng ${Number(now[1])}, ${now[0]} · ${demo?'Bản trải nghiệm V3':'Sổ cá nhân · V3'}</small></div>
     <div class="line actions"><div class="mobile">${small('profile','Thiết lập','settings')}</div><div class="notification">${small('alerts','Thông báo','bell')}${visible.length?'<i></i>':''}</div>
     ${btn('add','Thêm giao dịch','plus','primary')}</div></header>
+    <div class="shortcuts">${btn('wallets','Ví của tôi','budget')}${btn('assistant','Trợ lý','spark')}${btn('theme',state.dark?'Sáng':'Tối',state.dark?'sun':'moon')}</div>
     ${page==='home'&&first?notices([first]):''}
     ${page!=='budget'&&setup?notices([setup]):''}
     ${content[page]()}
