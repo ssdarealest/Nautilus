@@ -1,3 +1,4 @@
+import {walletField} from './planning.js'
 import {esc,btn,small,brand} from './ui.js'
 import {options} from './views.js'
 import {categories} from '/packages/protocol/index.js'
@@ -19,7 +20,7 @@ export const locked=()=>`<div class="locked"><section>${brand}<h1>Mở sổ cá 
 export function profile(b,demo,creating) {
   const limits=categories.map((cat,i)=>amount(cat,'limit'+i,b?.limits[cat],false)).join('')
   return form(creating?'create':'profile',`
-    <div class="split">${amount('Số dư ban đầu','opening',b?.opening)}${amount('Thu nhập mỗi tháng','salary',b?.salary)}</div>
+    <div class="split">${amount('Tiền mặt ban đầu','opening',b?.opening)}${amount('Thu nhập mỗi tháng','salary',b?.salary)}</div>
     <p>Nhập 0 nếu chưa có thu nhập. Chỉ khoản thu đã ghi sổ mới làm tăng số dư.</p>
     <h3>Hạn mức mỗi tháng</h3><div class="split">${limits}</div><p>Để trống nhóm bạn không muốn giới hạn.</p>
     ${creating?`<details><summary>Thêm mục tiêu đầu tiên</summary>${goalFields({},true)}</details>
@@ -44,7 +45,7 @@ export function transaction(b,t,editing) {
     <label>Loại giao dịch<select name="kind" ${t.bill?'disabled':''}><option value="out">Chi</option><option value="in" ${kind==='in'?'selected':''}>Thu</option></select></label>
     ${amount('Số tiền (₫)','amount',t.amount)}</div>
     ${field('Ghi chú','note',t.note,'maxlength="160" placeholder="Ví dụ, cà phê sáng"')}
-    <label>Danh mục<select name="category">${options(kind,category)}</select></label>
+    ${walletField(b,t.wallet)}<label>Danh mục<select name="category">${options(kind,category)}</select></label>
     <div class="split">${field('Ngày','date',t.date||localDay(),`type="date" max="${localDay()}" required`)}
     ${field('Giờ','time',t.time||localTime(),'type="time" required')}</div>
     ${review?'<label class="confirm"><input name="confirm" type="checkbox" required>Tôi đã kiểm tra số tiền, nội dung và ngày giờ.</label>':''}
