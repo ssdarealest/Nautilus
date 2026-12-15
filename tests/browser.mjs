@@ -133,8 +133,107 @@ try {
     assert.deepEqual(errors,[])
     console.log('PASS',width)
     await context.close()
+    await checkBudgetFlow(browser,width)
   }
 } finally {
   await browser?.close()
   server.kill()
+}
+
+// A fixed mid-month date makes the boundary test independent of the CI clock.
+async function checkBudgetFlow(browser,width) {
+  const context=await browser.newContext({viewport:{width,height:900},timezoneId:'Asia/Ho_Chi_Minh'})
+  const page=await context.newPage()
+  page.setDefaultTimeout(10000)
+  const errors=[]
+  page.on('pageerror',err=>errors.push(err.message))
+  await page.clock.setFixedTime(new Date('2026-12-15T04:00:00Z'))
+  await page.goto(url)
+  const action=(a,root=page)=>root.locator('[data-action="'+a+'"]:visible').first().click()
+  const field=name=>page.locator('dialog [name="'+name+'"]')
+  const dialog=page.locator('dialog')
+  const save=async()=>{
+    await page.locator('form .primary').click()
+    await dialog.waitFor({state:'hidden'})
+  }
+  const expense=async amount=>{
+    await action('add')
+    await field('note').fill('Cà phê')
+    await field('amount').fill(String(amount))
+    assert.equal(await field('category').inputValue(),'Ăn uống')
+  }
+  const balance=async expected=>assert.equal(await page.locator('.amount').textContent(),expected)
+  const pct=async expected=>assert.equal(await page.locator('.budget .line + .line b').textContent(),expected)
+
+  await action('create')
+  for (const [key,value] of Object.entries({opening:'100000',salary:'0',limit0:'100000',
+    pass:'synthetic-budget-tests',repeat:'synthetic-budget-tests'})) await field(key).fill(value)
+  await save()
+  await expense(50000)
+  await save()
+  await balance('50.000 ₫')
+  await pct('50%')
+  console.log('PASS TC01',width)
+
+  await action('profile')
+  await field('limit0').fill('')
+  await save()
+  await action('edit')
+  await field('amount').fill('50000')
+  await save()
+  await balance('50.000 ₫')
+  const offer=page.locator('main .limit-prompt')
+  assert.match(await offer.innerText(),/Bạn muốn đặt hạn mức cho Ăn uống/)
+  assert.equal(await page.locator('.budget').count(),0)
+  await action('later')
+  assert.equal(await offer.count(),0)
+  await action('alerts')
+  await action('set-limit',dialog)
+  await field('limit').fill('100000')
+  await save()
+  await pct('50%')
+  assert.equal(await offer.count(),0)
+  assert.equal(await page.locator('[data-correct]').count(),1)
+  console.log('PASS TC02',width)
+
+  await action('edit')
+  await action('remove')
+  await save()
+  await expense(-50000)
+  const error=page.getByRole('alert')
+  for (const bad of ['-50000','0','−50.000']) {
+    await field('amount').fill(bad)
+    await page.locator('form .primary').click()
+    assert.equal(await error.innerText(),'Số tiền phải lớn hơn 0.')
+    await balance('100.000 ₫')
+    assert.equal(await page.locator('[data-correct]').count(),0)
+  }
+  await action('close')
+  console.log('PASS TC03',width)
+
+  await action('profile')
+  await field('opening').fill('200000')
+  await save()
+  await expense(120000)
+  await save()
+  await balance('80.000 ₫')
+  await pct('120%')
+  assert.match(await page.locator('main .notice').innerText(),/tối đa 0 ₫/)
+  console.log('PASS TC04',width)
+
+  await action('edit')
+  await field('amount').fill('80000')
+  await save()
+  await balance('120.000 ₫')
+  await pct('80%')
+  assert.equal(await page.locator('main .notice').count(),0)
+  await expense(1)
+  await save()
+  await balance('119.999 ₫')
+  await pct('80,001%')
+  assert.match(await page.locator('main .notice').innerText(),/80,001%/)
+  assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
+  assert.deepEqual(errors,[])
+  console.log('PASS TC05 and 1 VND above threshold',width)
+  await context.close()
 }
