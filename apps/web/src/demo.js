@@ -19,5 +19,8 @@ export function sample(today) {
   b.entries.push({...b.entries[0],id:crypto.randomUUID(),date:month(today,-1)+'-08',amount:1840000,note:'Ăn uống tháng trước'})
   b.goals.push({id:'trip',name:'Du lịch Đà Lạt',target:5000000,saved:1500000,due:shift(today,75)})
   b.bills.push({id:'wifi',name:'Internet',amount:220000,due:Math.min(31,Number(today.slice(-2))+2)})
+  b.wallets=[{id:'bank',name:'Ngân hàng',opening:0}]
+  b.entries.find(e=>e.kind==='in').wallet='bank'
+  b.moves=[{id:'move',date:today,from:'bank',to:'main',amount:4000000}]
   return b
 }
