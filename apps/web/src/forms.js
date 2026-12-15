@@ -1,0 +1,58 @@
+import {esc,btn,small,brand} from './ui.js'
+import {options} from './views.js'
+import {categories} from '/packages/protocol/index.js'
+import {classify} from '/packages/finance/classify.js'
+import {localTime,localDay} from '/packages/shared/index.js'
+
+export const field=(label,name,value='',attrs='required')=>`<label>${label}<input name="${name}" value="${esc(value)}" ${attrs}></label>`
+const amount=(label,key,n='',required=true)=>field(label,key,n,'inputmode="numeric" placeholder="VND" '+(required?'required':''))
+const pass=()=>field('Mật khẩu riêng của sổ','pass','','type="password" minlength="10" required autocomplete="off"')
+const goalFields=(g={},optional=false)=>`${field('Tên mục tiêu','goalName',g.name,'maxlength="70" '+(optional?'':'required'))}
+  <div class="split">${amount('Số tiền mục tiêu','target',g.target,!optional)}
+  ${field('Thời hạn','due',g.due,'type="date" '+(optional?'':'required'))}</div>`
+export const form=(type,body,submit)=>`<form data-type="${type}" autocomplete="off">${body}
+  <div role="alert" class="error"></div><button class="primary full">${submit}</button></form>`
+export const modal=(title,body)=>`<div class="line spread"><h2 id="modalTitle">${title}</h2>${small('close','Đóng','close')}</div>${body}`
+export const locked=()=>`<div class="locked"><section>${brand}<h1>Mở sổ cá nhân</h1>
+  ${form('unlock',pass(),'Mở khóa')}<p>Dữ liệu sổ được mã hóa trên trình duyệt này. Không nhập mật khẩu ngân hàng hay OTP.</p></section></div>`
+
+export function profile(b,demo,creating) {
+  const limits=categories.map((cat,i)=>amount(cat,'limit'+i,b?.limits[cat],false)).join('')
+  return form(creating?'create':'profile',`
+    <div class="split">${amount('Số dư ban đầu','opening',b?.opening)}${amount('Thu nhập mỗi tháng','salary',b?.salary)}</div>
+    <p>Nhập 0 nếu chưa có thu nhập. Chỉ khoản thu đã ghi sổ mới làm tăng số dư.</p>
+    <h3>Hạn mức mỗi tháng</h3><div class="split">${limits}</div><p>Để trống nhóm bạn không muốn giới hạn.</p>
+    ${creating?`<details><summary>Thêm mục tiêu đầu tiên</summary>${goalFields({},true)}</details>
+    ${pass()}${field('Nhập lại mật khẩu','repeat','','type="password" required autocomplete="off"')}
+    <p>Dùng ít nhất 10 ký tự. Không thể khôi phục nếu quên mật khẩu. Dữ liệu chỉ lưu trong trình duyệt này. Không dùng mật khẩu ngân hàng.</p>`:''}`,creating?'Tạo sổ và mở':'Lưu thiết lập')+
+    (creating?btn('restore','Khôi phục bản sao','lock','full'):demo?'':btn('backup','Tải bản sao mã hóa','save','full')+btn('lock','Khóa sổ','lock','full'))
+}
+export function transaction(b,t,editing) {
+  const kind=t.kind||'out'
+  const review=t.source==='voice'||t.source==='receipt'
+  const category=t.category||classify(b,kind,t.note||'')
+  return form('entry',`
+    ${!editing&&!t.bill?`<div class="split">${btn('voice','Giọng nói','mic') }${btn('scan','Quét hóa đơn','camera')}</div>
+    <input type="file" accept="image/png,image/jpeg,image/webp" id="image" hidden><small role="status" id="capture"></small>`:''}
+    ${t.transcript?`<details><summary>Xem nội dung nhận diện</summary><pre>${esc(t.transcript)}</pre></details>`:''}
+    <div class="split">
+    <label>Loại giao dịch<select name="kind" ${t.bill?'disabled':''}><option value="out">Chi</option><option value="in" ${kind==='in'?'selected':''}>Thu</option></select></label>
+    ${amount('Số tiền (₫)','amount',t.amount)}</div>
+    ${field('Ghi chú','note',t.note,'maxlength="160" placeholder="Ví dụ, cà phê sáng"')}
+    <label>Danh mục<select name="category">${options(kind,category)}</select></label>
+    <div class="split">${field('Ngày','date',t.date||localDay(),`type="date" max="${localDay()}" required`)}
+    ${field('Giờ','time',t.time||localTime(),'type="time" required')}</div>
+    ${review?'<label class="confirm"><input name="confirm" type="checkbox" required>Tôi đã kiểm tra số tiền, nội dung và ngày giờ.</label>':''}
+    ${t.bill?'<p>Chỉ ghi nhận khoản đã thanh toán. Không gửi lệnh chuyển tiền.</p>':''}`,
+    review?'Xác nhận và lưu':'Lưu giao dịch')+(editing?btn('remove','Xóa giao dịch','','danger full'):'')
+}
+export function plan(type,t={}) {
+  const fields={
+    goal:()=>goalFields(t)+amount('Đã dành riêng','saved',t.saved??0),
+    fund:()=>`<p>${esc(t.name)} · Khoản này chỉ được đánh dấu trong sổ.</p>${amount('Số tiền để dành','amount')}`,
+    bill:()=>field('Tên hóa đơn','name',t.name,'required maxlength="70" placeholder="Ví dụ, tiền điện"')+
+      amount('Số tiền dự kiến','amount',t.amount)+field('Ngày hằng tháng','due',t.due,'type="number" min="1" max="31" required')
+  }
+  return form(type,fields[type](),'Lưu')+(t.id && type!=='fund'?btn('remove','Xóa','','danger full'):'')
+}
+export const restore=()=>form('restore','<label>Bản sao Nautilus<input type="file" required name="backup" accept=".nautilus"></label>'+pass(),'Khôi phục sổ')
