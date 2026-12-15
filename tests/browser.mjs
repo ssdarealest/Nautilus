@@ -118,7 +118,7 @@ try {
     await restored.getByText('Cà phê sáng',{exact:true}).first().waitFor()
     assert.equal(await restored.locator('.amount').textContent(),width===1440?'685.000 ₫':'805.000 ₫')
     await clean.close()
-    await act('lock')
+    await page.locator('dialog [data-action="lock"]').click()
     await visible('Mở sổ cá nhân')
     await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
     await context.setOffline(true)
