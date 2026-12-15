@@ -1,6 +1,6 @@
 import {esc,btn,small,bar,badge,color,icon,brand,donut,empty} from './ui.js'
 import {available,reserved,period} from '/packages/finance/reports.js'
-import {advice,billStatus} from '/packages/finance/assistant.js'
+import {advice,billStatus,budgetPercent} from '/packages/finance/assistant.js'
 import {vnd,shortDate,month,shift} from '/packages/shared/index.js'
 import {unknown,choices} from '/packages/protocol/index.js'
 
@@ -25,13 +25,16 @@ function budgets(b,p,compact) {
     ${Object.entries(b.limits).map(([cat,limit])=>{
       const n=p.by[cat]||0, pct=n/limit*100
       return `<div class="budget">${line(`<b>${cat}</b>`,`<span>${vnd(n)} / ${vnd(limit)}</span>`)}
-        <div class="line">${bar(pct,pct>=100?'#cc5555':color(cat))}<b>${Math.round(pct)}%</b></div></div>`
-    }).join('')||empty('Chưa đặt hạn mức chi tiêu.')}
+        <div class="line">${bar(pct,pct>=100?'#cc5555':color(cat))}<b>${esc(budgetPercent(n,limit))}</b></div></div>`
+    }).join('')||empty('Bạn muốn thiết lập ngân sách tháng này không?')+btn('profile','Thiết lập ngân sách','budget','quiet full')}
     ${compact?'':`<p>Thu nhập dự kiến mỗi tháng <b>${vnd(b.salary)}</b>. Hạn mức đã phân bổ <b>${vnd(Object.values(b.limits).reduce((s,n)=>s+n,0))}</b>.</p>`}
     </section>`
 }
 export function notices(alerts) {
-  return alerts.map(a=>`<button class="notice" data-action="${a.action}">${icon('spark')}<span><b>${esc(a.title)}</b>
+  return alerts.map(a=>a.type==='setup' ? `<div class="limit-prompt" role="region" aria-label="Gợi ý hạn mức">
+    <div><b>${esc(a.title)}</b><small>${esc(a.text)}</small></div>
+    <div class="line">${btn('later','Để sau','','link',a.category)}${btn('set-limit','Đặt hạn mức','','primary',a.category)}</div>
+  </div>` : `<button class="notice" data-action="${a.action}">${icon('spark')}<span><b>${esc(a.title)}</b>
       <small>${esc(a.text)}</small></span>${icon('next')}</button>`).join('')||empty('Bạn đã xem hết các nhắc nhở.')
 }
 function balance(b,p) {
@@ -75,7 +78,11 @@ function reports(b,today,{unit,offset}) {
 }
 export function view(b,today,state) {
   const {page,demo,filter}=state
-  const p=period(b,today), alerts=advice(b,today)
+  const p=period(b,today)
+  const alerts=advice(b,today)
+  const visible=alerts.filter(a=>a.type!=='setup' || !state.deferred?.has(month(today)+':'+a.category))
+  const setup=visible.find(a=>a.type==='setup')
+  const first=alerts.find(a=>a.type!=='setup')
   const review=b.entries.filter(e=>e.category===unknown)
   const now=month(today).split('-')
   const content={
@@ -84,7 +91,7 @@ export function view(b,today,state) {
       <div class="stack">${donut(p)}${budgets(b,p,true)}</div></div>`,
     entries:()=>`<section>${heading('Sổ giao dịch',btn('filter',filter?'Xem tất cả':'Chưa phân loại ('+review.length+')','','quiet'))}
       ${entries(filter?review:b.entries,today)}</section>`,
-    budget:()=>`<div class="columns">${budgets(b,p,false)}<section><h2>Gợi ý ngân sách</h2>${notices(alerts.filter(a=>a.action==='budget'))}</section></div>`,
+    budget:()=>`<div class="columns">${budgets(b,p,false)}<section><h2>Gợi ý ngân sách</h2>${notices(visible.filter(a=>a.action==='budget'||a.type==='setup'))}</section></div>`,
     reports:()=>reports(b,today,state),
     goals:()=>plans(b,today)
   }
@@ -92,10 +99,11 @@ export function view(b,today,state) {
     <div class="foot">${btn('profile','Thiết lập','settings')}${demo?btn('create','Tạo sổ riêng','lock','primary'):btn('lock','Khóa sổ','lock')}</div></aside>
     <main>${demo?`<div class="demo"><span>Dữ liệu mẫu · Thay đổi sẽ mất khi tải lại</span>${link('create','Tạo sổ riêng →')}</div>`:''}
     <header><div><div class="mobile">${brand}</div><h1>${pages[page]}</h1>
-    <small>Tháng ${Number(now[1])}, ${now[0]} · ${demo?'Bản trải nghiệm':'Sổ cá nhân'}</small></div>
-    <div class="line actions"><div class="mobile">${small('profile','Thiết lập','settings')}</div><div class="notification">${small('alerts','Thông báo','bell')}${alerts.length?'<i></i>':''}</div>
+    <small>Tháng ${Number(now[1])}, ${now[0]} · ${demo?'Bản trải nghiệm V2':'Sổ cá nhân · V2'}</small></div>
+    <div class="line actions"><div class="mobile">${small('profile','Thiết lập','settings')}</div><div class="notification">${small('alerts','Thông báo','bell')}${visible.length?'<i></i>':''}</div>
     ${btn('add','Thêm giao dịch','plus','primary')}</div></header>
-    ${page==='home'&&alerts.length?notices(alerts.slice(0,1)):''}
+    ${page==='home'&&first?notices([first]):''}
+    ${page!=='budget'&&setup?notices([setup]):''}
     ${content[page]()}
     </main>`
 }
