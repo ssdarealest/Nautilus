@@ -16,7 +16,7 @@ export function totals(rows: Entry[]) {
 }
 export const reserved = (b: Book) => b.goals.reduce((n,g)=>n+g.saved,0)
 export function available(b: Book) {
-  const value = b.opening + totals(b.entries).net - reserved(b)
+  const value = b.opening + (b.wallets||[]).reduce((n,w)=>n+w.opening,0) + totals(b.entries).net - reserved(b)
   check(Number.isSafeInteger(value),'Số dư vượt phạm vi tính toán.')
   return value
 }
