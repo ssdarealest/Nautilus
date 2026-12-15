@@ -1,0 +1,6 @@
+{
+  "name": "@nautilus/shared",
+  "private": true,
+  "type": "module",
+  "dependencies": {}
+}
