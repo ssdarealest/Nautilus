@@ -27,13 +27,22 @@ if (lang.length) {
     for (const name of ['tesseract.min.js','worker.min.js']) cpSync(join(js,'dist',name),'dist/ocr/'+name)
     for (const name of ['tesseract-core-lstm.js','tesseract-core-lstm.wasm']) cpSync(join(core,name),'dist/ocr/'+name)
     for (const name of lang) cpSync(join(data,name+'.traineddata'),'dist/ocr/'+name+'.traineddata')
+    for (const file of ['tesseract.min.js.LICENSE.txt','worker.min.js.LICENSE.txt']) {
+      cpSync(join(js,'dist',file),'dist/ocr/'+file)
+    }
+    cpSync(join(js,'LICENSE.md'),'dist/ocr/tesseract-js.txt')
+    cpSync(join(core,'LICENSE'),'dist/ocr/tesseract-core.txt')
+    for (const code of lang) {
+      const notice='/usr/share/doc/tesseract-ocr-'+code+'/copyright'
+      if (existsSync(notice)) cpSync(notice,'dist/ocr/'+code+'-copyright.txt')
+    }
     ready = true
   } catch (err) { console.warn(err.message) }
 }
 if (!ready && process.env.REQUIRE_OCR==='1') throw Error('Missing Tesseract.js or language data')
 console.log('OCR:', ready ? lang : 'disabled (install dependencies and set TESSDATA_PREFIX)')
 writeFileSync('dist/language.js','export const languages = '+JSON.stringify(ready ? lang : []))
-const files = readdirSync('dist',{recursive:true,withFileTypes:true}).filter(f=>f.isFile())
+const files = readdirSync('dist',{recursive:true,withFileTypes:true}).filter(f=>f.isFile() && !f.name.endsWith('.txt'))
   .map(f=>join(f.parentPath,f.name).replaceAll('\\','/').split('dist/').pop()).sort()
 const digest = createHash('sha256')
 for (const file of files) digest.update(file).update(readFileSync('dist/'+file))
