@@ -100,3 +100,11 @@ test('receipt and voice are drafts until explicitly confirmed',()=>{
     validateEntry({...entry,confirmed:true},'2026-04-02')
   }
 })
+
+test('Vietnamese number words and negative drafts',()=>{
+  assert.equal(extract('Đổ xăng năm mươi nghìn đồng','voice').amount,'50000')
+  assert.equal(extract('Cà phê ba mươi lăm ngàn','voice').amount,'35000')
+  assert.equal(extract('Thu một triệu hai trăm nghìn','voice').amount,'1200000')
+  assert.equal(extract('TOTAL -50.000','receipt').amount,'')
+  assert.equal(extract('Quán cà phê','voice').amount,'')
+})
