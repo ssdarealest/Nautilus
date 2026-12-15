@@ -27,7 +27,7 @@ nav,.foot,.stack,.stats{display:grid;gap:7px}
 nav button,.foot button{border:0;color:#617480;justify-content:flex-start;gap:14px;min-height:47px;font-size:15px}
 nav button.active,.seg .active{color:var(--sea);background:#e3f4ee}
 .foot{margin-top:auto;padding-top:18px;border-top:1px solid var(--border)}
-.foot .primary{justify-content:center}
+.foot .primary{justify-content:center;color:white}
 #app{padding-left:215px}
 main{max-width:1410px;margin:auto;padding:24px clamp(20px,3.2vw,56px) 60px}
 header{margin:24px 0}
@@ -168,7 +168,7 @@ pre{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
   .line{gap:8px}
   .budget span{font-size:11px}
   .badge{width:35px;height:35px}
-  .trend{font-size:11px}
+
   h2{font-size:16px}
   .chart{font-size:11px}
 }
