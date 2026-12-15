@@ -1,3 +1,4 @@
+import { limitsAt } from './planning.ts'
 import { daysInMonth, month, shift, vnd } from '../shared/index.ts'
 import { categories, unknown, type Book, type Bill } from '../protocol/index.ts'
 import { available, period } from './reports.ts'
@@ -40,7 +41,7 @@ export function advice(b: Book, today: string) {
     }
     const streak: number[] = []
     for (const h of history) {
-      if (!(h.by[cat] > limit)) break
+      if (!(h.by[cat] > limitsAt(b,h.start)[cat])) break
       streak.push(h.by[cat])
     }
     if (streak.length >= 2) {
@@ -68,11 +69,18 @@ export function advice(b: Book, today: string) {
     if (g.saved<g.target && g.due<=shift(today,14)) push('goal',g.name+' · '+Math.floor(g.saved/g.target*100)+'%',
       (g.due<today ? 'Đã quá hạn. ' : 'Sắp đến hạn. ')+'Còn thiếu '+vnd(g.target-g.saved)+'.','goals')
   }
+  const medians = new Map<string,number>()
+  const weekStart = shift(today,-6)
   for (const e of current.rows) {
-    if (e.kind!=='out' || e.date<shift(today,-6) || e.category===unknown) continue
-    const past = b.entries.filter(x=>x.kind==='out' && x.category===e.category &&
-      x.date>=shift(e.date,-90) && x.date<e.date).map(x=>x.amount).sort((a,b)=>a-b)
-    if (past.length>=5 && e.amount>3*past[Math.floor(past.length/2)]) {
+    if (e.kind!=='out' || e.date<weekStart || e.category===unknown) continue
+    const key=e.category+e.date
+    if (!medians.has(key)) {
+      const since=shift(e.date,-90)
+      const past = b.entries.filter(x=>x.kind==='out' && x.category===e.category &&
+        x.date>=since && x.date<e.date).map(x=>x.amount).sort((a,b)=>a-b)
+      medians.set(key,past.length>=5?past[Math.floor(past.length/2)]:Infinity)
+    }
+    if (e.amount>3*medians.get(key)!) {
       push('unusual','Khoản chi cao khác thường',e.category+' · '+vnd(e.amount)+' cao hơn 3 lần trung vị 90 ngày trước.','entries')
       break
     }
