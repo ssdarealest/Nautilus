@@ -1,0 +1,8 @@
+{
+  "name": "@nautilus/protocol",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@nautilus/shared": "workspace:*"
+  }
+}
