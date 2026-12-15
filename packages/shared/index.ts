@@ -3,10 +3,12 @@ export function check(condition: unknown, message: string): asserts condition {
 }
 export function money(raw: string | number, allowZero = false): number {
   const s = String(raw).trim()
+  const signError = allowZero ? 'Số tiền không được âm.' : 'Số tiền phải lớn hơn 0.'
+  check(!/^[-−]/u.test(s), signError)
   check(/^(?:\d+|\d{1,3}(?:\.\d{3})+|\d{1,3}(?:,\d{3})+)$/.test(s), 'Nhập số tiền nguyên bằng đồng, ví dụ 35.000.')
   const n = Number(s.replace(/[.,]/g, ''))
-  check(Number.isSafeInteger(n) && n <= 999_999_999_999 && (n > 0 || allowZero),
-    'Số tiền phải lớn hơn 0 và nhỏ hơn 1.000 tỷ đồng.')
+  check(allowZero || n > 0, signError)
+  check(Number.isSafeInteger(n) && n <= 999_999_999_999, 'Số tiền phải nhỏ hơn 1.000 tỷ đồng.')
   return n
 }
 export const vnd = (amount: number) => amount.toLocaleString('vi-VN') + ' ₫'
