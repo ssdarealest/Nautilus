@@ -1,0 +1,37 @@
+name: Nautilus checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: nautilus-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      REQUIRE_OCR: '1'
+      SCREENSHOTS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install -g pnpm@11.25.0
+      - run: pnpm install --no-frozen-lockfile
+      - run: pnpm test
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr-eng tesseract-ocr-vie
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:browser
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nautilus-sample
+          path: demo-*.png
+          if-no-files-found: ignore
