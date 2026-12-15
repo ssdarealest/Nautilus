@@ -1,8 +1,30 @@
-# Nautilus · MVP v2
+# Nautilus · MVP v3
 
 [![Kiểm thử](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml/badge.svg)](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml)
 
 Sổ thu chi tiếng Việt cho cá nhân và gia đình. Ghi giao dịch bằng đồng Việt Nam, kiểm tra ngân sách, theo dõi mục tiêu và xem biến động dòng tiền. Trợ lý dùng quy tắc chạy trên máy, không kết nối ngân hàng và không tư vấn đầu tư.
+
+## Dùng thử V3
+
+Trước khi nâng cấp, tải bản sao mã hóa trong Thiết lập. Đóng tất cả tab Nautilus rồi mở lại cùng địa chỉ. Nếu vẫn thấy V2, chờ tải xong, đóng và mở lại. Sổ V1 và [V2](https://github.com/ssdarealest/Nautilus/tree/release/mvp-v2) giữ nguyên số dư, giao dịch cũ thuộc ví Tiền mặt. Không dùng phiên bản cũ để ghi tiếp vào sổ đã nâng cấp.
+
+| Nơi mở | Cách thử |
+| --- | --- |
+| Tổng quan | Xem dự chi, số dư cuối tháng và mức tham khảo mỗi ngày. Mở Cách tính dự báo để xem khoản đã trừ. Chọn Tối để đổi giao diện. |
+| Ví của tôi | Thêm ví Ngân hàng với 0 ₫, ghi chuyển 200.000 ₫ từ Tiền mặt. Tổng khả dụng, thu chi và ngân sách giữ nguyên. |
+| Kế hoạch | Tạo lịch thu hoặc chi hằng tuần hoặc tháng. Bật lịch bắt đầu hôm nay sẽ ghi ngay một lần. Tạm dừng rồi tiếp tục sẽ bỏ qua kỳ trong lúc dừng. |
+| Mục tiêu tiết kiệm | Cập nhật tiền đã dành hoặc thời hạn. Mức cần dành tính lại theo số ngày và số tháng dương lịch còn lại, tính cả hôm nay. |
+| Trợ lý | Hỏi “Tháng này chi nhiều nhất vào việc gì?” hoặc “Vì sao tháng này chi nhiều hơn tháng trước?”. Thử “Ăn sáng 25 nghìn, uống cà phê 30 nghìn và đổ xăng 50 nghìn”. Kiểm tra 3 khoản trước khi xác nhận tổng 105.000 ₫. |
+| Giao dịch | Lọc theo ghi chú không dấu, ví, loại, danh mục và khoảng ngày. Nhập hoặc xuất CSV, XLSX ngay trên thiết bị. |
+| Báo cáo | Chọn Tháng rồi lùi về kỳ trước để xem hạn mức có hiệu lực khi đó. Với các kỳ trước lần sửa đầu tiên trên V3, ứng dụng lấy mức gần nhất có sẵn từ sổ cũ làm mốc. |
+
+### Giới hạn và cách tính
+
+- Dự chi bằng tổng chi đã ghi chia cho số thứ tự ngày hiện tại rồi nhân số ngày trong tháng. Ước tính số dư cuối tháng tính thêm thu theo lịch và trừ phần lớn hơn giữa chi dự kiến còn lại và chi cố định chưa ghi. Mức mỗi ngày không tính trước khoản thu tương lai. Tổng hạn mức bằng tổng các nhóm có đặt ngân sách, kể cả khi bạn chỉ đặt một số nhóm.
+- Lịch tự động chỉ chạy khi mở khóa, khi ghi thay đổi hoặc khi sổ đang mở sang ngày mới. Ngày 31 lùi về cuối tháng ngắn rồi trở lại ngày 31 khi có. Đừng tạo đồng thời lịch tự động và nhắc hóa đơn cho cùng một khoản. Các kỳ có cùng ngày, ví, loại, số tiền và ghi chú chuẩn hóa với khoản đã ghi sẽ được bỏ qua.
+- Trợ lý dùng quy tắc tiếng Việt và số liệu trong sổ. Câu hỏi ngoài phạm vi có thể không hiểu đúng. Nhập tối đa 20 khoản, phân cách bằng dấu phẩy kèm khoảng trắng hoặc từ “và”. Sửa lại khoản nhận diện sai trước khi lưu. Không có dịch vụ AI bên ngoài.
+- Dùng tệp đã xuất làm mẫu nhập. Trang đầu XLSX hoặc CSV UTF-8 có 7 cột theo thứ tự Ngày, Giờ, Loại, Số tiền, Danh mục, Ghi chú, Ví. Giữ ngày `YYYY-MM-DD` và giờ `HH:mm` dạng văn bản, dùng Thu hoặc Chi và tên ví có sẵn. Mỗi lần nhập tối đa 1.000 dòng, tệp 5 MB, chỉ dùng giá trị tĩnh. Dòng nghi trùng được bỏ chọn mặc định. Tệp xuất chỉ gồm các khoản thu chi thỏa bộ lọc, không chứa lịch, chuyển ví và cấu hình sổ.
+- Kiểm thử hiệu năng với 100.000 dòng chỉ đo phần tổng hợp và cảnh báo trong bộ nhớ. Chưa xác minh toàn bộ giao diện và sao lưu ở quy mô này.
 
 ## Thay đổi trong V2
 
@@ -15,7 +37,7 @@ Bản V2 đọc được sổ V1. Hãy sao lưu trước khi nâng cấp, sau đ
 ## Chạy bản thử
 
 1. Cài **Node.js 24 LTS** từ [nodejs.org](https://nodejs.org/).
-2. Mở [GitHub Actions](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml), chọn lần chạy thành công trên `main` rồi tải **Nautilus-MVP-v2** trong phần Artifacts. GitHub yêu cầu đăng nhập để tải. Giải nén toàn bộ thư mục.
+2. Mở [GitHub Actions](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml), chọn lần chạy thành công trên `main` rồi tải **Nautilus-MVP-v3** trong phần Artifacts. GitHub yêu cầu đăng nhập để tải. Giải nén toàn bộ thư mục.
 3. Trên Windows, mở `Start-Nautilus.cmd`. Trên hệ điều hành khác, chạy `node apps/server/index.mjs` trong thư mục đã giải nén.
 4. Truy cập [http://127.0.0.1:4173](http://127.0.0.1:4173) trên cùng thiết bị. Giữ cửa sổ máy chủ mở trong lần tải đầu. Đừng mở trực tiếp file HTML.
 5. Bạn đang xem **dữ liệu mẫu**. Chọn **Tạo sổ riêng** để khởi tạo một sổ trống và mật khẩu riêng. Không nhập dữ liệu thật vào bản thử nếu chưa đánh giá mức bảo mật phù hợp.
@@ -38,10 +60,10 @@ Bản mã nguồn tải từ nút Code khác với bản đóng gói. Để th�
 
 ## Quy tắc tính
 
-- Số dư khả dụng bằng số dư ban đầu cộng thu thực nhận, trừ chi thực tế và tiền đang dành cho mục tiêu. Cho phép thiết lập thu nhập hoặc số dư ban đầu bằng 0. Mọi giao dịch và hạn mức phải là số nguyên dương.
+- Số dư khả dụng bằng tổng số dư ban đầu của các ví cộng thu thực nhận, trừ chi thực tế và tiền đang dành cho mục tiêu. Cho phép thiết lập thu nhập hoặc số dư ban đầu bằng 0. Mọi giao dịch và hạn mức phải là số nguyên dương.
 - Ngân sách áp dụng theo tháng dương lịch. Cảnh báo sớm khi đã chi **trên 80%** và số thứ tự ngày **nhỏ hơn 2/3** số ngày trong tháng. Mức mỗi ngày tính từ ngày mai, làm tròn xuống và thấp nhất bằng 0.
 - Cuối tháng, khi thu thực nhận lớn hơn chi, trợ lý lấy mức thấp nhất giữa chênh lệch thu chi, phần còn của tổng hạn mức và số dư khả dụng. Nếu có mục tiêu chưa đạt, gợi ý không vượt phần còn thiếu của mục tiêu đầu tiên. Việc ghi khoản để dành cần người dùng thực hiện.
-- Gợi ý hạn mức dựa trên trung bình của 2–3 tháng đã kết thúc liên tiếp vượt hạn mức hiện tại. MVP chưa lưu lịch sử thay đổi hạn mức.
+- Gợi ý hạn mức dựa trên trung bình của 2–3 tháng đã kết thúc liên tiếp vượt hạn mức của từng tháng.
 - Chi bất thường trong 7 ngày gần đây được so với 3 lần trung vị của ít nhất 5 khoản cùng nhóm trong 90 ngày trước giao dịch. Tuần bắt đầu từ thứ Hai. Báo cáo kỳ hiện tại so với toàn bộ kỳ trước.
 - Chuông nhắc trong ứng dụng khi sổ đang mở. Hóa đơn xuất hiện trước 3 ngày, mục tiêu chưa xong trước 14 ngày. Ngày 31 được đưa về ngày cuối tháng ngắn hơn. Chưa gửi thông báo nền khi trình duyệt đóng.
 - Sửa danh mục giúp ghi nhớ cụm từ theo chiều thu hoặc chi, bỏ dấu và các số đứng riêng. Giọng nói cần trình duyệt có bộ nhận diện `vi-VN` tại máy. Chức năng này sẽ báo không hỗ trợ nếu máy thiếu mô hình. OCR ưu tiên dòng tổng tiền, đôi khi phải nhập tay.
@@ -52,7 +74,7 @@ Mỗi origin và hồ sơ trình duyệt có một sổ trong IndexedDB. Sổ đ
 
 Ứng dụng chỉ gửi yêu cầu GET cho tài nguyên tĩnh cùng nguồn. Không tải giao dịch, ảnh hóa đơn hoặc âm thanh lên máy chủ. Không yêu cầu tài khoản ngân hàng, mật khẩu ngân hàng hay OTP. Dịch vụ ngoại tuyến chỉ lưu tài nguyên ứng dụng. Không có đồng bộ đám mây, chia sẻ giữa thiết bị hoặc dịch vụ khôi phục mật khẩu.
 
-**Sao lưu trước khi xóa dữ liệu trình duyệt, thay tên miền hoặc đổi cổng.** Trong Thiết lập, chọn Tải bản sao mã hóa. Trên trình duyệt trống chọn Tạo sổ riêng → Khôi phục bản sao. Bản in và PDF do người dùng tạo nằm ngoài vùng mã hóa của ứng dụng. Không công khai bản sao hoặc báo cáo.
+**Sao lưu trước khi xóa dữ liệu trình duyệt, thay tên miền hoặc đổi cổng.** Trong Thiết lập, chọn Tải bản sao mã hóa. Trên trình duyệt trống chọn Tạo sổ riêng → Khôi phục bản sao. CSV, Excel, bản in và PDF do người dùng tạo nằm ngoài vùng mã hóa của ứng dụng. Không công khai bản sao hoặc báo cáo.
 
 Máy chủ thử nghiệm chỉ lắng nghe tại `127.0.0.1`. Muốn mở trên điện thoại, phục vụ nội dung `dist/` tại gốc một tên miền riêng qua HTTPS, có đúng MIME cho JS và WASM. Dùng cấu hình mẫu trong `deploy/Caddyfile`. Không dùng HTTP trên LAN. Ứng dụng chưa được kiểm toán an toàn độc lập.
 
