@@ -37,7 +37,7 @@ jobs:
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v6
         with:
-          name: Nautilus-MVP-v1
+          name: Nautilus-MVP-v2
           path: |
             dist/
             apps/server/index.mjs
