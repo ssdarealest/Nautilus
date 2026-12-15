@@ -1,13 +1,21 @@
-# Nautilus · MVP v1
+# Nautilus · MVP v2
 
 [![Kiểm thử](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml/badge.svg)](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml)
 
 Sổ thu chi tiếng Việt cho cá nhân và gia đình. Ghi giao dịch bằng đồng Việt Nam, kiểm tra ngân sách, theo dõi mục tiêu và xem biến động dòng tiền. Trợ lý dùng quy tắc chạy trên máy, không kết nối ngân hàng và không tư vấn đầu tư.
 
+## Thay đổi trong V2
+
+- **TC02 · Hạn mức còn thiếu.** Ghi chi cho một nhóm chưa có ngân sách trong tháng hiện tại. Nautilus lưu giao dịch trước và hỏi bạn có muốn đặt hạn mức cho nhóm đó. Chọn **Đặt hạn mức** để nhập trực tiếp hoặc **Để sau** để ẩn gợi ý của nhóm này trên các màn hình chính trong phiên hiện tại. Bạn vẫn có thể mở chuông hoặc mục Ngân sách để đặt sau. Giao dịch chưa phân loại cần chọn nhóm trước.
+- **TC03 · Chi phí âm hoặc bằng 0.** Giao dịch bị từ chối với thông báo “Số tiền phải lớn hơn 0.” Ô số tiền được đánh dấu để sửa ngay. Số dư ban đầu và thu nhập dự kiến vẫn cho phép nhập 0.
+- **TC05 · Ngưỡng 80%.** Thẻ ngân sách và thông báo dùng cùng cách hiển thị, tối đa ba chữ số thập phân. Với hạn mức 100.000 ₫, chi 80.000 ₫ hiển thị 80%, thêm 1 ₫ hiển thị 80,001%. Chênh lệch nhỏ hơn độ chính xác hiển thị sẽ dùng “trên” hoặc “dưới” ở mốc 80% và 100%. Điều kiện cảnh báo dùng số tiền gốc.
+
+Bản V2 đọc được sổ V1. Hãy sao lưu trước khi nâng cấp, sau đó đóng các tab cũ và mở lại cùng địa chỉ. Bản [V1](https://github.com/ssdarealest/Nautilus/tree/release/mvp-v1) được giữ để đối chiếu.
+
 ## Chạy bản thử
 
 1. Cài **Node.js 24 LTS** từ [nodejs.org](https://nodejs.org/).
-2. Mở [GitHub Actions](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml), chọn lần chạy thành công trên `main` rồi tải **Nautilus-MVP-v1** trong phần Artifacts. GitHub yêu cầu đăng nhập để tải. Giải nén toàn bộ thư mục.
+2. Mở [GitHub Actions](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml), chọn lần chạy thành công trên `main` rồi tải **Nautilus-MVP-v2** trong phần Artifacts. GitHub yêu cầu đăng nhập để tải. Giải nén toàn bộ thư mục.
 3. Trên Windows, mở `Start-Nautilus.cmd`. Trên hệ điều hành khác, chạy `node apps/server/index.mjs` trong thư mục đã giải nén.
 4. Truy cập [http://127.0.0.1:4173](http://127.0.0.1:4173) trên cùng thiết bị. Giữ cửa sổ máy chủ mở trong lần tải đầu. Đừng mở trực tiếp file HTML.
 5. Bạn đang xem **dữ liệu mẫu**. Chọn **Tạo sổ riêng** để khởi tạo một sổ trống và mật khẩu riêng. Không nhập dữ liệu thật vào bản thử nếu chưa đánh giá mức bảo mật phù hợp.
