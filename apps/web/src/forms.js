@@ -27,6 +27,11 @@ export function profile(b,demo,creating) {
     <p>Dùng ít nhất 10 ký tự. Không thể khôi phục nếu quên mật khẩu. Dữ liệu chỉ lưu trong trình duyệt này. Không dùng mật khẩu ngân hàng.</p>`:''}`,creating?'Tạo sổ và mở':'Lưu thiết lập')+
     (creating?btn('restore','Khôi phục bản sao','lock','full'):demo?'':btn('backup','Tải bản sao mã hóa','save','full')+btn('lock','Khóa sổ','lock','full'))
 }
+export function limitForm(category,spent) {
+  return form('set-limit',`
+    <p>Bạn đã chi <b>${esc(spent)}</b> cho ${esc(category)} trong tháng này. Đặt hạn mức để theo dõi và nhận cảnh báo.</p>
+    ${amount('Hạn mức mỗi tháng (₫)','limit')}`,'Lưu hạn mức')
+}
 export function transaction(b,t,editing) {
   const kind=t.kind||'out'
   const review=t.source==='voice'||t.source==='receipt'
