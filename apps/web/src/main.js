@@ -1,19 +1,19 @@
 import {read,save} from '/packages/client-schema/storage.js'
 import {derive,salt,unlock} from '/packages/crypto/vault.js'
 import {categories,unknown,validate,newBook} from '/packages/protocol/index.js'
-import {check,localDay,money,month} from '/packages/shared/index.js'
+import {check,localDay,money,month,vnd} from '/packages/shared/index.js'
 import {available} from '/packages/finance/reports.js'
 import {classify,learn} from '/packages/finance/classify.js'
 import {advice} from '/packages/finance/assistant.js'
 import {sample} from './demo.js'
 import {view,notices,options} from './views.js'
-import {locked,transaction,modal,profile,plan,form,restore} from './forms.js'
+import {locked,transaction,modal,profile,plan,form,restore,limitForm} from './forms.js'
 import {receipt,voice} from './capture.js'
 import {esc} from './ui.js'
 
 const app=document.querySelector('#app'), dialog=document.querySelector('#modal')
 const status=document.querySelector('#toast')
-const state={page:'home',unit:'month',offset:0,filter:false,demo:false}
+const state={page:'home',unit:'month',offset:0,filter:false,demo:false,deferred:new Set()}
 let book, packet, key, draft, controller, idle, toastTimer, busy=false, today=localDay()
 const id=()=>crypto.randomUUID()
 function toast(message) {
@@ -43,6 +43,7 @@ function lock() {
   hide()
   clearTimeout(idle)
   status.textContent=''
+  state.deferred.clear()
   key=null
   book=null
   state.page='home'
@@ -64,6 +65,7 @@ async function commit(next,sessionKey=key,seed=packet?.seed) {
   if (sessionKey) {
     packet=await save(next,sessionKey,seed,packet)
     key=sessionKey
+    if (state.demo) state.deferred.clear()
     state.demo=false
     active()
   }
@@ -76,8 +78,14 @@ async function run(job) {
   busy=true
   try { await job() } catch (err) {
     const target=(dialog.open?dialog:app).querySelector('.error')
-    if (target) target.textContent=err.message
-    else toast(err.message)
+    if (target) {
+      target.textContent=err.message
+      const input=target.closest('form')?.querySelector('input[name="amount"], input[name="limit"]')
+      if (input && err.message.startsWith('Số tiền')) {
+        input.setAttribute('aria-invalid','true')
+        input.focus()
+      }
+    } else toast(err.message)
   } finally { busy=false }
 }
 function openEntry(row={}) {
@@ -130,6 +138,18 @@ document.addEventListener('click',e=>{
     case 'lock': return lock()
     case 'profile': return show('Thiết lập sổ',profile(book,state.demo,false))
     case 'alerts': return show('Nhắc nhở',notices(advice(book,localDay())))
+    case 'later':
+      state.deferred.add(month(localDay())+':'+ref)
+      hide()
+      render()
+      return toast('Bạn có thể đặt hạn mức sau trong mục Ngân sách.')
+    case 'set-limit': {
+      const suggestion=advice(book,localDay()).find(a=>a.type==='setup' && a.category===ref)
+      if (!suggestion) { hide(); render(); return }
+      show('Hạn mức '+ref,limitForm(ref,vnd(suggestion.value)),{category:ref})
+      dialog.querySelector('input').focus()
+      return
+    }
     case 'add': return openEntry()
     case 'edit': return openEntry(book.entries.find(t=>t.id===ref))
     case 'scan': return dialog.querySelector('#image').click()
@@ -155,6 +175,10 @@ document.addEventListener('click',e=>{
 })
 document.addEventListener('input',e=>{
   const f=e.target.form
+  if (e.target.hasAttribute('aria-invalid')) {
+    e.target.removeAttribute('aria-invalid')
+    f.querySelector('.error').textContent=''
+  }
   if (f?.dataset.type!=='entry') return
   const el=f.elements
   if (e.target.name!=='confirm' && el.confirm) el.confirm.checked=false
@@ -223,7 +247,11 @@ document.addEventListener('submit',e=>{
     const next=structuredClone(book)
     const ref=draft.id
     let message='Đã cập nhật sổ.'
-    if (type==='profile') {
+    if (type==='set-limit') {
+      check(categories.includes(draft.category),'Danh mục không hợp lệ.')
+      next.limits[draft.category]=money(d.limit)
+      message='Đã đặt hạn mức cho '+draft.category+'.'
+    } else if (type==='profile') {
       Object.assign(next,{opening:money(d.opening,true),salary:money(d.salary,true),limits:limits(d)})
     } else if (type==='delete') {
       next[draft.group]=next[draft.group].filter(t=>t.id!==ref)
