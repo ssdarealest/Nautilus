@@ -1,0 +1,6 @@
+{
+  "name": "@nautilus/crypto",
+  "private": true,
+  "type": "module",
+  "dependencies": {}
+}
