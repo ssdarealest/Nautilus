@@ -1,6 +1,20 @@
 import { daysInMonth, month, shift, vnd } from '../shared/index.ts'
-import { unknown, type Book, type Bill } from '../protocol/index.ts'
+import { categories, unknown, type Book, type Bill } from '../protocol/index.ts'
 import { available, period } from './reports.ts'
+
+// Show the same percentage in both the budget card and its warning.
+// A tiny difference must never render as exactly 80% or 100%.
+const percent = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 3 })
+export function budgetPercent(spent: number, limit: number) {
+  const label = percent.format(spent / limit * 100)
+  if (label === '0' && spent > 0) return '<0,001%'
+  for (const threshold of [80, 100]) {
+    if (label !== String(threshold)) continue
+    const delta = spent * 100 - threshold * limit
+    if (delta !== 0) return (delta > 0 ? 'trên ' : 'dưới ') + label + '%'
+  }
+  return label + '%'
+}
 
 export function billStatus(b: Book, bill: Bill, today: string) {
   const due = Math.min(bill.due,daysInMonth(today))
@@ -11,7 +25,7 @@ export function advice(b: Book, today: string) {
   const date = Number(today.slice(-2)), length = daysInMonth(today)
   const current = period(b,today)
   const history = [-1,-2,-3].map(i=>period(b,today,'month',i))
-  const prompts: {type:string,title:string,text:string,action:string,value?:number}[] = []
+  const prompts: {type:string,title:string,text:string,action:string,value?:number,category?:string}[] = []
   function push(type:string,title:string,text:string,action:string,value?:number) {
     prompts.push({type,title,text,action,value})
   }
@@ -19,7 +33,7 @@ export function advice(b: Book, today: string) {
     const spent = current.by[cat] || 0
     if (spent*5 > limit*4 && date*3 < length*2) {
       const daily = Math.max(0, Math.floor((limit-spent)/(length-date)))
-      push('pace',cat+' đã dùng '+Math.round(spent/limit*100)+'% ngân sách',
+      push('pace',cat+' đã dùng '+budgetPercent(spent,limit)+' ngân sách',
         'Từ ngày mai, tối đa '+vnd(daily)+'/ngày trong '+(length-date)+' ngày còn lại.', 'budget',daily)
     } else if (spent >= limit) {
       push('limit',cat+' đã chạm hạn mức','Đã chi '+vnd(spent)+' trên '+vnd(limit)+'.','budget')
@@ -62,6 +76,16 @@ export function advice(b: Book, today: string) {
       push('unusual','Khoản chi cao khác thường',e.category+' · '+vnd(e.amount)+' cao hơn 3 lần trung vị 90 ngày trước.','entries')
       break
     }
+  }
+  // Offer limits only for classified spending this month. Unclassified
+  // transactions already have a separate action to correct their category.
+  for (const [category,spent] of Object.entries(current.by).reverse()) {
+    if (!categories.includes(category) || b.limits[category] !== undefined) continue
+    prompts.push({
+      type:'setup', action:'set-limit', category, value:spent,
+      title:'Bạn muốn đặt hạn mức cho '+category+'?',
+      text:'Tháng này bạn đã chi '+vnd(spent)+' cho nhóm này.'
+    })
   }
   return prompts
 }
