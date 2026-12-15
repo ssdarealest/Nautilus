@@ -199,3 +199,54 @@ pre{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
   .columns+section{break-inside:auto}
   .detail{display:block}
 }
+
+/* Planning and ledger controls */
+.shortcuts,.chips,.pick{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.shortcuts{margin:-6px 0 18px}
+.shortcuts button,.chips button{font-size:13px;min-height:36px;padding:6px 12px}
+.shortcuts button:last-child{margin-left:auto}
+.shortcuts svg,.chat svg{width:17px;height:17px;display:inline-block;vertical-align:middle}
+.metrics,.search{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.metrics b{display:block;font-size:clamp(15px,1.4vw,19px);margin-top:4px;overflow-wrap:anywhere}
+.outlook summary{margin:8px 0 0;font-size:13px}
+.search{grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;margin-bottom:14px}
+.search input,.search select{font-size:14px}
+.pick{justify-content:start;flex-wrap:nowrap}
+.pick input{flex:none;width:19px;height:19px}
+.chat{max-height:34vh;overflow:auto;display:grid;gap:12px;margin-bottom:12px}
+.chat p,.chat div{padding:12px;border-radius:14px;background:#e9f5f5;line-height:1.55;font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+.chat div{justify-self:end;background:#0c7069;color:white}
+.chips{margin-bottom:18px}
+.chips button{font-weight:500;border-radius:18px}
+section+section{margin-top:20px}
+.stack section+section{margin:0}
+.stats span,.plan .line,.transaction strong{overflow-wrap:anywhere}
+.transaction strong{max-width:46%}
+@media(max-width:1190px){
+  .transaction strong{max-width:145px}
+  .transaction{grid-template-columns:auto minmax(0,1fr) auto}
+}
+@media(max-width:795px){
+  .search{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .shortcuts button{padding:6px 9px;font-size:12px}
+  .columns .stack:first-child section:nth-child(2){order:0}
+  .columns .stack:first-child section:nth-child(3){order:3}
+  .metrics{grid-template-columns:1fr}
+  .metrics>div{display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .metrics b{margin:0}
+  .transaction strong{max-width:116px}
+}
+@media screen {
+  :root.dark{color-scheme:dark;background:#0b1921;color:#e1f1f1;--muted:#a3bcc6;--sea:#68dfc7;--ink:#dff6f2;--border:#29444e}
+  .dark :is(aside,section:not(.hero),dialog,.ring div,button:not(.link,.danger,.plain,.primary),input,select,.seg,.locked){background:#122832;color:inherit}
+  .dark :is(.demo,.tag,.limit-prompt,.chat p,.notice,.track,button.quiet,button.active,button:hover){background:#1c4249;color:#bef6eb;border-color:#355960}
+  .dark :is(.notice,.limit-prompt) small{color:#bfd6df}
+  .dark .primary{background:#097267}
+  .dark .transaction{border-color:var(--border)}
+  .dark :is(.out,.danger,.error){color:#ff9f91}
+  .dark .in{color:var(--sea)}
+  .dark .flag{background:#48402c;color:#ffce75}
+  .dark .confirm{background:#483426;color:#ffdab1}
+  .dark input,.dark select{border-color:#44636a}
+}
+@media print{.shortcuts,.search{display:none}}
