@@ -1,3 +1,4 @@
+import {checkCharts} from './charts-browser.mjs'
 import {checkLayout} from './layout-browser.mjs'
 import {checkExperience} from './experience-browser.mjs'
 import {checkLedger} from './ledger-browser.mjs'
@@ -141,6 +142,7 @@ try {
     await checkPlanning(browser,width)
     await checkLedger(browser,url,width)
     await checkExperience(browser,url,width)
+    await checkCharts(browser,url,width)
   }
 } finally {
   await browser?.close()
