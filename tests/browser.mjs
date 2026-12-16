@@ -1,3 +1,4 @@
+import {checkExperience} from './experience-browser.mjs'
 import {checkLedger} from './ledger-browser.mjs'
 import assert from 'node:assert/strict'
 import {spawn} from 'node:child_process'
@@ -137,6 +138,7 @@ try {
     await checkBudgetFlow(browser,width)
     await checkPlanning(browser,width)
     await checkLedger(browser,url,width)
+    await checkExperience(browser,url,width)
   }
 } finally {
   await browser?.close()
