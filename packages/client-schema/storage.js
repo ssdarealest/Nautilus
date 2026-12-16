@@ -20,22 +20,54 @@ export async function read(slot='book') {
   })
 }
 
-export async function save(book,key,seed,previous) {
-  const packet = await seal(book,key,seed)
-  const db = await connect()
+export async function save(book,key,seed,previous,detach=false) {
+  const packet=await seal(book,key,seed)
+  await changeVault(previous,{packet,...(detach?{link:null,archive:previous,source:'máy'}:{})})
+  return packet
+}
+
+// A stale tab cannot replace a newer book, reconnect a removed account,
+// or acknowledge a different sync. Keep conflict backups outside undo history.
+export async function changeVault(previous,changes) {
+  const db=await connect()
   return new Promise((resolve,reject)=>{
-    const tx = db.transaction('vault','readwrite')
-    const store = tx.objectStore('vault')
-    const req = store.get('book')
-    req.onsuccess = ()=>{
-      if (req.result?.iv !== previous?.iv) return tx.abort()
-      // Keep exactly one prior authenticated snapshot in the same atomic transaction.
-      if (req.result) store.put(req.result,'previous')
-      store.put(packet,'book')
+    const tx=db.transaction('vault','readwrite')
+    const store=tx.objectStore('vault')
+    const current=store.get('book')
+    const binding=store.get('link')
+    binding.onsuccess=()=>{
+      const old=current.result
+      if (old?.iv!==previous?.iv || ('expected' in changes &&
+        changes.expected?.token!==binding.result?.token)) return tx.abort()
+      if (changes.archive) {
+        const name='archive/'+Date.now()+'/'+changes.source+'/'+crypto.randomUUID()
+        store.add(changes.archive,name)
+      }
+      if ('link' in changes) {
+        if (changes.link) store.put(changes.link,'link')
+        else store.delete('link')
+      }
+      if (changes.packet) {
+        if (old) store.put(old,'previous')
+        store.put(changes.packet,'book')
+      }
     }
-    tx.oncomplete = ()=>resolve(packet)
-    tx.onabort = ()=>reject(Error(tx.error ? 'Không thể lưu. Kiểm tra dung lượng trình duyệt.' :
+    tx.oncomplete=()=>resolve()
+    tx.onabort=()=>reject(Error(tx.error ? 'Không thể lưu. Kiểm tra dung lượng trình duyệt.' :
       'Sổ đã thay đổi ở tab khác. Hãy tải lại trước khi ghi thêm.'))
+    db.close()
+  })
+}
+
+export async function archiveKeys(remove) {
+  const db=await connect()
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('vault',remove?'readwrite':'readonly')
+    const store=tx.objectStore('vault')
+    if (remove?.startsWith('archive/')) store.delete(remove)
+    const keys=store.getAllKeys(IDBKeyRange.bound('archive/','archive0'))
+    tx.oncomplete=()=>resolve(keys.result.reverse())
+    tx.onabort=()=>reject(tx.error)
     db.close()
   })
 }
