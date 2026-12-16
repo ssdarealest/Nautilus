@@ -1,27 +1,28 @@
+import {walletRows} from './ledger.js'
 import {esc,btn,small,empty,icon} from './ui.js'
 import {form,field} from './forms.js'
 import {localDay,vnd,shortDate,plain} from '/packages/shared/index.js'
-import {categories,incomes,unknown,choices} from '/packages/protocol/index.js'
+import {groups,incomes,unknown,choices} from '/packages/protocol/index.js'
 import {balances,forecast,goalPlan,signature,wallets} from '/packages/finance/planning.js'
 
 const option=(value,label,current)=>`<option value="${esc(value)}" ${current===value?'selected':''}>${esc(label)}</option>`
 const selector=(label,key,body)=>`<label>${label}<select name="${key}">${body}</select></label>`
-const walletOptions=(b,current)=>wallets(b).map(w=>option(w.id,w.name,current)).join('')
+const walletOptions=(b,current,all=false)=>wallets(b).filter(w=>all||!w.archived||current===w.id).map(w=>option(w.id,w.name,current)).join('')
 export const walletField=(b,current='main',label='Ví',key='wallet')=>selector(label,key,walletOptions(b,current))
 const line=(a,c)=>`<div class="line spread">${a}${c}</div>`
 const numeric='required inputmode="numeric"'
 export function walletPanel(b) {
-  const list=wallets(b),values=balances(b)
+  const list=wallets(b)
   const name=id=>esc(list.find(w=>w.id===id).name)
-  return `<div class="stats">${list.map(w=>line('<span>'+esc(w.name)+'</span>','<b>'+vnd(values.get(w.id))+'</b>')).join('')}</div>
+  return `${walletRows(b)}
     <p>Số dư từng ví gồm cả tiền dành cho mục tiêu. Sửa số dư ban đầu của Tiền mặt trong Thiết lập.</p>
-    <div class="line tools">${btn('wallet','Thêm ví','plus','quiet')}${list.length>1?btn('move','Chuyển ví','entries','primary'):''}</div>
+    <div class="line tools">${btn('wallet','Thêm ví','plus','quiet')}${list.some(w=>w.id!=="main"&&!w.archived)?btn('move','Chuyển ví','entries','primary'):''}</div>
     <h3>Lịch sử chuyển ví</h3>${[...b.moves||[]].reverse().map(m=>`<div class="plan">${line(name(m.from)+' → '+name(m.to),'<b>'+vnd(m.amount)+'</b>')}
     ${line(shortDate(m.date),btn('undo-move','Xóa bản ghi','','danger',m.id))}</div>`).join('')||empty('Chưa chuyển giữa các ví.') }`
 }
 export const walletForm=()=>form('wallet',field('Tên ví','name','','required maxlength="40" placeholder="Ví dụ, Ngân hàng"')+
   field('Số dư ban đầu','opening',0,numeric)+'<p>Chỉ nhập tiền chưa có trong sổ. Để chia số dư hiện tại, hãy tạo ví với 0 ₫ rồi chọn Chuyển ví.</p>','Thêm ví')
-export const moveForm=b=>form('move',walletField(b,'main','Từ ví','from')+walletField(b,b.wallets[0].id,'Đến ví','to')+
+export const moveForm=b=>form('move',walletField(b,'main','Từ ví','from')+walletField(b,b.wallets.find(w=>!w.archived).id,'Đến ví','to')+
   field('Số tiền','amount','',numeric)+'<p>Chỉ ghi nhận trong sổ hôm nay. Tổng thu và chi giữ nguyên. Nautilus không thực hiện giao dịch ngân hàng.</p>','Ghi chuyển ví')
 
 export function outlook(b,today) {
@@ -41,16 +42,17 @@ export function pace(g,today) {
 export function recurring(b) {
   return `<section>${line('<h2>Ghi sổ tự động</h2>',btn('schedule','Tạo lịch','calendar','quiet'))}
     ${(b.schedules||[]).map(r=>`<div class="plan">${line('<h3>'+esc(r.note)+'</h3>',(r.kind==='in'?'+':'−')+vnd(r.amount))}
-      <p>${r.cycle==='week'?'Hằng tuần':'Hằng tháng'} · ${esc(wallets(b).find(w=>w.id===r.wallet).name)} · ${r.paused?'Đã tạm dừng':'Lần tới '+shortDate(r.next)}</p>
+      <p>${r.cycle==='week'?'Hằng tuần':'Hằng tháng'} · ${esc(wallets(b).find(w=>w.id===r.wallet).name)} · ${r.end && r.next>r.end?'Đã kết thúc':r.paused?'Đã tạm dừng':'Lần tới '+shortDate(r.next)}</p>
       ${line(btn('toggle-schedule',r.paused?'Tiếp tục từ hôm nay':'Tạm dừng','','link',r.id),btn('stop-schedule','Xóa lịch','','danger',r.id))}</div>`).join('')}
     <p>Khi sổ mở, Nautilus ghi các kỳ đến hạn và bù kỳ bị lỡ. Không tạo lịch trùng với hóa đơn đang nhắc. Chỉ ghi sổ, không tự thanh toán.</p></section>`
 }
 export const kindField=(kind='out',key='kind')=>selector('Loại',key,option('out','Chi',kind)+option('in','Thu',kind))
-export const categoryField=(kind,cat,key='category')=>selector('Danh mục',key,choices(kind).map(c=>option(c,c,cat)).join(''))
+export const categoryField=(kind,cat,key='category',b)=>selector('Danh mục',key,choices(kind,b).map(c=>option(c,c,cat)).join(''))
 export const scheduleForm=b=>form('schedule',field('Nội dung','note','','required maxlength="160"')+
-  '<div class="split">'+kindField()+field('Số tiền','amount','',numeric)+'</div>'+categoryField('out',unknown)+walletField(b)+
+  '<div class="split">'+kindField()+field('Số tiền','amount','',numeric)+'</div>'+categoryField('out',unknown,'category',b)+walletField(b)+
   selector('Lặp lại','cycle',option('month','Hằng tháng')+option('week','Hằng tuần'))+
   field('Ngày bắt đầu','start',localDay(),'type="date" min="'+localDay()+'" required')+
+  field('Ngày kết thúc (tùy chọn)','end','','type="date"')+
   '<label class="confirm"><input type="checkbox" required>Tôi đồng ý tự động ghi sổ theo lịch này. Kỳ bắt đầu hôm nay được ghi ngay.</label>','Bật lịch')
 export function chat(messages=[]) {
   return `<div class="chat"><p>${icon('spark')} Trợ lý xử lý trên thiết bị. Mọi khoản bạn nhập tại đây đều cần xác nhận.</p>
@@ -62,22 +64,22 @@ export function search(b,filter={}) {
   const list=['in','out'],labels=['Thu','Chi']
   const all='<option value="">Tất cả</option>'
   return `<form data-type="search" class="search">
-    ${field('Tìm ghi chú','query',filter.query,'type="search" placeholder="Từ khóa"')}
-    ${selector('Ví','wallet',all+walletOptions(b,filter.wallet))}
+    ${field('Ghi chú hoặc thẻ','query',filter.query,'type="search" placeholder="Từ khóa"')}
+    ${selector('Ví','wallet',all+walletOptions(b,filter.wallet,true))}
     ${selector('Loại','kind',all+list.map((k,i)=>option(k,labels[i],filter.kind)).join(''))}
-    ${selector('Danh mục','category',all+[...categories,...incomes,unknown].map(c=>option(c,c,filter.category)).join(''))}
+    ${selector('Danh mục','category',all+[...groups(b),...incomes,unknown].map(c=>option(c,c,filter.category)).join(''))}
     ${field('Từ ngày','from',filter.from,'type="date"')}${field('Đến ngày','to',filter.to,'type="date"')}
     <button>Lọc</button>${btn('reset','Đặt lại','','link')}</form>`
 }
 export function filtered(b,state) {
   const f=state.search||{},q=plain(f.query||'')
-  return b.entries.filter(e=>(!state.filter||e.category===unknown)&&(!q||plain(e.note).includes(q))&&
-    (!f.wallet||f.wallet===(e.wallet??'main'))&&(!f.kind||f.kind===e.kind)&&(!f.category||f.category===e.category)&&
+  return b.entries.filter(e=>(!state.filter||e.category===unknown)&&(!q||plain([e.note,...e.tags||[]].join(' ')).includes(q))&&
+    (!f.wallet||f.wallet===(e.wallet??'main'))&&(!f.kind||f.kind===e.kind)&&(!f.category||f.category===e.category||e.parts?.some(p=>p.category===f.category))&&
     (!f.from||e.date>=f.from)&&(!f.to||e.date<=f.to))
 }
 export function exchange(count) {
   return form('import','<p>Đọc mẫu Nautilus, trang tính đầu tiên, ngày dạng YYYY-MM-DD và giờ HH:mm dưới dạng văn bản. Tạo ví cùng tên trước khi nhập.</p><label>CSV hoặc Excel<input name="file" required type="file" accept=".csv,.xlsx"></label>','Xem trước')+
-    `<div class="plan"><h3>Xuất ${count} giao dịch đang lọc</h3><p>Tệp xuất chưa mã hóa. Hãy giữ riêng và dùng bản sao mã hóa trong Thiết lập để khôi phục toàn bộ sổ.</p>
+    `<div class="plan"><h3>Xuất ${count} giao dịch đang lọc</h3><p>Mỗi phần của khoản chi được xuất thành một dòng sau khi trừ hoàn tiền. Tệp xuất chưa mã hóa. Hãy giữ riêng và dùng bản sao mã hóa trong Thiết lập để khôi phục toàn bộ sổ.</p>
     <div class="split">${btn('export','CSV','save','quiet','csv')}${btn('export','Excel','save','quiet','xlsx')}</div></div>`
 }
 export function review(b,rows,editable) {
@@ -89,7 +91,7 @@ export function review(b,rows,editable) {
       seen.add(sig)
       return `<div class="plan"><label class="pick"><input type="checkbox" name="pick${i}" ${duplicate?'':'checked'}>${duplicate?'Có thể trùng · ':''}${shortDate(r.date)} · ${r.time} · ${r.kind==='in'?'Thu':'Chi'} ${vnd(r.amount)}</label>
       ${editable?field('Ghi chú','note'+i,r.note,'maxlength="160"')+'<div class="split">'+kindField(r.kind,'kind'+i)+field('Số tiền','amount'+i,r.amount,numeric)+'</div>'+
-        categoryField(r.kind,r.category,'category'+i)+walletField(b,r.wallet,'Ví','wallet'+i):
-        '<p>'+esc(r.note)+' · '+r.category+' · '+esc(names.get(r.wallet))+'</p>'}</div>`
+        categoryField(r.kind,r.category,'category'+i,b)+walletField(b,r.wallet,'Ví','wallet'+i):
+        '<p>'+esc(r.note)+' · '+esc(r.category)+' · '+esc(names.get(r.wallet))+'</p>'}</div>`
     }).join('')+'<label class="confirm"><input type="checkbox" name="confirm" required>Tôi đã kiểm tra các giao dịch được chọn.</label>','Xác nhận và lưu')
 }
