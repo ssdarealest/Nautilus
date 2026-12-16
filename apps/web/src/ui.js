@@ -4,6 +4,13 @@ import {vnd} from '/packages/shared/index.js'
 export const esc = value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;')
   .replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 const paths={
+  up:'M12 20V4m-7 7 7-7 7 7',down:'M12 4v16m-7-7 7 7 7-7',
+  eye:'M2 12Q12 -3 22 12Q12 27 2 12 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  hide:'M3 3l18 18M2 12q3-5 6-6M11 5q6 0 11 7l-3 4M5 16q5 6 11 2',
+  bolt:'M14 2 4 14h7l-1 8 10-12h-7z',
+  find:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 6 6',
+  sliders:'M4 6h4m4 0h8M8 4h4v4H8zM4 17h10m4 0h2m-6-2h4v4h-4z',
+  phone:'M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2m4 17h2',
   moon:'M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z',
   sun:'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2',
   home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
