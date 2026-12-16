@@ -13,7 +13,9 @@ const conflict='Có xung đột'
 const local='Chỉ trên máy'
 const synced='Đã đồng bộ'
 const offline='Chờ kết nối'
-const stamp=({id,username},{revision,digest})=>({id,username,revision,digest,token:crypto.randomUUID(),at:Date.now()})
+const stamp=({id,username},{revision,digest},base)=>({
+  id,username,revision,digest,generation:base?.generation??crypto.randomUUID(),token:crypto.randomUUID(),at:Date.now()
+})
 const when=n=>new Date(+n).toLocaleString('vi-VN')
 const notice='<p>Không dùng mật khẩu ngân hàng hoặc mã OTP. Hãy giữ riêng cụm mở sổ. Máy chủ không thể lấy lại cụm này cho bạn.</p>'
 function credentials(create,signup) {
@@ -49,7 +51,17 @@ function verified(book) {
 }
 
 export function cloud({current,show,hide,lock,adopt,status,backup,exclusive,toast}) {
-  let timer,request,account,selection,signup,register=false,label=local
+  let timer,request,account,selection,signup,pin,register=false,label=local
+  async function linked() {
+    const base=await read('link')
+    check(base?.generation===pin,'Liên kết đã thay đổi ở tab khác. Hãy tải lại trang.')
+    return base
+  }
+  async function attach(packet,expected,user,head,changes={}) {
+    const link=stamp(user,head,expected)
+    await changeVault(packet,{expected,link,...changes})
+    pin=link.generation
+  }
   function mark(value) {
     label=value
     status(value)
@@ -60,6 +72,7 @@ export function cloud({current,show,hide,lock,adopt,status,backup,exclusive,toas
     request=null
     selection=null
     account=null
+    pin=undefined
     mark(local)
   }
   function changed() {
@@ -75,7 +88,7 @@ export function cloud({current,show,hide,lock,adopt,status,backup,exclusive,toas
       const ctl=new AbortController()
       request=ctl
       try {
-        const base=await read('link')
+        const base=await linked()
         if (ctl.signal.aborted || !base) return
         if (!navigator.onLine) return mark(offline)
         mark('Đang đồng bộ')
@@ -104,7 +117,7 @@ export function cloud({current,show,hide,lock,adopt,status,backup,exclusive,toas
     const saved=await api('vault',{id:user.id,signal,body:{revision:head.revision,digest:head.digest,packet}})
     check(saved.digest===digest && (saved.revision===head.revision+1 || (digest===head.digest && saved.revision===head.revision)),'Chưa xác nhận được phiên bản đã lưu.')
     signal?.throwIfAborted()
-    await changeVault(packet,{expected:base,link:stamp(user,saved)})
+    await attach(packet,base,user,saved,{ack:!!base})
   }
   async function sync(base,signal) {
     const {packet,key}=current()
@@ -125,7 +138,7 @@ export function cloud({current,show,hide,lock,adopt,status,backup,exclusive,toas
       const done=await exclusive(async()=>{
         signal.throwIfAborted()
         if (packet!==current().packet) return false
-        await changeVault(packet,{expected:base,link:stamp(base,remote),packet:remote.packet})
+        await attach(packet,base,base,remote,{packet:remote.packet})
         await adopt(book,key,remote.packet)
         return true
       })
@@ -133,7 +146,7 @@ export function cloud({current,show,hide,lock,adopt,status,backup,exclusive,toas
     } else if (decision==='push') {
       await send(packet,base,head,base,signal)
     } else if (head.revision!==base.revision) {
-      await changeVault(packet,{expected:base,link:stamp(base,head)})
+      await attach(packet,base,base,head,{ack:true})
     }
     if(!signal.aborted) mark(current().packet===packet || decision==='pull'?synced:'Đang đồng bộ')
   }
@@ -162,7 +175,7 @@ export function cloud({current,show,hide,lock,adopt,status,backup,exclusive,toas
   async function panel(user) {
     const {packet,key}=current()
     const authenticatedNow=!!user
-    const base=await read('link')
+    const base=await linked()
     const saved=key?await archives():''
     if (!user) {
       let config
@@ -236,7 +249,7 @@ export function cloud({current,show,hide,lock,adopt,status,backup,exclusive,toas
       return
     }
     if(name==='cloud-detach') {
-      const base=await read('link')
+      const base=await linked()
       const {packet}=current()
       if(!base || !confirm('Ngừng tự đồng bộ? Có thể còn thay đổi chưa gửi. Một bản sao sẽ được giữ trên máy.'))return
       await changeVault(packet,{expected:base,archive:packet,source:'ngắt liên kết',link:null})
@@ -286,12 +299,12 @@ export function cloud({current,show,hide,lock,adopt,status,backup,exclusive,toas
     const remote=await selectedRemote()
     const {book,key}=await unlock(remote.packet,d.pass)
     verified(book)
-    await changeVault(packet,{expected:base,link:stamp(account,remote),archive:packet,source:'máy',packet:remote.packet})
+    await attach(packet,base,account,remote,{archive:packet,source:'máy',packet:remote.packet})
     await adopt(book,key,remote.packet)
     mark(synced)
   }
   window.addEventListener('online',()=>queue(0))
   document.addEventListener('visibilitychange',()=>{if(!document.hidden) queue()})
   setInterval(()=>{if(!document.hidden && current().key && !current().editing && !request && label!==conflict)queue()},60000)
-  return {action,submit,stop,queue,changed}
+  return {action,submit,stop,queue,changed,get pin(){return pin},bind:base=>{pin=base?.generation}}
 }
