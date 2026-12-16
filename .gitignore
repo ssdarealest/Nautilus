@@ -7,6 +7,7 @@ dist/
 .DS_Store
 coverage/
 test-results/
+demo-*.png
 
 # Local sync databases, journals and recovery copies
 *.sqlite*
