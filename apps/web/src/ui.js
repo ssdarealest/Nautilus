@@ -63,6 +63,6 @@ export function donut(summary) {
   return `<section class="breakdown"><h2>Cơ cấu chi tiêu</h2><div class="donut-wrap">
     <div class="ring" style="background:${items.length?'conic-gradient('+stops.join(',')+')':'var(--track)'}">
       <div><small>Tổng chi</small><strong>${vnd(summary.expense)}</strong></div></div>
-    <div class="legend">${items.map(([cat,n])=>`<div class="line" title="${vnd(n)}"><i style="background:${color(cat)}"></i>${esc(cat)}<b>${Math.round(n/summary.expense*100)}%</b></div>`).join('')||empty('Chưa có khoản chi.')}</div>
+    <div class="legend">${items.map(([cat,n])=>`<div class="slice"><i style="background:${color(cat)}"></i><span>${esc(cat)}<small>${vnd(n)}</small></span><b>${Math.round(n/summary.expense*100)}%</b></div>`).join('')||empty('Chưa có khoản chi.')}</div>
   </div></section>`
 }
