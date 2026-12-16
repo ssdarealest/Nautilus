@@ -1,5 +1,4 @@
 import {categories,unknown,incomes} from '/packages/protocol/index.js'
-import {vnd} from '/packages/shared/index.js'
 
 export const esc = value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;')
   .replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
@@ -44,7 +43,7 @@ export const brand = '<div class="brand"><img src="/shell.svg" width="38" height
 export const btn=(action,label,glyph='',cls='',id='')=>`<button type="button" class="${cls}" data-action="${action}" data-id="${esc(id)}">${glyph?icon(glyph):''}${label}</button>`
 export const small=(action,label,glyph,id='')=>`<button type="button" aria-label="${label}" title="${label}" data-action="${action}" data-id="${esc(id)}" class="square">${icon(glyph)}</button>`
 export const color=cat=>incomes.includes(cat)?'#07876b':
-  ['#0c9b86','#6687ef','#ffad55','#b68add','#ee7782','#56b9d4','#a4ba62','#617383','#a7b0bd'][[...categories,unknown].indexOf(cat)]||'#617383'
+  ['#2563eb','#0d9488','#f59e0b','#8b5cf6','#e85d78','#0891b2','#7c993c','#64748b','#94a3b8'][[...categories,unknown].indexOf(cat)]||'#617383'
 export function badge(cat) {
   const c=color(cat)
   const glyph=incomes.includes(cat)?'in':['food','ride','bill','shop','play','heart','book'][categories.indexOf(cat)]
@@ -52,17 +51,3 @@ export function badge(cat) {
 }
 export const bar=(pct,c)=>`<div class="track"><i style="width:${Math.min(100,pct)}%;background:${c}"></i></div>`
 export const empty=text=>`<p class="empty">${text}</p>`
-export function donut(summary) {
-  const items=Object.entries(summary.by).sort((a,b)=>b[1]-a[1])
-  let angle=0
-  const stops=items.map(([cat,n])=>{
-    const start=angle
-    angle+=n/summary.expense*360
-    return `${color(cat)} ${start}deg ${angle-.9>start?angle-.9:angle}deg, var(--surface) ${angle}deg`
-  })
-  return `<section class="breakdown"><h2>Cơ cấu chi tiêu</h2><div class="donut-wrap">
-    <div class="ring" style="background:${items.length?'conic-gradient('+stops.join(',')+')':'var(--track)'}">
-      <div><small>Tổng chi</small><strong>${vnd(summary.expense)}</strong></div></div>
-    <div class="legend">${items.map(([cat,n])=>`<div class="slice"><i style="background:${color(cat)}"></i><span>${esc(cat)}<small>${vnd(n)}</small></span><b>${Math.round(n/summary.expense*100)}%</b></div>`).join('')||empty('Chưa có khoản chi.')}</div>
-  </div></section>`
-}
