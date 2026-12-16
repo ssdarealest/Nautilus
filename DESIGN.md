@@ -1,47 +1,45 @@
 ---
 name: Nautilus
-description: Giao diện V4.1 cho sổ thu chi tiếng Việt
+description: Giao diện V5 cho sổ thu chi tiếng Việt
 colors:
-  background: "#F4F6F9"
+  background: "#F7F8FA"
   surface: "#FFFFFF"
-  ink: "#192535"
-  muted: "#576778"
-  primary: "#174DC1"
-  selected: "#E8EFFF"
-  on-selected: "#1646AD"
-  balance: "#102C5C"
-  on-balance-secondary: "#CADAF8"
+  ink: "#15181F"
+  muted: "#5C6677"
+  primary: "#2053D5"
+  selected: "#ECF2FF"
+  on-selected: "#1949BF"
   income: "#077250"
   expense: "#B23142"
-  dark-background: "#0F141D"
-  dark-surface: "#161D28"
-  dark-ink: "#EAF0FC"
-  dark-muted: "#A9B9D1"
-  dark-primary: "#A6C1FF"
+  dark-background: "#0C0D10"
+  dark-surface: "#16181D"
+  dark-ink: "#F2F3F5"
+  dark-muted: "#A4ADBD"
+  dark-primary: "#96B7FF"
   dark-on-primary: "#0E1A32"
-  dark-selected: "#213966"
+  dark-selected: "#202E50"
   dark-on-selected: "#BDCEFF"
   dark-income: "#64DAB0"
   dark-expense: "#FF99A5"
 typography:
   body:
-    fontFamily: "Segoe UI, -apple-system, BlinkMacSystemFont, Arial, sans-serif"
-    fontSize: "1rem"
+    fontFamily: "Inter Variable, Segoe UI, -apple-system, BlinkMacSystemFont, Arial, sans-serif"
+    fontSize: "0.9375rem"
     fontWeight: 400
     lineHeight: 1.5
   balance:
-    fontFamily: "Segoe UI, -apple-system, BlinkMacSystemFont, Arial, sans-serif"
+    fontFamily: "Inter Variable, Segoe UI, -apple-system, BlinkMacSystemFont, Arial, sans-serif"
     fontSize: "2rem"
     fontWeight: 700
     lineHeight: 1.25
   section:
-    fontFamily: "Segoe UI, -apple-system, BlinkMacSystemFont, Arial, sans-serif"
-    fontSize: "1.125rem"
+    fontFamily: "Inter Variable, Segoe UI, -apple-system, BlinkMacSystemFont, Arial, sans-serif"
+    fontSize: "1.0625rem"
     fontWeight: 650
     lineHeight: 1.4
 rounded:
-  control: "10px"
-  panel: "16px"
+  control: "8px"
+  panel: "14px"
 spacing:
   xs: "4px"
   sm: "8px"
@@ -59,37 +57,22 @@ components:
     rounded: "{rounded.control}"
 ---
 
-## Overview
+## Kiến trúc V5
 
-Mục tiêu của V4.1 là đưa số dư, thao tác ghi khoản mới và lịch sử gần nhất vào tầm nhìn đầu tiên. Ở bề rộng 390 px, dùng lề hai bên 16 px. Sau tiêu đề là số dư, thu chi tháng, bốn thao tác và danh sách. Trên máy tính, dùng cột bên cố định và hai cột nội dung. Ưu tiên số dư và các giao dịch ở bên trái. Giữ quyền đổi thứ tự các khối.
+Nautilus tích hợp [shadcn/ui theo hướng dẫn thủ công](https://ui.shadcn.com/docs/installation/manual) với Tailwind CSS 4, React 19 và các gói Radix riêng. Các thành phần trong `apps/web/components/ui` lấy từ registry New York v4 của shadcn/ui và được lưu cùng giấy phép MIT. Dùng `components.json` và bí danh `@/` khi bổ sung thành phần.
 
-## Nhịp bố cục
+- `design.jsx` chuyển các mẫu giao diện đã thoát ký tự thành thành phần React. Card giữ thẻ `section`, NativeSelect giữ thao tác đổi danh mục tại dòng, Input giữ kiểm tra và FormData của trình duyệt. Hộp thoại dùng phần tử `dialog` để giữ hành vi bàn phím gốc.
+- `theme.css` liên kết màu của Tailwind với lựa chọn nền và màu nhấn. Các tệp CSS trong `src` quy định bố cục riêng cho sổ, biểu mẫu và biểu đồ.
+- `build.mjs` trong thư mục web đóng gói JavaScript, CSS và Inter tiếng Việt vào `dist` trước khi tính mã phiên bản ngoại tuyến. Không tải mã hay phông từ CDN khi chạy.
 
-Khoảng cách giữa các thẻ và lề trong dùng cùng thang 12, 16, 20, 24 px. Hai cột mặc định xếp độc lập từ 780 px. Thanh điều hướng chuyển sang trái từ 1001 px. Khi người dùng sắp xếp lại thẻ, giữ nguyên thứ tự đã chọn theo hàng.
+## Bố cục
 
-Nút chuyển kỳ luôn nằm ở hai mép của khoảng ngày. Giữ chỗ cho nút kỳ sau kể cả khi đã ở kỳ hiện tại. Hộp thoại nhỏ neo vào đáy màn hình và giữ tiêu đề khi cuộn. Bảng chú giải cơ cấu chi tiêu hiển thị cả giá trị và tỷ lệ cho màn hình cảm ứng.
+Trên máy tính, số dư, thu và chi nằm cùng hàng. Từ 780 px, hai cột thẻ mặc định tự co theo nội dung. Thanh điều hướng chuyển sang trái từ 1001 px. Trên điện thoại, ưu tiên số dư, thao tác nhanh và biểu đồ lũy kế. Ở 390 px, lề trang là 16 px. Nhóm ví và danh mục dùng hai cột từ 360 px. Thanh tiêu đề hộp thoại giữ nguyên khi cuộn.
 
-## Colors
+## Dữ liệu
 
-Bảng màu trên là phương án Biển sâu. Màu xanh biển chỉ hành động chính và lựa chọn hiện tại. Dùng nền xanh đậm cho số dư, chữ trắng cho số chính và xanh nhạt cho chú thích. Nền nội dung và hộp thoại đổi theo chế độ hệ thống hoặc lựa chọn riêng của người dùng. Kiểm tra lại tương phản khi dùng màu Rừng xanh và Tím.
+[Chart của shadcn/ui](https://ui.shadcn.com/docs/components/radix/chart) dùng Recharts 3. Các biểu đồ nhận dữ liệu trực tiếp từ hàm tính trong sổ. Mẫu HTML chỉ chứa tên biểu đồ. Không đưa dữ liệu sổ vào thuộc tính cấu hình CSS. Khi ẩn số tiền, bỏ cả biểu đồ, bảng và chú thích tương tác khỏi DOM.
 
-Trên nền phẳng, cặp chữ phụ và nền trang sáng đạt 5,36 trên 1 theo độ chói tương đối. Chữ trên mục điều hướng được chọn đạt 7,25 trên 1 ở chế độ sáng và 7,30 trên 1 ở chế độ tối. Đây là phép tính trên mã màu đề xuất. Kiểm tra lại màu hiển thị thực tế khi chạy trình duyệt.
+Cột so sánh số tiền trong từng kỳ. Đường và vùng cho thấy biến động. Tròn và thanh ngang thể hiện tỷ trọng. Nhãn trục dùng số rút gọn theo tiếng Việt, bảng và chú thích dùng đồng Việt Nam. Ngày chưa tới không được đưa vào số chi tháng này.
 
-## Typography
-
-Giữ một phông hệ thống có đủ dấu tiếng Việt. Số tiền dùng chữ số có độ rộng đều, căn phải trong danh sách. Đặt dấu âm hoặc dương cạnh số. Chú thích giao dịch từ 13 px. Dành chỗ cho chữ có dấu khi xuống dòng. Nếu số tiền dài hơn cột, đổi hàng hoặc mở rộng vùng số thay vì xén chữ số.
-
-## Elevation
-
-Dùng khoảng trống và đường phân cách mảnh giữa giao dịch. Nền liền màu cho số dư. Hộp thoại là lớp nổi chính. Vùng chọn dùng nền đặc, không kẻ sọc cạnh.
-
-## Components
-
-- **Thanh điều hướng** giữ nguyên năm vị trí. Trên điện thoại dành chỗ cho vùng an toàn dưới đáy. Vùng bấm chính cao ít nhất 48 px. Mục đang mở có trạng thái cho trình đọc màn hình.
-- **Giao dịch** hiển thị trọn số tiền, tên và thông tin phụ. Đổi nhóm ngay tại dòng. Nền khi rê chuột thuộc cả hàng. Khi dùng phím Tab, viền tập trung thuộc đúng nút hoặc ô chọn.
-- **Đồng bộ** hiển thị trạng thái bằng chữ. Đặt thông tin kỹ thuật và thao tác khôi phục trong Thiết lập. Dành thông báo nổi bật cho xung đột cần người dùng xử lý.
-- **Sao kê ví** đặt bộ chọn kỳ và số đầu, cuối kỳ ở trên. Mỗi dòng ghi rõ ngày, nghiệp vụ và dấu biến động. Chuyển nội bộ có tên hai ví.
-
-## Do's and Don'ts
-
-Giữ dấu cộng trừ khi tắt màu, hỗ trợ điều hướng bàn phím, phóng to và giảm chuyển động. Kiểm tra giao diện với tên giao dịch dài, ví trống, số dư âm, trạng thái chờ và mất mạng. Tránh hiệu ứng kính, sóng trang trí và hàng nút tiện ích chen giữa tiêu đề và số dư.
+Khi thay đổi giao diện, chạy `pnpm test`, `pnpm build` rồi `pnpm test:browser`. Kiểm tra chín chiều rộng từ 320 đến 1440 px, cả hai chế độ sáng tối, bàn phím, sổ trống, số liệu mẫu, ẩn số tiền, chuyển kỳ, lưu bố cục và mở lại khi ngoại tuyến.
