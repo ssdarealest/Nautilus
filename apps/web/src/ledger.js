@@ -50,8 +50,8 @@ export function bulk(b,rows) {
   return form('bulk',`<p>Hiển thị tối đa 100 kết quả mới nhất. Dùng bộ lọc để thu hẹp danh sách.</p>
     <label>Thao tác<select name="operation"><option value="tag">Gắn thẻ</option><option value="category">Đổi nhóm chi đơn</option><option value="remove">Đưa vào thùng rác</option></select></label>
     ${field('Thẻ muốn gắn','tag','','maxlength="30"')}<label>Nhóm chi mới<select name="category">${groups(b).map(c=>one(c)).join('')}</select></label>
-    ${[...rows].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,100).map(e=>
-    `<label class="pick"><input type="checkbox" name="row-${e.id}">${esc(e.note||e.category)} · ${shortDate(e.date)} · ${vnd(cost(e))}</label>`).join('')}`+confirmation('Tôi đã kiểm tra các khoản đã chọn.'),'Áp dụng')
+    <div class="bulk-list">${[...rows].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,100).map(e=>
+    `<label class="pick"><input type="checkbox" name="row-${e.id}"><span>${esc(e.note||e.category)}<small>${shortDate(e.date)}</small></span><b>${vnd(cost(e))}</b></label>`).join('')}</div>`+confirmation('Tôi đã kiểm tra các khoản đã chọn.'),'Áp dụng')
 }
 export function walletRows(b) {
   const values=balances(b),current=month(localDay())
