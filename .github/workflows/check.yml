@@ -1,7 +1,7 @@
 name: Nautilus checks
 on:
   push:
-    branches: [main, release/mvp-v3.1, release/mvp-v3.5]
+    branches: [main, release/mvp-v3.1, release/mvp-v3.5, release/mvp-v4]
   pull_request:
 permissions:
   contents: read
@@ -29,6 +29,14 @@ jobs:
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:browser
+      - name: Smoke test the self-hosted image
+        run: |
+          docker compose config --quiet
+          trap 'docker compose down' EXIT
+          docker compose up --build --wait --wait-timeout 90
+          curl -fsS http://127.0.0.1:4173/healthz
+          curl -fsS http://127.0.0.1:4173/ -o /dev/null
+          curl -fsS -H 'X-Nautilus: 1' http://127.0.0.1:4173/api/status | grep '"enabled":true'
       - uses: actions/upload-artifact@v6
         if: always()
         with:
@@ -37,9 +45,14 @@ jobs:
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v6
         with:
-          name: Nautilus-MVP-v3.5
+          name: Nautilus-MVP-v4
+          include-hidden-files: true
           path: |
             dist/
-            apps/server/index.mjs
+            apps/server/*.mjs
+            deploy/
+            .dockerignore
+            Dockerfile
+            compose.yaml
             README.md
             Start-Nautilus.cmd
