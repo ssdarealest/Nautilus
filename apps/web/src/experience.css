@@ -23,11 +23,13 @@ nav svg{width:22px;height:22px}
 .demo svg{width:16px}
 header{margin:4px 0 var(--gap)}
 .demo+header{margin-top:12px}
-.page-title{flex:none;gap:12px}
+.page-title{flex:none;gap:6px}
+.page-title .square{background:transparent;border:none;margin-left:-10px}
+.page-title .square:hover{background:var(--track)}
 .page-title small{margin-top:2px}
 .actions{gap:0;min-width:0;justify-content:flex-end}
-.actions button,.more-tools button,.commands button{border:0;background:transparent;color:var(--muted)}
-.actions button:hover,.more-tools button:hover,.commands button:hover{background:var(--track);color:var(--ink)}
+.actions button,.utility-grid button,.commands button{border:0;background:transparent;color:var(--muted)}
+.actions button:hover,.utility-grid button:hover,.commands button:hover{background:var(--track);color:var(--ink)}
 .actions .sync{gap:6px;font-size:.8125rem;padding:4px 8px;line-height:1.3}
 .sync svg{width:19px}
 .notification{position:relative}
@@ -35,12 +37,17 @@ header{margin:4px 0 var(--gap)}
   width:11px;height:11px;background:var(--expense);position:absolute;right:10px;top:10px;
   border:2px solid var(--bg);border-radius:50%;pointer-events:none;
 }
-.more-tools{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
-  margin-top:var(--gap);padding:12px 4px;border-block:1px solid var(--border);
+.utility-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.utility-grid button{
+  flex-direction:column;gap:10px;font-size:.8125rem;padding:8px 2px;min-height:80px;
+  color:var(--ink);background:var(--bg);
 }
-.more-tools button{
-  flex-direction:column;gap:6px;font-size:.8125rem;padding:8px 2px;
+.utility-grid button svg{color:var(--on-tint);width:21px;height:21px}
+.utility-grid+button{margin-top:16px}
+@media(max-width:1000px){
+  html{scroll-padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+  main,aside{padding-left:max(var(--pad),env(safe-area-inset-left));padding-right:max(var(--pad),env(safe-area-inset-right))}
+  aside{--pad:6px}
 }
 .entry-actions{display:flex;gap:8px;margin-bottom:var(--gap)}
 .entry-actions .primary{flex:1}
@@ -70,7 +77,7 @@ section>:is(.notice,.limit-prompt),dialog>:is(.notice,.limit-prompt){margin-top:
   .actions{margin-right:-4px}
 }
 @media(max-width:389px){
-  .page-title img,.entry-actions .wide-label{display:none}
+  .entry-actions .wide-label{display:none}
   .entry-actions .short-label{display:inline}
   .entry-actions button:not(.square){font-size:.8125rem}
   .demo{font-size:.75rem}
@@ -81,8 +88,6 @@ section>:is(.notice,.limit-prompt),dialog>:is(.notice,.limit-prompt){margin-top:
 @media(min-width:680px){
   main{padding-inline:24px}
   .desktop{display:flex}
-  .more-tools .compact{display:none}
-  .more-tools button{flex-direction:row;gap:10px;font-size:.875rem}
   .entry-actions .primary{flex:none;order:-1}
   .entry-actions .square{margin-left:auto}
   .actions .sync{margin-right:8px;font-size:.875rem}
@@ -126,7 +131,7 @@ main>.hero{margin-bottom:var(--gap)}
 .hero{padding:0}
 .balance{padding:12px var(--pad) 18px}
 .available>.line{color:var(--muted);font-size:.875rem;gap:4px;justify-content:space-between;font-weight:500}
-.balance .square{border:none;background:transparent;margin-right:-10px;min-height:36px;width:38px}
+.balance .square{border:none;background:transparent;margin-right:-10px;min-height:44px;width:44px}
 .balance .square:hover{background:var(--hover)}
 .amount{font-weight:650;letter-spacing:-.042em;font-size:clamp(1.75rem,9cqw,2.2rem);line-height:1.28}
 .amount.long{font-size:clamp(1.05rem,5.5cqw,1.65rem)}
@@ -207,7 +212,7 @@ main>.hero{margin-bottom:var(--gap)}
 .seg{display:flex;min-width:0;background:var(--track);padding:4px;border-radius:12px}
 .seg button{min-height:40px;white-space:nowrap;background:transparent;border:0;flex:1;color:var(--muted)}
 .seg button:hover{color:var(--ink)}
-.seg .active{background:var(--surface);color:var(--on-tint);border-radius:8px;box-shadow:0 1px 3px #0d213b14}
+.seg [aria-pressed=true]{background:var(--surface);color:var(--on-tint);border-radius:8px;box-shadow:0 1px 3px #0d213b14}
 .period-nav{
   display:grid;grid-template-columns:44px minmax(0,1fr) 44px;
   align-items:center;text-align:center;font-size:.9375rem;
@@ -217,6 +222,9 @@ main>.hero{margin-bottom:var(--gap)}
 .report-toolbar .period-nav{grid-row:2;grid-column:1/-1}
 dialog .period-nav{margin:12px 0;background:var(--bg);border-radius:var(--control)}
 @media(max-width:359px){
+  .page-title h1{font-size:1.0625rem}
+  .actions .square{width:40px}
+  .actions .sync{max-width:70px}
   .seg button{padding-inline:8px}
   .period-nav{font-size:.875rem}
 }
@@ -230,7 +238,7 @@ dialog .period-nav{margin:12px 0;background:var(--bg);border-radius:var(--contro
 .insight{align-items:start}
 .calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .calendar-grid span{font-size:.8125rem;color:var(--muted);text-align:center;padding-bottom:5px}
-.calendar-grid button{position:relative;min-height:38px;font-size:.8125rem;padding:6px 1px;border:0;border-radius:8px}
+.calendar-grid button{position:relative;min-height:40px;font-size:.8125rem;padding:6px 1px;border:0;border-radius:8px}
 .calendar-grid button:disabled{opacity:1}
 .calendar-grid button[aria-current]{outline:2px solid var(--sea);outline-offset:1px}
 .calendar-grid button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
@@ -238,10 +246,10 @@ dialog .period-nav{margin:12px 0;background:var(--bg);border-radius:var(--contro
 .intensity{font-size:.8125rem;color:var(--muted);justify-content:flex-end;margin-top:12px;gap:5px}
 .intensity i{border-radius:4px;width:14px;height:14px}
 .heat [data-level="0"]{background:var(--track);color:var(--ink)}
-.heat [data-level="1"]{background:#dbe8ff;color:#173567}
-.heat [data-level="2"]{background:#93b8ff;color:#102c5c}
-.heat [data-level="3"]{background:#3365c0;color:white}
-.heat [data-level="4"]{background:#102c5c;color:white}
+.heat [data-level="1"]{background:var(--tint);color:var(--on-tint)}
+.heat [data-level="2"]{background:color-mix(in srgb,var(--sea) 38%,var(--surface));color:var(--ink)}
+.heat [data-level="3"]{background:var(--sea);color:var(--on-primary)}
+.heat [data-level="4"]{background:color-mix(in srgb,var(--sea) 50%,var(--ink));color:var(--on-primary)}
 .commands,.arrange{display:grid;gap:4px}
 .commands{margin-top:12px}
 .commands button{justify-content:flex-start;color:var(--ink)}
