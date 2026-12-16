@@ -1,3 +1,5 @@
+import {settings,persist,customize,quick,palette,commandInput,maskAmounts,services,serviceForm} from './experience.js'
+import {register,installPanel,pwaAction,remind} from './pwa.js'
 import * as ledger from './ledger.js'
 import {ledgerAction,splitEntry,removeEntries,activeWallet} from '/packages/finance/ledger.js'
 import {accrue,balances,changeLimits,signature,nextDate,transfer} from '/packages/finance/planning.js'
@@ -19,18 +21,39 @@ import {esc} from './ui.js'
 
 const app=document.querySelector('#app'), dialog=document.querySelector('#modal')
 const status=document.querySelector('#toast')
-const state={max:50,search:{},dark:localStorage.getItem('theme')==='dark',page:'home',unit:'month',offset:0,filter:false,demo:false,deferred:new Set()}
+const state={...settings(),max:50,search:{},dark:localStorage.getItem('theme')==='dark',page:'home',unit:'month',offset:0,filter:false,demo:false,deferred:new Set()}
 let previous, book, packet, key, draft, controller, idle, toastTimer, busy=false, today=localDay()
+const colorScheme=matchMedia('(prefers-color-scheme: dark)')
+const launch=new URLSearchParams(location.search)
+let launchPending=true
+function connection() {
+  const banner=app.querySelector('.offline')
+  if(banner) banner.hidden=navigator.onLine
+}
+for(const event of ['online','offline']) window.addEventListener(event,connection)
+colorScheme.addEventListener('change',()=>{if(state.mode==='system' && book)render()})
 const id=()=>crypto.randomUUID()
 function toast(message) {
   clearTimeout(toastTimer)
   status.textContent=message
+  if(state.masked) maskAmounts(status)
   toastTimer=setTimeout(()=>status.textContent='',4000)
 }
 function render() {
   today=localDay()
+  state.dark=state.mode==='system'?colorScheme.matches:state.mode==='dark'
+  document.documentElement.dataset.accent=state.accent
+  if(book && launchPending && ['entries','reports','goals'].includes(launch.get('page'))) state.page=launch.get('page')
   document.documentElement.classList.toggle('dark',state.dark)
   app.innerHTML=book?view(book,today,state):locked()
+  connection()
+  if(book && state.masked)maskAmounts(app)
+  if(book && launchPending) {
+    launchPending=false
+    if(launch.get('quick')==='1') show('Ghi nhanh',quick(book))
+    if(location.search) history.replaceState(null,'',location.pathname)
+  }
+  if(key && app.querySelector('.notification i'))remind(today).catch(()=>{})
 }
 function hide() {
   controller?.abort()
@@ -145,9 +168,9 @@ function showRows(rows,editable) {
 function ask(text) {
   const q=text.trim()
   check(q,'Hãy nhập câu hỏi hoặc giao dịch.')
-  if (/\d/.test(q) && !/\?|bao nhiêu|tại sao|tháng trước|đầu tư|otp|mật khẩu|chuyển tiền/i.test(q))
+  if (/\d/.test(q) && !/%|\?|bao nhiêu|tại sao|tháng trước|đầu tư|otp|mật khẩu|chuyển tiền/i.test(q))
     return showRows(drafts(book,q,localDay()),true)
-  const messages=[...(draft.messages||[]),[q,answer(book,q,localDay())]].slice(-8)
+  const messages=[...(draft.messages||[]),[q,answer(book,q,localDay(),(draft.messages||[]).map(pair=>pair[0]))]].slice(-8)
   show('Trợ lý Nautilus',chat(messages),{messages})
   const log=dialog.querySelector('.chat')
   log.scrollTop=log.scrollHeight
@@ -166,6 +189,7 @@ document.addEventListener('click',e=>{
   if (!button || busy) return
   const {action:a,id:ref}=button.dataset
   if (a==='close') return hide()
+  if (button.closest('.commands'))hide()
   if (!book) return
   if (['home','entries','budget','goals','reports'].includes(a)) {
     state.filter=a==='entries' && !!button.closest('.notice')
@@ -179,6 +203,35 @@ document.addEventListener('click',e=>{
     return
   }
   switch(a) {
+    case 'install': return show('Cài ứng dụng',installPanel())
+    case 'check-update': case 'update-now': case 'install-now': case 'notifications':
+      return run(async()=>{
+        const note=await pwaAction(a)
+        show('Cài ứng dụng',installPanel()+(note?'<p>'+esc(note)+'</p>':''))
+      })
+    case 'quick': return show('Ghi nhanh',quick(book))
+    case 'commands': return show('Tìm thao tác',palette())
+    case 'subscriptions': return show('Dịch vụ đăng ký',services(book,localDay()))
+    case 'service': return show('Dịch vụ hằng tháng',serviceForm(book,ref))
+    case 'customize': return show('Tùy chỉnh tổng quan',customize(state))
+    case 'default-layout': return show('Tùy chỉnh tổng quan',customize({...state,layout:['balance','mix','forecast','budget','recent','goals']}))
+    case 'up': case 'down': {
+      const item=button.closest('[data-widget]')
+      if(a==='up') item.previousElementSibling?.before(item)
+      else item.nextElementSibling?.after(item)
+      button.focus()
+      return
+    }
+    case 'mask': state.masked=!state.masked;status.textContent='';persist(state);break
+    case 'day': case 'show-period': {
+      const [from,to]=ref.split('|')
+      state.page='entries'
+      state.search={from,to:to||from}
+      state.filter=false
+      state.max=50
+      window.scrollTo(0,0)
+      break
+    }
     case 'undo': return run(async()=>{
       check(previous,'Chưa có thay đổi để hoàn tác.')
       await commit(structuredClone(previous),key,packet?.seed,false)
@@ -211,7 +264,8 @@ document.addEventListener('click',e=>{
     case 'previous': return show('Phục hồi bản tự động',ledger.previousForm())
     case 'theme':
       state.dark=!state.dark
-      localStorage.setItem('theme',state.dark?'dark':'light')
+      state.mode=state.dark?'dark':'light'
+      persist(state)
       break
     case 'assistant': return show('Trợ lý Nautilus',chat())
     case 'ask': return run(()=>ask(ref))
@@ -224,6 +278,7 @@ document.addEventListener('click',e=>{
     case 'toggle-schedule': return run(async()=>{
       const next=structuredClone(book)
       const r=next.schedules.find(s=>s.id===ref)
+      if (r.paused) activeWallet(next,r.wallet)
       r.paused=!r.paused
       if (!r.paused) while (r.next<localDay()) r.next=nextDate(r)
       await commit(next)
@@ -246,7 +301,7 @@ document.addEventListener('click',e=>{
     case 'set-limit': {
       const suggestion=advice(book,localDay()).find(a=>a.type==='setup' && a.category===ref)
       if (!suggestion) { hide(); render(); return }
-      show('Hạn mức '+ref,limitForm(ref,vnd(suggestion.value)),{category:ref})
+      show('Hạn mức '+esc(ref),limitForm(ref,vnd(suggestion.value)),{category:ref})
       dialog.querySelector('input').focus()
       return
     }
@@ -274,6 +329,7 @@ document.addEventListener('click',e=>{
   render()
 })
 document.addEventListener('input',e=>{
+  if(e.target.name==='command')return commandInput(e.target)
   const f=e.target.form
   if (e.target.hasAttribute('aria-invalid')) {
     e.target.removeAttribute('aria-invalid')
@@ -331,6 +387,20 @@ document.addEventListener('submit',e=>{
   if (f.querySelector('button.primary')?.disabled) return
   run(async()=>{
     const d=Object.fromEntries(new FormData(f))
+    if(type==='customize') {
+      const layout=new FormData(f).getAll('widget')
+      check(layout.length,'Chọn ít nhất một thẻ.')
+      Object.assign(state,{layout,mode:d.mode,accent:d.accent,page:'home'})
+      persist(state)
+      hide()
+      render()
+      return
+    }
+    if(type==='quick') {
+      const rows=drafts(book,d.query,localDay())
+      for(const r of rows) r.wallet=d.wallet
+      return showRows(rows,true)
+    }
     if (type==='search') {
       check(!d.from || !d.to || d.from<=d.to,'Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.')
       state.search=d
@@ -405,11 +475,17 @@ document.addEventListener('submit',e=>{
       transfer(next,d.from,d.to,money(d.amount),localDay())
       await commit(next)
       return show('Ví của tôi',walletPanel(book))
-    } else if (type==='schedule') {
+    } else if (type==='schedule' || type==='service') {
+      if(type==='service') {
+        d.kind='out'
+        d.cycle='month'
+        check(!next.schedules?.some(r=>!r.paused && (!r.end||r.end>=d.start) && r.wallet===d.wallet &&
+          r.note.toLowerCase()===d.note.trim().toLowerCase()),'Dịch vụ đã có lịch đang chạy trong ví này.')
+      }
       check(d.start>=localDay(),'Chọn ngày bắt đầu từ hôm nay.')
       next.schedules??=[]
       next.schedules.push({id:id(),note:d.note.trim(),amount:money(d.amount),wallet:d.wallet,kind:d.kind,
-        category:d.category,cycle:d.cycle,end:d.end||undefined,start:d.start,next:d.start,paused:false})
+        category:d.category,cycle:d.cycle,subscription:type==='service',end:d.end||undefined,start:d.start,next:d.start,paused:false})
       return commit(next)
     } else if (type==='review') {
       check(d.confirm==='on','Vui lòng xác nhận trước khi lưu.')
@@ -475,5 +551,44 @@ try {
     state.demo=true
   }
   render()
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>toast('Chưa lưu được ứng dụng ngoại tuyến.'))
+  register(toast)
 } catch (error) { app.innerHTML='<p>'+esc(error.message)+'</p>' }
+
+document.addEventListener('keydown',e=>{
+  if(!book || busy)return
+  if(e.target.name==='command' && e.key==='Enter') {
+    e.preventDefault()
+    return dialog.querySelector('.commands button:not([hidden])')?.click()
+  }
+  if(dialog.open || e.target.closest('input,textarea,select,[contenteditable]'))return
+  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k') {
+    e.preventDefault()
+    show('Tìm thao tác',palette())
+  } else if(e.key==='+' || e.key==='=') {
+    e.preventDefault()
+    show('Ghi nhanh',quick(book))
+  }
+})
+let dragging,swipe
+dialog.addEventListener('dragstart',e=>{
+  dragging=e.target.closest('[data-widget]')
+  if(dragging)e.dataTransfer.setData('text/plain',dragging.dataset.widget)
+})
+dialog.addEventListener('dragover',e=>{
+  const target=e.target.closest('[data-widget]')
+  if(!dragging || !target || dragging===target)return
+  e.preventDefault()
+  const r=target.getBoundingClientRect()
+  if(e.clientY<r.top+r.height/2)target.before(dragging)
+  else target.after(dragging)
+})
+dialog.addEventListener('dragend',()=>{dragging=null})
+app.addEventListener('touchstart',e=>{
+  const item=e.target.closest('.transaction')
+  swipe=item && e.touches.length===1 && !e.target.closest('select') ? {item,x:e.touches[0].clientX,y:e.touches[0].clientY}:null
+},{passive:true})
+app.addEventListener('touchend',e=>{
+  const t=e.changedTouches[0]
+  if(swipe && swipe.x-t.clientX>75 && Math.abs(swipe.y-t.clientY)<32)swipe.item.querySelector('[data-action=edit]')?.click()
+  swipe=null
+},{passive:true})
