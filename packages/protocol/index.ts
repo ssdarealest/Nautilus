@@ -77,6 +77,7 @@ export function validate(b: Book, today = localDay()) {
   }
   validateLedger(b,today,wallets,[...categories,...incomes,unknown])
   for (const r of b.schedules || []) {
+    if (r.subscription) check(r.kind==='out' && r.cycle==='month','Dịch vụ cần lịch chi hằng tháng.')
     if (r.end) check(day(r.end)>=day(r.start),'Ngày kết thúc phải từ ngày bắt đầu.')
     check(['week','month'].includes(r.cycle) && day(r.start)<=day(r.next) &&
       typeof r.paused==='boolean' && r.note.trim() && r.note.length<=160 &&
