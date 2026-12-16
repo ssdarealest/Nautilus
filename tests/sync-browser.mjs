@@ -78,6 +78,8 @@ try {
   await a.balance('1.000.000 ₫')
   await a.action('cloud')
   await a.action('cloud-register')
+  await a.submit('account',{username,password:pass,repeat:pass})
+  await a.dialog.getByText(/Hãy dùng mật khẩu tài khoản khác/).waitFor()
   await a.submit('account',{username,password,repeat:password})
   await a.dialog.locator('[data-action=cloud-upload]').waitFor()
   assert.equal(writes.length,0,'First upload requires confirmation')
@@ -138,6 +140,48 @@ try {
     checkEncrypted(req.postData())
     assert.deepEqual(Object.keys(req.postDataJSON().packet).sort(),['data','iv','seed','v'])
   }
+  // Hold the first response after it has committed. An intervening edit
+  // must advance from that acknowledgement without a false conflict.
+  let release,received
+  const delay=new Promise(resolve=>{release=resolve})
+  const persisted=new Promise(resolve=>{received=resolve})
+  await a.page.route('**/api/vault',async route=>{
+    const response=await route.fetch()
+    received()
+    await delay
+    await route.fulfill({response})
+  },{times:1})
+  await a.expense('Cà phê đang gửi','1000')
+  await Promise.race([persisted,new Promise((_,reject)=>setTimeout(()=>reject(Error('No PUT')),10000).unref())])
+  await a.expense('Cà phê tiếp theo','2000')
+  assert.notEqual(await a.page.locator('[data-sync-label]').first().textContent(),'Đã đồng bộ')
+  const sent=a.page.waitForResponse(r=>r.request().method()==='PUT' && r.request().postDataJSON().revision===4)
+  release()
+  assert.equal((await sent).status(),200)
+  await a.status()
+  await a.balance('942.000 ₫')
+
+  // Same packet, different link generation. An older tab must stay read-only.
+  const stale=await a.context.newPage()
+  stale.setDefaultTimeout(10000)
+  await stale.goto(origin)
+  await stale.locator('form[data-type=unlock] [name=pass]').fill(pass)
+  await stale.locator('form[data-type=unlock] .primary').click()
+  await stale.locator('.amount').waitFor()
+  await stale.locator('[data-sync-label]').filter({hasText:'Đã đồng bộ'}).waitFor()
+  await a.action('cloud')
+  a.page.once('dialog',d=>d.accept())
+  await a.action('cloud-detach')
+  await a.closed()
+  await a.action('cloud')
+  await a.submit('account',{username,password})
+  await a.action('cloud-upload')
+  await a.closed()
+  await a.status()
+  await stale.locator('[data-action=add]:visible').first().click()
+  await stale.locator('dialog [name=amount]').fill('5000')
+  await stale.locator('dialog form .primary').click()
+  await stale.getByText(/đã thay đổi ở tab khác/).waitFor()
   assert.deepEqual(errors,[])
   console.log('PASS encrypted sync, statement, offline conflict and recovery archive')
 } finally {
