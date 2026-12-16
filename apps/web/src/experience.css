@@ -41,7 +41,6 @@ header{margin:4px 0 var(--gap)}
 }
 .more-tools button{
   flex-direction:column;gap:6px;font-size:.8125rem;padding:8px 2px;
-
 }
 .entry-actions{display:flex;gap:8px;margin-bottom:var(--gap)}
 .entry-actions .primary{flex:1}
@@ -67,7 +66,8 @@ section>:is(.notice,.limit-prompt),dialog>:is(.notice,.limit-prompt){margin-top:
   .actions .sync{padding-inline:4px;max-width:90px;text-wrap:balance}
   .actions .square,.entry-actions .square{width:44px}
   .entry-actions button:not(.square){padding-inline:8px;gap:6px}
-  .actions,.notification{margin-right:-4px}
+  .entry-actions :is(.wide-label,.short-label){white-space:nowrap}
+  .actions{margin-right:-4px}
 }
 @media(max-width:389px){
   .page-title img,.entry-actions .wide-label{display:none}
@@ -121,6 +121,7 @@ section>:is(.notice,.limit-prompt),dialog>:is(.notice,.limit-prompt){margin-top:
 .dashboard{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap);align-items:start}
 .dashboard section,.breakdown{container-type:inline-size}
 .dashboard>.stack{align-content:start}
+.dashboard .notice{align-self:start}
 .hero{padding:0;border:none}
 .balance{
   background:var(--deep);color:white;border-radius:var(--panel) var(--panel) 0 0;
@@ -229,8 +230,8 @@ main>.shortcuts{margin-bottom:16px}
   display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;
   margin-bottom:var(--gap);
 }
-.seg{display:flex;background:var(--track);padding:4px;border-radius:12px}
-.seg button{min-height:40px;background:transparent;border:0;flex:1;color:var(--muted)}
+.seg{display:flex;min-width:0;background:var(--track);padding:4px;border-radius:12px}
+.seg button{min-height:40px;white-space:nowrap;background:transparent;border:0;flex:1;color:var(--muted)}
 .seg button:hover{color:var(--ink)}
 .seg .active{background:var(--surface);color:var(--on-tint);border-radius:8px;box-shadow:0 1px 3px #0d213b14}
 .period-nav{
@@ -247,7 +248,8 @@ dialog .period-nav{margin:12px 0;background:var(--bg);border-radius:var(--contro
 }
 @media(min-width:680px){
   .report-toolbar{grid-template-columns:minmax(144px,1fr) minmax(288px,360px) minmax(112px,1fr)}
-  .seg{justify-self:start}
+  .seg{justify-self:start;width:min(100%,176px)}
+  .seg button{padding-inline:8px}
   .report-toolbar .period-nav{grid-row:1;grid-column:2}
   .report-toolbar>button{justify-self:end}
 }
