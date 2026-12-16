@@ -76,6 +76,7 @@ export async function checkExperience(browser,url,width) {
   await submit()
   await dialog.getByText(/330\.000/).waitFor()
   await act('close')
+  if(width<1001)await act('utilities')
   await act('customize')
   await dialog.locator('[data-widget="mix"] input').uncheck()
   await dialog.locator('[data-widget="assets"] input').check()
