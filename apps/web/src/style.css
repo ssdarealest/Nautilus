@@ -96,6 +96,12 @@ section:has(>.transaction){container-type:inline-size}
 }
 .detail b{display:block}
 .detail small{font-weight:400;margin-top:3px}
+.row-wallet::before{content:' · '}
+@container(max-width:28rem){
+  .detail small{font-size:.8125rem;line-height:1.4}
+  .row-wallet{display:block}
+  .row-wallet::before{content:none}
+}
 .badge{
   grid-area:icon;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
   background:color-mix(in srgb,var(--category) 14%,var(--surface));
