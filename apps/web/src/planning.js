@@ -63,13 +63,18 @@ export function chat(messages=[]) {
 export function search(b,filter={}) {
   const list=['in','out'],labels=['Thu','Chi']
   const all='<option value="">Tất cả</option>'
-  return `<form data-type="search" class="search">
-    ${field('Ghi chú hoặc thẻ','query',filter.query,'type="search" placeholder="Từ khóa"')}
-    ${selector('Ví','wallet',all+walletOptions(b,filter.wallet,true))}
-    ${selector('Loại','kind',all+list.map((k,i)=>option(k,labels[i],filter.kind)).join(''))}
-    ${selector('Danh mục','category',all+[...groups(b),...incomes,unknown].map(c=>option(c,c,filter.category)).join(''))}
-    ${field('Từ ngày','from',filter.from,'type="date"')}${field('Đến ngày','to',filter.to,'type="date"')}
-    <button>Lọc</button>${btn('reset','Đặt lại','','link')}</form>`
+  const advanced=['wallet','kind','category','from','to'].filter(k=>filter[k]).length
+  return `<form data-type="search" class="search" role="search">
+    <label class="query"><span>Ghi chú hoặc thẻ</span><input name="query" type="search" placeholder="Ghi chú hoặc thẻ" value="${esc(filter.query)}"></label>
+    <button type="submit" aria-label="Tìm giao dịch">${icon('find')}<span>Lọc</span></button>
+    <button type="button" class="filter-switch" data-action="filters" aria-label="Bộ lọc nâng cao" aria-expanded="${advanced>0}" aria-controls="filters">${icon('sliders')}${advanced||''}</button>
+    <div class="advanced" id="filters">
+      ${selector('Ví','wallet',all+walletOptions(b,filter.wallet,true))}
+      ${selector('Loại','kind',all+list.map((k,i)=>option(k,labels[i],filter.kind)).join(''))}
+      ${selector('Danh mục','category',all+[...groups(b),...incomes,unknown].map(c=>option(c,c,filter.category)).join(''))}
+      ${field('Từ ngày','from',filter.from,'type="date"')}${field('Đến ngày','to',filter.to,'type="date"')}
+    </div>
+    ${btn('reset','Đặt lại','','link'+(advanced||filter.query?' applied':''))}</form>`
 }
 export function filtered(b,state) {
   const f=state.search||{},q=plain(f.query||'')
@@ -80,7 +85,7 @@ export function filtered(b,state) {
 export function exchange(count) {
   return form('import','<p>Đọc mẫu Nautilus, trang tính đầu tiên, ngày dạng YYYY-MM-DD và giờ HH:mm dưới dạng văn bản. Tạo ví cùng tên trước khi nhập.</p><label>CSV hoặc Excel<input name="file" required type="file" accept=".csv,.xlsx"></label>','Xem trước')+
     `<div class="plan"><h3>Xuất ${count} giao dịch đang lọc</h3><p>Mỗi phần của khoản chi được xuất thành một dòng sau khi trừ hoàn tiền. Tệp xuất chưa mã hóa. Hãy giữ riêng và dùng bản sao mã hóa trong Thiết lập để khôi phục toàn bộ sổ.</p>
-    <div class="split">${btn('export','CSV','save','quiet','csv')}${btn('export','Excel','save','quiet','xlsx')}</div></div>`
+    <div class="split export-actions">${btn('export','CSV','save','quiet','csv')}${btn('export','Excel','save','quiet','xlsx')}</div></div>`
 }
 export function review(b,rows,editable) {
   const seen=new Set(b.entries.map(signature))
