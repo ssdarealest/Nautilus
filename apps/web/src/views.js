@@ -33,7 +33,7 @@ function entries(rows,today,max,b) {
   return ordered.map(e=>
     `<div class="transaction line${cost(e)>=100000000?' large':''}">${badge(e.category)}
       <button class="plain detail" data-action="edit" data-id="${esc(e.id)}"><b>${esc(e.note||e.category)}</b>
-        <small>${when(e.date,today)} · ${e.time} · ${esc(names.get(e.wallet??'main'))}${e.refunds?.length?' · Đã hoàn '+vnd(e.amount-cost(e)):''}${e.tags?.length?' · #'+esc(e.tags.join(' #')):''}</small></button>
+        <small>${when(e.date,today)} · ${e.time}<span class="row-wallet">${esc(names.get(e.wallet??'main'))}</span>${e.refunds?.length?' · Đã hoàn '+vnd(e.amount-cost(e)):''}${e.tags?.length?' · #'+esc(e.tags.join(' #')):''}</small></button>
       ${e.parts?`<button class="tag" data-action="edit" data-id="${esc(e.id)}">${e.parts.length} nhóm</button>`:`<select data-correct="${esc(e.id)}" class="tag ${e.category===unknown?'flag':''}" aria-label="Đổi danh mục của ${esc(e.note||e.category)}">${options(e.kind,e.category,b)}</select>`}
       <strong class="${e.kind}">${e.kind==='in'?'+':'−'}${vnd(cost(e))}</strong>
     </div>`).join('')||empty('Chưa có giao dịch. Chọn “Thêm giao dịch” để ghi khoản đầu tiên.')
@@ -58,9 +58,9 @@ export function notices(alerts) {
 const maskButton=state=>small('mask',state.masked?'Hiện số tiền':'Ẩn số tiền',state.masked?'hide':'eye')
 const shortcutsHome=`<div class="shortcuts" role="group" aria-label="Thao tác thường dùng">
   ${btn('quick','<span>Ghi nhanh</span>','bolt')}
-  ${btn('add','<span>Thêm giao dịch</span>','plus')}
+  ${btn('add','<span class="wide-label">Thêm giao dịch</span><span class="short-label">Thu / chi</span>','plus')}
   ${btn('wallets','<span>Ví của tôi</span>','budget')}
-  ${btn('find-entry','<span>Tìm giao dịch</span>','find')}
+  ${btn('find-entry','<span class="wide-label">Tìm giao dịch</span><span class="short-label">Tìm kiếm</span>','find')}
 </div>`
 function balance(b,p,state) {
   const amount=vnd(available(b))
