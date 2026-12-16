@@ -54,8 +54,14 @@ header{margin:12px 0 16px}
 main>:is(.notice,.limit-prompt){margin:var(--gap) 0}
 section>:is(.notice,.limit-prompt),dialog>:is(.notice,.limit-prompt){margin-top:12px}
 
+@media(max-width:440px){
+  .sync svg{display:none}
+  .actions .sync{padding-inline:2px;text-wrap:balance}
+  .more-tools button{padding-inline:6px;gap:4px;font-size:.8125rem}
+  .more-tools .square{width:44px}
+}
 @media(max-width:374px){
-  .page-title img,.sync svg{display:none}
+  .page-title img{display:none}
   .entry-actions button:not(.square){font-size:.8125rem;padding-inline:8px;gap:4px}
   .actions .sync{padding-inline:4px}
   nav button{letter-spacing:-.04em}
@@ -126,6 +132,12 @@ main>.shortcuts{margin-bottom:16px}
 }
 .shortcuts button:hover{background:var(--hover)}
 .shortcuts span{text-wrap:balance}
+.shortcuts .short-label{display:none}
+@media(max-width:480px){
+  .shortcuts .wide-label{display:none}
+  .shortcuts .short-label{display:inline}
+  .shortcuts button{font-size:.75rem}
+}
 .shortcuts svg{width:44px;height:44px;padding:10px;background:var(--tint);color:var(--on-tint);border-radius:14px}
 .shortcuts [data-action=quick] svg{color:var(--on-primary);background:var(--sea)}
 @container(max-width:22rem){
