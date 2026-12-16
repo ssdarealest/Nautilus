@@ -61,6 +61,10 @@ export function advice(b: Book, today: string) {
   }
   const missing = b.entries.filter(e=>e.category===unknown).length
   if (missing) push('missing',missing+' giao dịch chưa phân loại','Chọn lại danh mục để làm đúng báo cáo.','entries')
+  for(const r of b.schedules||[]) {
+    if(r.subscription && !r.paused && r.next<=shift(today,3) && (!r.end || r.next<=r.end))
+      push('subscription',r.note+' · '+vnd(r.amount),'Sắp gia hạn ngày '+r.next.split('-').reverse().join('/'),'subscriptions')
+  }
   for(const d of b.debts||[]) {
     const left=outstanding(d)
     if(left && d.due<=shift(today,3)) push('debt',d.name+' · '+vnd(left),
