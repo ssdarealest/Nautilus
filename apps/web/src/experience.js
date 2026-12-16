@@ -10,7 +10,7 @@ const row=(a,b)=>`<div class="line spread">${a}${b}</div>`
 const metric=(label,value)=>row('<span>'+esc(label)+'</span>','<b>'+vnd(value)+'</b>')
 const names={balance:'Số dư',mix:'Cơ cấu chi tiêu',forecast:'Ước tính cuối tháng',budget:'Ngân sách',
   recent:'Giao dịch gần đây',goals:'Mục tiêu',assets:'Tài sản và ví',services:'Dịch vụ',calendar:'Lịch chi tiêu'}
-const defaultLayout=['balance','mix','forecast','budget','recent','goals']
+export const defaultLayout=['balance','recent','forecast','mix','budget','goals']
 const preferences='nautilus-workspace'
 export function settings() {
   let prefs={}
@@ -51,7 +51,9 @@ export function widgetGrid(state,b,p,today,cards) {
     services:()=>`<section>${row('<h2>Dịch vụ định kỳ</h2>',btn('subscriptions','Quản lý','','link'))}
       <small>Đến hạn trong 7 ngày tới</small><h2>${vnd(subscriptions(b,today).upcoming)}</h2></section>`,
     calendar:()=>heatmap(p,today)}
-  return `<div class="dashboard">${(state.layout||defaultLayout).map(k=>widgets[k]()).join('')}</div>`
+  const layout=state.layout||defaultLayout
+  const standard=layout.join()===defaultLayout.join()
+  return `<div class="dashboard${standard?' standard':''}">${layout.map(k=>widgets[k]()).join('')}</div>`
 }
 
 export function heatmap(p,today) {
@@ -78,7 +80,7 @@ export function sixMonths(b,p) {
 
 export const quick=b=>form('quick',field('Ghi khoản thu hoặc chi','query','','required autofocus maxlength="700" placeholder="Cà phê 30k và đổ xăng 50k"')+walletField(b)+
   '<p>Ví dụ “nhận lương 8 triệu” hoặc “ăn sáng 25k”. Bạn sẽ kiểm tra lại trước khi lưu.</p>','Xem trước')
-const commands={quick:'Ghi nhanh',add:'Thêm giao dịch',entries:'Tìm giao dịch',wallets:'Ví và đối soát',debts:'Công nợ',subscriptions:'Dịch vụ đăng ký',
+const commands={quick:'Ghi nhanh',add:'Thêm giao dịch','find-entry':'Tìm giao dịch',wallets:'Ví và đối soát',debts:'Công nợ',subscriptions:'Dịch vụ đăng ký',
   budget:'Ngân sách',goals:'Mục tiêu và hóa đơn',reports:'Báo cáo và lịch chi tiêu',assistant:'Trợ lý',category:'Thêm danh mục',trash:'Thùng rác',
   customize:'Tùy chỉnh tổng quan',install:'Cài đặt ứng dụng',profile:'Thiết lập sổ'}
 export const palette=()=>field('Tìm thao tác','command','','type="search" autofocus placeholder="Ví dụ, đối soát"')+
