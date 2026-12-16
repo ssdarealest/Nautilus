@@ -30,9 +30,9 @@ main .columns>section,main .dashboard>section{margin:0}
 .mini-goal{display:grid;gap:9px;padding:15px 0;border-top:1px solid var(--border)}
 .mini-goal b{overflow-wrap:anywhere}
 .mini-goal .line{font-size:14px}
-.dashboard .outlook{display:flex;flex-direction:column;gap:6px}
+.dashboard .outlook{display:flex;flex-direction:column;gap:6px;align-self:stretch;justify-content:center}
 .dashboard .budget{margin-top:13px}
-.outlook details{margin-top:auto}
+.outlook details{margin-top:8px}
 .metrics{grid-template-columns:1fr;gap:10px}
 .metrics>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .metrics b{font-size:16px;margin:0}
@@ -97,7 +97,7 @@ dialog p{overflow-wrap:anywhere}
   aside .brand img{border-radius:50%;box-shadow:0 0 0 1px #c2f7d83d}
   :root aside button:not(.primary){color:#c7dedd;background:transparent;justify-content:flex-start;border:0;gap:12px;font-weight:500;font-size:14px;min-height:43px;padding:10px 12px}
   :root aside button:not(.primary):hover{background:#ffffff10}
-  :root aside nav button.active{color:#dcfff3;background:#93f1d127;box-shadow:inset 3px 0 #74e1be;font-weight:650}
+  :root:not(.dark) aside nav button.active,:root.dark aside nav button.active{color:#dcfff3;background:#93f1d127;box-shadow:inset 3px 0 #74e1be;font-weight:650}
   .desk-tools{display:grid;gap:4px}
   .desk-tools small{color:#9dbeba;font-size:11px;text-transform:uppercase;letter-spacing:1.3px;font-weight:650;margin:0 12px 6px}
   .foot{border-color:#ffffff24;padding-top:14px}
@@ -182,4 +182,11 @@ dialog p{overflow-wrap:anywhere}
   .offline,.shortcuts,.desk-tools{display:none}
   .calendar-grid button{display:block}
   .insight{break-before:page}
+}
+
+.stats .line>span:first-child,.ledger-row .line>span:first-child{min-width:0;overflow-wrap:anywhere}
+.stats .line>b:last-child,.ledger-row .line>b:last-child{margin-left:auto;text-align:right;overflow-wrap:anywhere}
+.dashboard .outlook .metrics{margin:auto 0}
+@media(min-width:1001px){
+  :root:not(.dark) aside nav button.active{background:#baf0df;color:#0b3e39;box-shadow:none}
 }
