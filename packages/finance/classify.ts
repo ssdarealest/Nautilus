@@ -14,20 +14,20 @@ const vocabulary = {
 const key = (s:string) => plain(s).replace(/\b\d+\b/g,'').trim().replace(/\s+/g,' ')
 export function learn(b: Book, kind: Kind, note: string, category: string) {
   const name = key(note)
-  if (name && choices(kind).includes(category)) b.learned[kind+':'+name] = category
+  if (name && choices(kind,b).includes(category)) b.learned[kind+':'+name] = category
 }
 export function classify(b: Book, kind: Kind, note: string) {
   const name = key(note)
   if (!name) return unknown
   const match = (text:string, pattern:string) => (' '+text+' ').includes(' '+pattern+' ')
-  const known = Object.entries(b.learned).filter(([k,c]) => k.startsWith(kind+':') && choices(kind).includes(c))
+  const known = Object.entries(b.learned).filter(([k,c]) => k.startsWith(kind+':') && choices(kind,b).includes(c))
     .sort(([a],[b])=>b.length-a.length)
   for (const [k,c] of known) {
     const previous = k.split(':')[1]
     if (previous === name || (previous.length >= 3 && match(name,previous))) return c
   }
   for (const [c, words] of Object.entries(vocabulary)) {
-    if (choices(kind).includes(c) && words.some(w => match(name,plain(w)))) return c
+    if (choices(kind,b).includes(c) && words.some(w => match(name,plain(w)))) return c
   }
   return unknown
 }
