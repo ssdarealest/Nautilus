@@ -4,6 +4,7 @@ import {vnd} from '/packages/shared/index.js'
 export const esc = value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;')
   .replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 const paths={
+  cloud:'M7 19a5 5 0 1 1 .3-10 6.5 6.5 0 0 1 12.4 1.2 4.5 4.5 0 0 1-1.2 8.8Z',
   up:'M12 20V4m-7 7 7-7 7 7',down:'M12 4v16m-7-7 7 7 7-7',
   eye:'M2 12Q12 -3 22 12Q12 27 2 12 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
   hide:'M3 3l18 18M2 12q3-5 6-6M11 5q6 0 11 7l-3 4M5 16q5 6 11 2',
@@ -33,7 +34,7 @@ const paths={
   mic:'M9 6a3 3 0 0 1 6 0v6a3 3 0 1 1-6 0zM5 11a7 7 0 1 0 14 0M12 18v3',
   camera:'M3 7h5l2-3h4l2 3h5v13H3zM8 13a4 4 0 1 0 8 0 4 4 0 1 0-8 0',
   calendar:'M3 6h18v15H3zM7 3v5m10-5v5M3 11h18',
-  settings:'M3 6h8m4 0h6M3 18h3m4 0h11M11 4h4v4h-4zM6 16h4v4H6z',
+  settings:'M10 2h4l.6 2.7 2.1 1.2 2.7-.8 2 3.5-2.1 2v2.8l2.1 2-2 3.5-2.7-.8-2.1 1.2L14 22h-4l-.6-2.7-2.1-1.2-2.7.8-2-3.5 2.1-2v-2.8l-2.1-2 2-3.5 2.7.8 2.1-1.2ZM15.5 12a3.5 3.5 0 1 0-7 0 3.5 3.5 0 0 0 7 0',
   spark:'M11 3q0 9 9 9-9 0-9 9 0-9-9-9 9 0 9-9M19 2v5m-2.5-2.5h5',
   edit:'M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4',
   save:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5'
@@ -47,7 +48,7 @@ export const color=cat=>incomes.includes(cat)?'#07876b':
 export function badge(cat) {
   const c=color(cat)
   const glyph=incomes.includes(cat)?'in':['food','ride','bill','shop','play','heart','book'][categories.indexOf(cat)]
-  return `<span class="badge" style="color:${c};background:${c}19">${icon(glyph)}</span>`
+  return `<span class="badge" style="--category:${c}">${icon(glyph)}</span>`
 }
 export const bar=(pct,c)=>`<div class="track"><i style="width:${Math.min(100,pct)}%;background:${c}"></i></div>`
 export const empty=text=>`<p class="empty">${text}</p>`
@@ -57,10 +58,10 @@ export function donut(summary) {
   const stops=items.map(([cat,n])=>{
     const start=angle
     angle+=n/summary.expense*360
-    return `${color(cat)} ${start}deg ${angle-.9>start?angle-.9:angle}deg, white ${angle}deg`
+    return `${color(cat)} ${start}deg ${angle-.9>start?angle-.9:angle}deg, var(--surface) ${angle}deg`
   })
-  return `<section><h2>Cơ cấu chi tiêu</h2><div class="donut-wrap">
-    <div class="ring" style="background:${items.length?'conic-gradient('+stops.join(',')+')':'#e5eeee'}">
+  return `<section class="breakdown"><h2>Cơ cấu chi tiêu</h2><div class="donut-wrap">
+    <div class="ring" style="background:${items.length?'conic-gradient('+stops.join(',')+')':'var(--track)'}">
       <div><small>Tổng chi</small><strong>${vnd(summary.expense)}</strong></div></div>
     <div class="legend">${items.map(([cat,n])=>`<div class="line" title="${vnd(n)}"><i style="background:${color(cat)}"></i>${esc(cat)}<b>${Math.round(n/summary.expense*100)}%</b></div>`).join('')||empty('Chưa có khoản chi.')}</div>
   </div></section>`
