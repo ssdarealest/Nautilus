@@ -37,7 +37,7 @@ export function customize(state) {
 function select(label,name,selected,items) {
   return `<label>${label}<select name="${name}">${Object.entries(items).map(([k,v])=>`<option value="${k}" ${selected===k?'selected':''}>${v}</option>`).join('')}</select></label>`
 }
-export function widgetGrid(state,b,p,today,cards) {
+export function widgetGrid(state,b,p,today,cards,reminders='') {
   const widgets={...cards,
     assets:()=>{
       const values=balances(b)
@@ -54,11 +54,11 @@ export function widgetGrid(state,b,p,today,cards) {
   const layout=state.layout||defaultLayout
   const standard=layout.join()===defaultLayout.join()
   const render=keys=>keys.map(k=>widgets[k]()).join('')
-  if (!standard) return `<div class="dashboard">${render(layout)}</div>`
+  if (!standard) return `<div class="dashboard">${render(layout)}</div>${reminders}`
   // Keep one reading order on mobile. Each desktop column sizes its own cards.
   return `<div class="dashboard standard">
     <div class="stack">${render(layout.slice(0,3))}</div>
-    <div class="stack">${render(layout.slice(3))}</div>
+    <div class="stack">${render(layout.slice(3))}${reminders}</div>
   </div>`
 }
 
