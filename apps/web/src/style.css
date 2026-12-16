@@ -250,3 +250,14 @@ section+section{margin-top:20px}
   .dark input,.dark select{border-color:#44636a}
 }
 @media print{.shortcuts,.search{display:none}}
+
+.ledger-row{border-bottom:1px solid var(--border);padding:14px 0;overflow-wrap:anywhere}
+.ledger-row .tools{margin:4px 0}
+.ledger-row .tools button{min-height:34px}
+.parts p{margin-bottom:10px}
+.parts .split{grid-template-columns:1fr 1fr}
+button.tag{white-space:nowrap;min-height:26px}
+.ledger-row .line,.stats .line,.budget .line,.transaction .detail{overflow-wrap:anywhere}
+.budget .line:first-child,.stats .line,.plan .line{flex-wrap:wrap}
+dialog .full+.full{margin-top:8px}
+.shortcuts{row-gap:6px}
