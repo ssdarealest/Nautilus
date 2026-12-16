@@ -12,7 +12,8 @@ import {unknown,choices} from '/packages/protocol/index.js'
 const pages={home:'Tổng quan',entries:'Giao dịch',budget:'Ngân sách',goals:'Kế hoạch',reports:'Báo cáo'}
 const line=(left,right)=>`<div class="line spread">${left}${right}</div>`
 const heading=(title,action='')=>line(`<h2>${title}</h2>`,action)
-const when=(s,today)=>s===today?'Hôm nay':s===shift(today,-1)?'Hôm qua':shortDate(s)
+const when=(s,today)=>s===today?'Hôm nay':s===shift(today,-1)?'Hôm qua':
+  s.slice(0,4)===today.slice(0,4)?shortDate(s).slice(0,5):shortDate(s)
 const link=(action,text)=>btn(action,text,'','link')
 export const options=(kind,cat,b)=>choices(kind,b).map(c=>`<option ${c===cat?'selected':''}>${esc(c)}</option>`).join('')
 
@@ -33,7 +34,7 @@ function entries(rows,today,max,b) {
   return ordered.map(e=>
     `<div class="transaction line${cost(e)>=100000000?' large':''}">${badge(e.category)}
       <button class="plain detail" data-action="edit" data-id="${esc(e.id)}"><b>${esc(e.note||e.category)}</b>
-        <small>${when(e.date,today)} · ${e.time}<span class="row-wallet">${esc(names.get(e.wallet??'main'))}</span>${e.refunds?.length?' · Đã hoàn '+vnd(e.amount-cost(e)):''}${e.tags?.length?' · #'+esc(e.tags.join(' #')):''}</small></button>
+        <small><time datetime="${e.date}T${e.time}" title="${shortDate(e.date)}">${when(e.date,today)} · ${e.time}</time><span class="row-wallet">${esc(names.get(e.wallet??'main'))}</span>${e.refunds?.length?' · Đã hoàn '+vnd(e.amount-cost(e)):''}${e.tags?.length?' · #'+esc(e.tags.join(' #')):''}</small></button>
       ${e.parts?`<button class="tag" data-action="edit" data-id="${esc(e.id)}">${e.parts.length} nhóm</button>`:`<select data-correct="${esc(e.id)}" class="tag ${e.category===unknown?'flag':''}" aria-label="Đổi danh mục của ${esc(e.note||e.category)}">${options(e.kind,e.category,b)}</select>`}
       <strong class="${e.kind}">${e.kind==='in'?'+':'−'}${vnd(cost(e))}</strong>
     </div>`).join('')||empty('Chưa có giao dịch. Chọn “Thêm giao dịch” để ghi khoản đầu tiên.')
@@ -93,10 +94,10 @@ function plans(b,today) {
 function reports(b,today,{unit,offset}) {
   const p=period(b,today,unit,offset)
   const max=Math.max(1,...p.buckets.flatMap(a=>[a.income,a.expense]))
-  return `<div class="line spread tools"><div class="seg">${['week','month'].map((u,i)=>btn(u,i?'Tháng':'Tuần','',u===unit?'active':'')).join('')}</div>
-    <div class="line">${small('prev','Kỳ trước','prev')}<b>${shortDate(p.start)} – ${shortDate(p.end)}</b>${offset<0?small('next','Kỳ sau','next'):''}</div>
+  return `<div class="report-toolbar"><div class="seg">${['week','month'].map((u,i)=>btn(u,i?'Tháng':'Tuần','',u===unit?'active':'')).join('')}</div>
+    <div class="period-nav">${small('prev','Kỳ trước','prev')}<b>${shortDate(p.start)} – ${shortDate(p.end)}</b>${offset<0?small('next','Kỳ sau','next'):''}</div>
     ${btn('print','In / PDF','save')}</div>
-    <div class="columns"><section>${heading('Dòng tiền',`<span class="in">Thu</span><span class="out">Chi</span>`)}
+    <div class="columns report-grid"><section>${heading('Dòng tiền',`<span class="chart-key"><span class="in">Thu</span><span class="out">Chi</span></span>`)}
     <div class="chart">${p.buckets.map(a=>`<div><div class="pair">${[a.income,a.expense].map(n=>`<i style="height:${n/max*100}%" title="${vnd(n)}"></i>`).join('')}</div>${a.label}</div>`).join('')}</div>
     <div class="stats">${line('Tổng thu','<b>'+vnd(p.income)+'</b>')}${line('Tổng chi','<b>'+vnd(p.expense)+'</b>')}${line('Chênh lệch','<b>'+vnd(p.net)+'</b>')}</div>
     <p>Chi tiêu ${p.delta?(p.delta>0?'tăng ':'giảm ')+vnd(Math.abs(p.delta)):'không đổi'}${p.percent===null?'':' ('+Math.abs(p.percent).toFixed(1)+'%)'} so với cả kỳ trước (${vnd(p.prior.expense)}).</p></section>
@@ -120,7 +121,7 @@ export function view(b,today,state) {
       balance:()=>balance(b,p,state),forecast:()=>outlook(b,today),mix:()=>donut(p),budget:()=>budgets(b,p,true),
       recent:()=>`<section class="recent">${heading('Giao dịch gần đây',link('entries','Xem tất cả'))}${entries(b.entries,today,5,b)}</section>`
     }),
-    entries:()=>`<section>${heading('Sổ giao dịch',btn('filter',filter?'Xem tất cả':'Chưa phân loại ('+review.length+')','','quiet'))}
+    entries:()=>`<section class="journal">${heading('Sổ giao dịch',btn('filter',filter?'Xem tất cả':'Chưa phân loại ('+review.length+')','','quiet'))}
       ${shortcuts(b)}${search(b,state.search)}
       ${line('<p>'+matches.length+' giao dịch</p>',btn('exchange','Nhập / xuất','save','link'))}
       ${matches.length?entries(matches,today,state.max,b):empty('Không có giao dịch phù hợp.')}
@@ -139,7 +140,7 @@ export function view(b,today,state) {
   return `<aside>${brand}<nav aria-label="Điều hướng chính">${navigation}</nav>
     <div class="desk-tools"><small>Tiện ích</small>${btn('wallets','Ví của tôi','budget')}${btn('debts','Công nợ','book')}${btn('subscriptions','Dịch vụ','calendar')}${btn('assistant','Trợ lý','spark')}</div>
     <div class="foot">${btn('install','Cài ứng dụng','phone')}${btn('profile','Thiết lập','settings')}${demo?'':btn('lock','Khóa sổ','lock')}</div></aside>
-    <main>${demo?`<div class="demo"><span>Sổ mẫu · Tải lại sẽ mất thay đổi</span>${btn('create','Tạo sổ riêng'+icon('next'),'','link')}</div>`:''}
+    <main>${demo?`<div class="demo"><span>Sổ mẫu · Không lưu khi tải lại</span>${btn('create','Tạo sổ riêng'+icon('next'),'','link')}</div>`:''}
     <header>
       <div class="page-title"><img class="mobile" src="/shell.svg" width="36" height="36" alt="Nautilus">
         <div><h1>${pages[page]}</h1><small>Tháng ${Number(now[1])}, ${now[0]}</small></div>
@@ -153,14 +154,17 @@ export function view(b,today,state) {
     </header>
     <div class="offline" role="status" hidden>Đang ngoại tuyến · Sổ vẫn lưu trên thiết bị</div>
     ${state.undo?btn('undo','Hoàn tác','prev','undo'):''}
-    ${hasBalance?'':`<div class="entry-actions">${btn('quick','Ghi nhanh','bolt','quiet')}${btn('add','Thêm giao dịch','plus','primary')}${maskButton(state)}</div>`}
+    ${hasBalance?'':`<div class="entry-actions">${btn('quick','Ghi nhanh','bolt','quiet')}${btn('add','<span class="wide-label">Thêm giao dịch</span><span class="short-label">Thu / chi</span>','plus','primary')}${maskButton(state)}</div>`}
     ${!home&&page!=='budget'&&setup?notices([setup]):''}
     ${content[page]()}
     ${home&&first?notices([first]):''}
     ${home&&setup?notices([setup]):''}
     <div class="mobile more-tools">
-      ${btn('assistant','Trợ lý','spark')}${btn('debts','Công nợ','book')}${utilities}
-      ${demo?'':small('lock','Khóa sổ','lock')}
+      ${btn('assistant','Trợ lý','spark')}${btn('debts','Công nợ','book')}
+      ${demo?btn('subscriptions','Dịch vụ','calendar'):btn('lock','Khóa sổ','lock')}
+      ${btn('commands','Tìm thao tác','find','compact')}
+      ${btn('theme',state.dark?'Nền sáng':'Nền tối',state.dark?'sun':'moon','compact')}
+      ${btn('customize','Tùy chỉnh','sliders','compact')}
     </div>
     </main>`
 }
