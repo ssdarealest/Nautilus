@@ -10,7 +10,7 @@
 }
 .plot-head button{
   color:var(--muted);background:transparent;box-shadow:none;
-  border:1px solid transparent;padding:0;min-height:34px;min-width:36px;border-radius:6px;
+  border:1px solid transparent;padding:0;min-height:40px;min-width:40px;border-radius:6px;
 }
 .plot-head button[data-state=active]{
   background:var(--surface);color:var(--ink);box-shadow:0 1px 3px #080d1918;border-color:var(--border)
@@ -25,14 +25,16 @@
 .plot-tip{
   background:var(--surface);color:var(--ink);padding:10px 12px;
   border-radius:var(--control);border:1px solid var(--border);box-shadow:0 4px 18px #10172016;
-  display:grid;gap:6px;font-size:.75rem;max-width:240px;white-space:normal;
+  display:grid;gap:6px;font-size:.75rem;max-width:min(240px,85cqw);white-space:normal;
 }
 .plot-tip b{margin-left:auto}
 .private-plot p{justify-content:center;min-height:130px}
 .numbers{border-top:1px solid var(--border);padding-top:8px}
-.numbers summary{font-weight:500;font-size:.8125rem;color:var(--muted);padding:6px 0}
-.numbers table{font-size:.8125rem;width:100%;border-collapse:collapse;table-layout:fixed}
+.numbers summary{font-weight:500;font-size:.8125rem;color:var(--muted);padding:10px 0}
+.table-scroll{overflow-x:auto}
+.numbers table{font-size:.8125rem;width:100%;border-collapse:collapse;white-space:nowrap}
 .numbers :is(th,td){text-align:right;padding:8px 0;border-top:1px solid var(--border)}
+.numbers :is(td,th)+:is(td,th){padding-left:12px}
 .numbers th{font-weight:550;color:var(--muted)}
 .numbers th:first-child{width:20%;text-align:left}
 .report-grid .stats{margin-top:16px;gap:10px;font-size:.875rem}
@@ -60,15 +62,17 @@
 .rank>div{margin-top:12px}
 @container(max-width:21rem){
   .plot-head h2{font-size:.9375rem}
-  .plot-head button{min-width:30px;min-height:34px}
   .plot-head{gap:4px}
   .category-row{gap:6px}
+  .category-row.large{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 8px;padding-block:6px}
+  .category-row.large b{grid-column:2;margin-left:0;text-align:left}
+  .category-row.large [data-slot=badge]{grid-column:3;grid-row:1/3}
 }
 @container(min-width:33rem){
   .breakdown .plot-body:has(.donut-frame){display:grid;grid-template-columns:2fr 3fr;gap:24px;align-items:center}
   .donut-frame{max-width:100%;margin:0 auto}
 }
-@media(pointer:coarse){.plot-head button{min-height:40px;min-width:36px}}
+@container(min-width:22rem){.plot-head button{min-height:44px;min-width:44px}}
 @media print{
   .plot-head [data-slot=tabs-list],.numbers summary{display:none}
   .plot{height:180px}
