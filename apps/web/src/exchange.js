@@ -1,3 +1,4 @@
+import {allocated} from '/packages/protocol/ledger.js'
 // Portable, values-only worksheet. Never render, resolve external references or
 // evaluate expressions from a workbook. Keep data local even when offline.
 import {check, money, localDay} from '/packages/shared/index.js'
@@ -15,8 +16,8 @@ const types={csv:'text/csv;charset=utf-8',xlsx:'application/vnd.openxmlformats-o
 export function downloadRows(b,entries,format) {
   check(entries.length,'Không có giao dịch để xuất.')
   const names=new Map(wallets(b).map(w=>[w.id,w.name]))
-  const rows=[headings,...entries.map(e=>[e.date,e.time,e.kind==='in'?'Thu':'Chi',e.amount,
-    e.category,e.note,names.get(e.wallet??'main')])]
+  const rows=[headings,...entries.flatMap(e=>allocated(e).filter(p=>p.amount).map(p=>[e.date,e.time,e.kind==='in'?'Thu':'Chi',p.amount,
+    p.category,e.note,names.get(e.wallet??'main')]))]
   const data=format==='csv'?'\uFEFF'+rows.map(row=>row.map(s=>'"'+safe(String(s)).replaceAll('"','""')+'"').join(',')).join('\r\n'):workbook(rows)
   const a=document.createElement('a')
   a.download='Nautilus-'+localDay()+'.'+format
@@ -50,7 +51,7 @@ export async function readRows(b,file) {
   const [head,...rows]=/\.csv$/i.test(file.name)?csv(decode(bytes)):await readWorkbook(bytes)
   check(head?.join('|')===headings.join('|'),'Sai tiêu đề. Hãy dùng mẫu xuất từ Nautilus.')
   check(rows.length>0 && rows.length<=1000,'Nhập từ 1 đến 1.000 dòng mỗi lần.')
-  const names=new Map(wallets(b).map(w=>[w.name,w.id]))
+  const names=new Map(wallets(b).filter(w=>!w.archived).map(w=>[w.name,w.id]))
   const today=localDay()
   return rows.map((r,i)=>{
     try {
@@ -59,7 +60,7 @@ export async function readRows(b,file) {
       check(['Thu','Chi'].includes(type),'Loại phải là Thu hoặc Chi.')
       const row={id:crypto.randomUUID(),date,time,kind:type==='Thu'?'in':'out',amount:money(value),
         category,note,wallet:names.get(name),source:'manual',confirmed:false}
-      validateEntry(row,today)
+      validateEntry(row,today,b)
       return row
     } catch(e) {throw Error('Dòng '+(i+2)+' · '+e.message)}
   })
