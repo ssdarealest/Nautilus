@@ -22,12 +22,27 @@ export function drafts(b:Book,text:string,today:string,source:'manual'|'voice'='
   })
 }
 
-export function answer(b:Book,text:string,today:string) {
+export function answer(b:Book,text:string,today:string,history:string[]=[]) {
   const q=plain(text)
   if (/\b(dau tu|co phieu|chung khoan|bitcoin|chuyen tien|otp|mat khau)\b/.test(q))
     return 'Mình chỉ phân tích sổ của bạn. Vui lòng không nhập thông tin đăng nhập hay mã xác thực.'
-  const p=period(b,today,q.includes('tuan')?'week':'month',q.includes('truoc')&&!/(hon|vi sao|tai sao|so voi)/.test(q)?-1:0)
+  const prior=history.map(plain).reverse()
+  const reduction=text.match(/(\d+(?:[.,]\d+)?)\s*%/u)
+  const follow=!!reduction || /nhieu nhat|khoan do|nhom do|khoan nay/.test(q)
+  const scope=follow && !/tuan|thang/.test(q)?prior.find(s=>/tuan|thang/.test(s))||q:q
+  const p=period(b,today,scope.includes('tuan')?'week':'month',scope.includes('truoc')&&!/(hon|vi sao|tai sao|so voi)/.test(scope)?-1:0)
   const span=p.start.split('-').reverse().join('/')+' – '+p.end.split('-').reverse().join('/')
+  if(reduction && /giam|bot|cat/.test(q)) {
+    const rate=Number(reduction[1].replace(',','.'))
+    if(rate<=0 || rate>100 || /[-−]\s*\d/.test(text)) return 'Hãy chọn mức giảm lớn hơn 0% và tối đa 100%.'
+    const subject=groups(b).find(c=>q.includes(plain(c)))?q:
+      prior.find(s=>s.includes('nhieu nhat')||groups(b).some(c=>s.includes(plain(c))))||''
+    const group=subject.includes('nhieu nhat')?Object.keys(p.by).sort((a,b)=>p.by[b]-p.by[a])[0]:
+      groups(b).find(c=>subject.includes(plain(c)))
+    if(!group || !p.by[group]) return 'Bạn muốn giảm khoản nào? Hãy ghi rõ nhóm, ví dụ “Giảm ăn uống 20%”.'
+    const saving=Math.round(p.by[group]*rate/100)
+    return span+' · Giảm '+rate+'% cho '+group+' sẽ bớt '+vnd(saving)+', còn '+vnd(p.by[group]-saving)+'. Đây là mô phỏng, sổ vẫn giữ nguyên.'
+  }
   const f=forecast(b,today)
   const goal=b.goals.find(g=>q.includes(plain(g.name)))
   if (goal || /\b(muc tieu|tiet kiem|bao lau|de danh)\b/.test(q)) {
