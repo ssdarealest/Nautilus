@@ -1,0 +1,76 @@
+/* Preserve the SVG's own stroke, size and fill. Navigation icons use other defaults. */
+.visual{display:flex;flex-direction:column;gap:14px;min-width:0}
+.plot-head,.plot-legend,.plot-legend span,.category-row,.rank-total,.plot-tip>div,.private-plot p{
+  display:flex;align-items:center;gap:8px
+}
+.plot-head,.rank-total{justify-content:space-between}
+.plot-head [data-slot=tabs-list]{
+  display:inline-flex;align-items:center;flex:none;gap:2px;height:auto;
+  background:var(--track);border-radius:9px;padding:3px;
+}
+.plot-head button{
+  color:var(--muted);background:transparent;box-shadow:none;
+  border:1px solid transparent;padding:0;min-height:34px;min-width:36px;border-radius:6px;
+}
+.plot-head button[data-state=active]{
+  background:var(--surface);color:var(--ink);box-shadow:0 1px 3px #080d1918;border-color:var(--border)
+}
+.plot-head button:hover{color:var(--ink)}
+.plot-head button svg{width:17px;height:17px}
+.plot-legend{gap:16px;flex-wrap:wrap;color:var(--muted);font-size:.8125rem}
+.plot-legend i,.plot-tip i,.category-row i{height:9px;width:9px;flex:none;border-radius:3px}
+.plot-body{min-width:0;margin:0}
+.plot{min-width:0;aspect-ratio:auto;width:100%;height:clamp(190px,38cqw,260px);font-family:inherit}
+.plot .recharts-surface:focus-visible{outline:2px solid var(--sea);outline-offset:1px}
+.plot-tip{
+  background:var(--surface);color:var(--ink);padding:10px 12px;
+  border-radius:var(--control);border:1px solid var(--border);box-shadow:0 4px 18px #10172016;
+  display:grid;gap:6px;font-size:.75rem;max-width:240px;white-space:normal;
+}
+.plot-tip b{margin-left:auto}
+.private-plot p{justify-content:center;min-height:130px}
+.numbers{border-top:1px solid var(--border);padding-top:8px}
+.numbers summary{font-weight:500;font-size:.8125rem;color:var(--muted);padding:6px 0}
+.numbers table{font-size:.8125rem;width:100%;border-collapse:collapse;table-layout:fixed}
+.numbers :is(th,td){text-align:right;padding:8px 0;border-top:1px solid var(--border)}
+.numbers th{font-weight:550;color:var(--muted)}
+.numbers th:first-child{width:20%;text-align:left}
+.report-grid .stats{margin-top:16px;gap:10px;font-size:.875rem}
+.report-grid .stats>.line:last-child{border-top:1px solid var(--border);padding-top:10px}
+.report-grid p{margin-top:12px}
+.donut-frame{
+  margin:0 auto 16px;position:relative;width:clamp(170px,48cqw,212px);
+  aspect-ratio:1;isolation:isolate;
+}
+.plot.donut{height:100%}
+.donut-center{
+  position:absolute;inset:17%;display:grid;align-content:center;text-align:center;
+  font-size:clamp(.875rem,4.2cqw,1.125rem);letter-spacing:-.02em;pointer-events:none;z-index:-1;
+}
+.donut-center strong{margin-top:3px}
+.category-row{font-size:.8125rem;gap:8px;min-height:34px}
+.category-row b{margin-left:auto;text-align:right;font-weight:550}
+.category-row [data-slot=badge]{
+  background:var(--track);color:var(--muted);font-size:.75rem;justify-content:center;
+  border-radius:6px;min-width:44px;flex:none;font-weight:550;padding:2px 4px;
+}
+.rank-total{border-bottom:1px solid var(--border);padding-bottom:12px}
+.rank-track{background:var(--track);height:9px;border-radius:6px;overflow:hidden}
+.rank-track i{display:block;height:100%;border-radius:inherit}
+.rank>div{margin-top:12px}
+@container(max-width:21rem){
+  .plot-head h2{font-size:.9375rem}
+  .plot-head button{min-width:30px;min-height:34px}
+  .plot-head{gap:4px}
+  .category-row{gap:6px}
+}
+@container(min-width:33rem){
+  .breakdown .plot-body:has(.donut-frame){display:grid;grid-template-columns:2fr 3fr;gap:24px;align-items:center}
+  .donut-frame{max-width:100%;margin:0 auto}
+}
+@media(pointer:coarse){.plot-head button{min-height:40px;min-width:36px}}
+@media print{
+  .plot-head [data-slot=tabs-list],.numbers summary{display:none}
+  .plot{height:180px}
+  .visual{break-inside:avoid}
+}
