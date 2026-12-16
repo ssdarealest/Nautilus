@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict'
+
+// Drive the real demo ledger. Do not mock either the finance module or Recharts.
+export async function checkCharts(browser,url,width) {
+  const context=await browser.newContext({viewport:{width,height:896},timezoneId:'Asia/Ho_Chi_Minh',
+    colorScheme:width===390?'light':'dark',reducedMotion:'reduce'})
+  try {
+    const page=await context.newPage()
+    const errors=[]
+    page.on('pageerror',e=>errors.push(e.message))
+    page.on('request',r=>{if(!r.url().startsWith(url+'/'))errors.push('External asset '+r.url())})
+    page.setDefaultTimeout(9000)
+    await page.clock.setFixedTime(new Date('2026-12-16T04:00:00Z'))
+    await page.goto(url)
+    const act=a=>page.locator('[data-action="'+a+'"]:visible').first().click()
+    const visual=name=>page.locator('[data-visual="'+name+'"]')
+    const type=async (name,label,selector)=>{
+      const chart=visual(name)
+      const tab=chart.getByRole('tab',{name:label,exact:true})
+      await tab.click()
+      await chart.locator(selector).first().waitFor()
+      assert.equal(await tab.getAttribute('aria-selected'),'true')
+      assert.ok(await chart.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+    }
+    const pace=visual('pace')
+    await pace.locator('.recharts-area').first().waitFor()
+    await pace.locator('summary').click()
+    assert.match(await pace.locator('tbody tr').nth(15).innerText(),/4\.250\.000/)
+    assert.match(await pace.locator('tbody tr').nth(16).innerText(),/—/)
+    await type('pace','Cột','.recharts-bar-rectangle path:visible')
+    await type('pace','Đường','.recharts-line-curve')
+    await type('mix','Thanh','.rank-track')
+    assert.equal(await visual('mix').locator('.category-row').count(),5)
+    assert.match(await visual('mix').locator('.category-row').first().innerText(),/1\.650\.000/)
+    await type('mix','Tròn','.recharts-pie-sector')
+    await act('reports')
+    const flow=visual('flow')
+    await flow.locator('.recharts-bar-rectangle path:visible').first().hover()
+    await flow.locator('.plot-tip').first().waitFor()
+    await type('flow','Đường','.recharts-line-curve')
+    await type('flow','Vùng','.recharts-area')
+    await type('trend','Cột','.recharts-bar-rectangle path:visible')
+    await act('week')
+    await flow.locator('summary').click()
+    assert.equal(await flow.locator('tbody tr').count(),7)
+    assert.equal(await visual('trend').count(),0)
+    await act('month')
+    await act('prev')
+    await visual('mix').locator('.donut-center').waitFor()
+    assert.match(await visual('mix').innerText(),/1\.840\.000/)
+    await act('prev')
+    await flow.getByText('Chưa có dữ liệu trong kỳ này.').waitFor()
+    await act('next')
+    await act('mask')
+    assert.equal(await page.locator('[data-slot=chart],.numbers,.plot-tip').count(),0)
+    assert.doesNotMatch(await page.locator('main').innerText(),/\d\s*₫/)
+    await act('mask')
+    await act('add')
+    for(const slot of ['input','button','native-select','label'])
+      assert.ok(await page.locator('dialog [data-slot="'+slot+'"]').count()>0,slot)
+    await act('close')
+    assert.deepEqual(errors,[])
+    console.log('PASS charts, shadcn controls, period changes, hidden balances and offline assets',width)
+  } finally {
+    await context.close()
+  }
+}
