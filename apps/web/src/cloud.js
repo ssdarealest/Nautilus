@@ -208,7 +208,7 @@ export function cloud({current,show,hide,lock,adopt,status,backup,exclusive,toas
     let body=''
     if (!base && packet && head.revision && head.digest===await fingerprint(packet)) {
       body='<p>Hai bản giống nhau. Bật tự động đồng bộ cho thiết bị này?</p>'+button('upload','Liên kết sổ',true)
-    } else if (decision==='conflict' || (!base && packet && head.revision)) {
+    } else if (decision==='conflict' || (decision==='pull' && label===conflict) || (!base && packet && head.revision)) {
       mark(conflict)
       body='<h3>Có hai bản khác nhau</h3><p>Đồng bộ đã dừng. Bạn có thể tải từng bản để kiểm tra rồi chọn bản sẽ dùng. Bản bị thay sẽ được giữ riêng trên máy này.</p>'+
         btn('backup','Tải bản trên máy','save','full')+
