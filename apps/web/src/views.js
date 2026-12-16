@@ -12,8 +12,11 @@ import {unknown,choices} from '/packages/protocol/index.js'
 const pages={home:'Tổng quan',entries:'Giao dịch',budget:'Ngân sách',goals:'Kế hoạch',reports:'Báo cáo'}
 const line=(left,right)=>`<div class="line spread">${left}${right}</div>`
 const heading=(title,action='')=>line(`<h2>${title}</h2>`,action)
-const when=(s,today)=>s===today?'Hôm nay':s===shift(today,-1)?'Hôm qua':
-  s.slice(0,4)===today.slice(0,4)?shortDate(s).slice(0,5):shortDate(s)
+function when(s,today) {
+  const date=s.slice(0,4)===today.slice(0,4)?shortDate(s).slice(0,5):shortDate(s)
+  const relative=s===today?'Hôm nay':s===shift(today,-1)?'Hôm qua':''
+  return relative?`<span class="relative-date">${relative}</span><span class="compact-date">${date}</span>`:date
+}
 const link=(action,text)=>btn(action,text,'','link')
 export const options=(kind,cat,b)=>choices(kind,b).map(c=>`<option ${c===cat?'selected':''}>${esc(c)}</option>`).join('')
 
