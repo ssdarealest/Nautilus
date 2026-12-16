@@ -1,3 +1,4 @@
+import {allocated,cashEvents,cost,outstanding} from '../protocol/ledger.ts'
 import { day, month, shift, daysInMonth, check } from '../shared/index.ts'
 import type { Book, Entry } from '../protocol/index.ts'
 
@@ -7,8 +8,8 @@ export function totals(rows: Entry[]) {
   for (const row of rows) {
     if (row.kind === 'in') income += row.amount
     else {
-      expense += row.amount
-      by[row.category] = (by[row.category] || 0) + row.amount
+      expense += cost(row)
+      for (const p of allocated(row)) if (p.amount) by[p.category]=(by[p.category]||0)+p.amount
     }
   }
   check(Number.isSafeInteger(income+expense),'Tổng giao dịch vượt phạm vi tính toán.')
@@ -16,9 +17,13 @@ export function totals(rows: Entry[]) {
 }
 export const reserved = (b: Book) => b.goals.reduce((n,g)=>n+g.saved,0)
 export function available(b: Book) {
-  const value = b.opening + (b.wallets||[]).reduce((n,w)=>n+w.opening,0) + totals(b.entries).net - reserved(b)
+  let value = b.opening + (b.wallets||[]).reduce((n,w)=>n+w.opening,0) + totals(b.entries).net - reserved(b)
+  cashEvents(b,(_,delta)=>{value+=delta})
   check(Number.isSafeInteger(value),'Số dư vượt phạm vi tính toán.')
   return value
+}
+export function netWorth(b:Book) {
+  return available(b)+reserved(b)+(b.debts||[]).reduce((n,d)=>n+(d.direction==='lend'?1:-1)*outstanding(d),0)
 }
 export function period(b: Book, date: string, unit: 'week'|'month' = 'month', offset = 0) {
   const weekly = unit === 'week'
