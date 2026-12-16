@@ -2,20 +2,21 @@ import {btn,esc,icon,small,bar} from './ui.js'
 import {field,form} from './forms.js'
 import {walletField,categoryField} from './planning.js'
 import {vnd,localDay,shortDate,shift,plain} from '/packages/shared/index.js'
-import {calendar,trend,subscriptions,recurringHints,isLive} from '/packages/finance/insights.js'
+import {calendar,subscriptions,recurringHints,isLive} from '/packages/finance/insights.js'
 import {balances,wallets} from '/packages/finance/planning.js'
 import {netWorth} from '/packages/finance/reports.js'
 
 const row=(a,b)=>`<div class="line spread">${a}${b}</div>`
 const metric=(label,value)=>row('<span>'+esc(label)+'</span>','<b>'+vnd(value)+'</b>')
-const names={balance:'Số dư',mix:'Cơ cấu chi tiêu',forecast:'Ước tính cuối tháng',budget:'Ngân sách',
+const names={pace:'Chi lũy kế',balance:'Số dư',mix:'Cơ cấu chi tiêu',forecast:'Ước tính cuối tháng',budget:'Ngân sách',
   recent:'Giao dịch gần đây',goals:'Mục tiêu',assets:'Tài sản và ví',services:'Dịch vụ',calendar:'Lịch chi tiêu'}
-export const defaultLayout=['balance','recent','forecast','mix','budget','goals']
+export const defaultLayout=['balance','pace','recent','forecast','mix','budget','goals']
 const preferences='nautilus-workspace'
 export function settings() {
   let prefs={}
   try {prefs=JSON.parse(localStorage.getItem(preferences)||'{}')||{}} catch {}
   const list=Array.isArray(prefs.layout)?[...new Set(prefs.layout.filter(k=>Object.hasOwn(names,k)))]:[]
+  if(list.join()==='balance,recent,forecast,mix,budget,goals')list.splice(1,0,'pace')
   return {layout:list.length?list:defaultLayout,accent:['ocean','iris','forest'].includes(prefs.accent)?prefs.accent:'ocean',
     masked:!!prefs.masked,mode:localStorage.getItem('theme')||'system'}
 }
@@ -56,9 +57,9 @@ export function widgetGrid(state,b,p,today,cards,reminders='') {
   const render=keys=>keys.map(k=>widgets[k]()).join('')
   if (!standard) return `<div class="dashboard">${render(layout)}</div>${reminders}`
   // Keep one reading order on mobile. Each desktop column sizes its own cards.
-  return `<div class="dashboard standard">
-    <div class="stack">${render(layout.slice(0,3))}</div>
-    <div class="stack">${render(layout.slice(3))}${reminders}</div>
+  return `${widgets.balance()}<div class="dashboard standard">
+    <div class="stack">${render(layout.slice(1,4))}</div>
+    <div class="stack">${render(layout.slice(4))}${reminders}</div>
   </div>`
 }
 
@@ -76,14 +77,6 @@ export function heatmap(p,today) {
     <div class="line intensity">Ít ${[0,1,2,3,4].map(i=>' <i data-level="'+i+'"></i>').join('')} Nhiều</div>
     <p>${highest?'Chi cao nhất ngày '+shortDate(day.date)+' · '+vnd(highest)+'. ':''}Chọn ngày có giao dịch để xem chi tiết. Dấu chấm biểu thị khoản thu.</p></section>`
 }
-export function sixMonths(b,p) {
-  const data=trend(b,p.start)
-  const max=Math.max(1,...data.flatMap(r=>[r.income,r.expense]))
-  return `<section class="trend"><h2>Thu chi 6 tháng</h2><div class="line"><small class="in">● Thu</small><small class="out">● Chi</small></div>
-    ${data.map(r=>`<div class="trend-row"><b>${r.key.slice(5)}/${r.key.slice(2,4)}</b><div>${['income','expense'].map(k=>
-      `<div class="line">${bar(r[k]/max*100,k==='income'?'#0e9682':'#e67c65')}<span>${vnd(r[k])}</span></div>`).join('')}</div></div>`).join('')}</section>`
-}
-
 export const quick=b=>form('quick',field('Ghi khoản thu hoặc chi','query','','required autofocus maxlength="700" placeholder="Cà phê 30k và đổ xăng 50k"')+walletField(b)+
   '<p>Ví dụ “nhận lương 8 triệu” hoặc “ăn sáng 25k”. Bạn sẽ kiểm tra lại trước khi lưu.</p>','Xem trước')
 const commands={quick:'Ghi nhanh',add:'Thêm giao dịch','find-entry':'Tìm giao dịch',wallets:'Ví và đối soát',debts:'Công nợ',subscriptions:'Dịch vụ đăng ký',
