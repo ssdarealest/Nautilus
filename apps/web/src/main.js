@@ -1,10 +1,12 @@
+import * as ledger from './ledger.js'
+import {ledgerAction,splitEntry,removeEntries,activeWallet} from '/packages/finance/ledger.js'
 import {accrue,balances,changeLimits,signature,nextDate,transfer} from '/packages/finance/planning.js'
 import {answer,drafts} from '/packages/finance/conversation.js'
 import {walletPanel,walletForm,moveForm,chat,exchange,filtered,review,scheduleForm} from './planning.js'
 import {downloadRows,readRows} from './exchange.js'
 import {read,save} from '/packages/client-schema/storage.js'
 import {derive,salt,unlock} from '/packages/crypto/vault.js'
-import {categories,unknown,validate,newBook} from '/packages/protocol/index.js'
+import {groups,unknown,validate,newBook} from '/packages/protocol/index.js'
 import {check,localDay,money,month,vnd} from '/packages/shared/index.js'
 import {available} from '/packages/finance/reports.js'
 import {classify,learn} from '/packages/finance/classify.js'
@@ -18,7 +20,7 @@ import {esc} from './ui.js'
 const app=document.querySelector('#app'), dialog=document.querySelector('#modal')
 const status=document.querySelector('#toast')
 const state={max:50,search:{},dark:localStorage.getItem('theme')==='dark',page:'home',unit:'month',offset:0,filter:false,demo:false,deferred:new Set()}
-let book, packet, key, draft, controller, idle, toastTimer, busy=false, today=localDay()
+let previous, book, packet, key, draft, controller, idle, toastTimer, busy=false, today=localDay()
 const id=()=>crypto.randomUUID()
 function toast(message) {
   clearTimeout(toastTimer)
@@ -50,6 +52,8 @@ function lock() {
   status.textContent=''
   state.deferred.clear()
   state.search={}
+  state.undo=false
+  previous=null
   key=null
   book=null
   state.page='home'
@@ -62,7 +66,7 @@ function active() {
 }
 for (const event of ['pointerdown','keydown','scroll']) window.addEventListener(event,active,{passive:true})
 function due(b) {
-  return b.schedules?.some(r=>!r.paused && r.next<=localDay())
+  return b.schedules?.some(r=>!r.paused && (!r.end || r.next<=r.end) && r.next<=localDay())
 }
 function rollover() {
   if (book && !busy && !dialog.open && today!==localDay()) {
@@ -74,7 +78,8 @@ setInterval(rollover,30000)
 document.addEventListener('visibilitychange',()=>{if (!document.hidden) rollover()})
 dialog.addEventListener('cancel',e=>{e.preventDefault(); if (!busy) hide()})
 
-async function commit(next,sessionKey=key,seed=packet?.seed) {
+async function commit(next,sessionKey=key,seed=packet?.seed,remember=true) {
+  const undo=remember && sessionKey===key ? book : null
   validate(next)
   const posted=due(next)?accrue(next,localDay()):null
   if (posted) validate(next)
@@ -87,6 +92,8 @@ async function commit(next,sessionKey=key,seed=packet?.seed) {
     state.demo=false
     active()
   }
+  previous=undo
+  state.undo=!!previous
   book=next
   hide()
   render()
@@ -172,6 +179,36 @@ document.addEventListener('click',e=>{
     return
   }
   switch(a) {
+    case 'undo': return run(async()=>{
+      check(previous,'Chưa có thay đổi để hoàn tác.')
+      await commit(structuredClone(previous),key,packet?.seed,false)
+      toast('Đã hoàn tác thay đổi gần nhất.')
+    })
+    case 'debts': return show('Công nợ',ledger.debts(book))
+    case 'debt': return show('Ghi công nợ',ledger.debtForm(book))
+    case 'repay': return show('Thanh toán tiền gốc',ledger.repayment(book,book.debts.find(d=>d.id===ref)),{id:ref})
+    case 'delete-debt': return show('Xóa công nợ?',form('delete','<p>Hủy cả phần tiền gốc và các lần trả trong sổ. Số dư ví được tính lại.</p>','Xác nhận xóa'),{group:'debts',id:ref})
+    case 'category': return show('Thêm danh mục',ledger.addCategory())
+    case 'reconcile': return show('Đối soát ví',ledger.reconcile(book,ref),{id:ref})
+    case 'edit-wallet': return show('Chỉnh sửa ví',ledger.editWallet(book.wallets.find(w=>w.id===ref)),{id:ref})
+    case 'archive': case 'restore-entry': return run(async()=>{
+      const next=structuredClone(book)
+      ledgerAction(next,a,ref,{},localDay())
+      await commit(next)
+      if(a==='archive') show('Ví của tôi',walletPanel(book))
+      else toast('Đã khôi phục giao dịch.')
+    })
+    case 'part': {
+      const root=dialog.querySelector('#parts')
+      if(root.children.length<20) root.insertAdjacentHTML('beforeend',ledger.partField(book,root.children.length))
+      if(dialog.querySelector('[name=confirm]')) dialog.querySelector('[name=confirm]').checked=false
+      return
+    }
+    case 'refund': return show('Ghi khoản hoàn tiền',ledger.refundForm(book.entries.find(e=>e.id===ref)),{id:ref})
+    case 'trash': return show('Thùng rác',ledger.trash(book))
+    case 'empty-trash': return show('Dọn thùng rác?',form('clear-trash','<p>Xóa các giao dịch trong thùng rác khỏi sổ hiện tại. Các bản sao vẫn có thể chứa chúng.</p>','Dọn thùng rác'))
+    case 'bulk': return show('Sửa nhiều giao dịch',ledger.bulk(book,filtered(book,state)))
+    case 'previous': return show('Phục hồi bản tự động',ledger.previousForm())
     case 'theme':
       state.dark=!state.dark
       localStorage.setItem('theme',state.dark?'dark':'light')
@@ -196,7 +233,7 @@ document.addEventListener('click',e=>{
     case 'reset': state.search={};state.filter=false;state.max=50;break
     case 'more': state.max+=50;break
     case 'create': return show('Tạo sổ cá nhân',profile(null,false,true))
-    case 'restore': return show('Khôi phục từ bản sao',restore())
+    case 'restore': return show('Khôi phục từ bản sao',restore(!!key))
     case 'backup': return backup()
     case 'lock': return lock()
     case 'profile': return show('Thiết lập sổ',profile(book,state.demo,false))
@@ -231,7 +268,7 @@ document.addEventListener('click',e=>{
       const bill=book.bills.find(q=>q.id===ref)
       return openEntry({bill:ref,note:bill.name,category:'Hóa đơn',amount:bill.amount})
     }
-    case 'remove': return show('Xóa bản ghi?',form('delete','<p>Thao tác này không thể hoàn tác. Các giao dịch đã ghi cho hóa đơn vẫn được giữ lại khi xóa lịch nhắc.</p>','Xác nhận xóa'),draft)
+    case 'remove': return show('Xóa bản ghi?',form('delete','<p>Giao dịch bị xóa sẽ được đưa vào thùng rác. Các giao dịch đã ghi cho hóa đơn vẫn được giữ lại khi xóa lịch nhắc.</p>','Xác nhận xóa'),draft)
     default: return
   }
   render()
@@ -246,7 +283,7 @@ document.addEventListener('input',e=>{
     if (e.target.name!=='confirm') f.elements.confirm.checked=false
     if (e.target.name.startsWith('kind')) {
       const i=e.target.name.slice(4)
-      f.elements['category'+i].innerHTML=options(e.target.value,classify(book,e.target.value,f.elements['note'+i].value))
+      f.elements['category'+i].innerHTML=options(e.target.value,classify(book,e.target.value,f.elements['note'+i].value),book)
     }
     return
   }
@@ -255,9 +292,13 @@ document.addEventListener('input',e=>{
   const el=f.elements
   if (!['duplicate','confirm'].includes(e.target.name) && el.confirm) el.confirm.checked=false
   if (e.target.name==='category') f.dataset.custom='1'
-  if (e.target.name==='kind') f.dataset.custom=''
+  if (e.target.name==='kind') {
+    f.dataset.custom=''
+    const parts=f.querySelector('.parts')
+    if(parts) parts.hidden=el.kind.value==='in'
+  }
   if (!f.dataset.custom && ['note','kind'].includes(e.target.name) && !draft.bill) {
-    el.category.innerHTML=options(el.kind.value,classify(book,el.kind.value,el.note.value))
+    el.category.innerHTML=options(el.kind.value,classify(book,el.kind.value,el.note.value),book)
   }
 })
 document.addEventListener('change',e=>{
@@ -267,15 +308,16 @@ document.addEventListener('change',e=>{
   run(async()=>{
     const next=structuredClone(book)
     const row=next.entries.find(t=>t.id===ref)
+    if(row.refunds?.length) for(const r of row.refunds) r.category=e.target.value
     row.category=e.target.value
     learn(next,row.kind,row.note,row.category)
     try { await commit(next) } finally { render() }
     toast(row.note?'Đã ghi nhớ danh mục cho lần sau.':'Đã đổi danh mục.')
   })
 })
-function limits(data) {
+function limits(data,b) {
   const result={}
-  categories.forEach((c,i)=>{if (data['limit'+i]?.trim()) result[c]=money(data['limit'+i])})
+  groups(b).forEach((c,i)=>{if (data['limit'+i]?.trim()) result[c]=money(data['limit'+i])})
   return result
 }
 function goal(data,ref) {
@@ -298,13 +340,19 @@ document.addEventListener('submit',e=>{
     }
     if (type==='chat') return ask(d.query)
     if (type==='import') return showRows(await readRows(book,d.file),false)
-    if (type==='unlock' || type==='restore') {
-      if (type==='restore') check(d.backup.size<25000000,'Bản sao quá lớn.')
-      const source=type==='restore'?JSON.parse(await d.backup.text()):await read()
+    if (type==='unlock' || type==='restore' || type==='previous') {
+      if (type==='restore') check(d.backup.size<100000000,'Bản sao quá lớn.')
+      let source
+      if(type==='restore') {
+        check(!key || d.replace==='on','Vui lòng xác nhận thay thế sổ.')
+        try {source=JSON.parse(await d.backup.text())} catch {throw Error('Không đọc được bản sao. Sổ hiện tại vẫn được giữ lại.')}
+      } else source=await read(type==='previous'?'previous':'book')
+      check(source,'Chưa có bản sao tự động.')
       const session=await unlock(source,d.pass)
       validate(session.book)
       available(session.book)
-      if (type==='restore') {
+      if (type!=='unlock') {
+        state.search={}
         state.page='home'
         await commit(session.book,session.key,source.seed)
       } else {
@@ -329,7 +377,26 @@ document.addEventListener('submit',e=>{
     const next=structuredClone(book)
     const ref=draft.id
     let message='Đã cập nhật sổ.'
-    if (type==='wallet') {
+    if (['debt','repay','category','reconcile','edit-wallet','refund','clear-trash'].includes(type)) {
+      ledgerAction(next,type,ref,d,localDay())
+      await commit(next)
+      if (['debt','repay'].includes(type)) return show('Công nợ',ledger.debts(book))
+      if (['reconcile','edit-wallet'].includes(type)) return show('Ví của tôi',walletPanel(book))
+      return toast('Đã cập nhật sổ.')
+    } else if (type==='bulk') {
+      const rows=next.entries.filter(e=>d['row-'+e.id])
+      check(rows.length,'Chọn ít nhất một giao dịch.')
+      if (d.operation==='remove') removeEntries(next,new Set(rows.map(e=>e.id)))
+      else for (const e of rows) {
+        if(d.operation==='tag') {
+          check(d.tag.trim(),'Nhập thẻ muốn gắn.')
+          e.tags=[...new Set([...e.tags||[],d.tag.trim()])]
+        } else {
+          check(e.kind==='out' && !e.parts && !e.refunds?.length,'Chỉ đổi nhóm hàng loạt cho các khoản chi đơn chưa hoàn.')
+          e.category=d.category
+        }
+      }
+    } else if (type==='wallet') {
       next.wallets??=[]
       next.wallets.push({id:id(),name:d.name.trim(),opening:money(d.opening,true)})
       await commit(next)
@@ -342,7 +409,7 @@ document.addEventListener('submit',e=>{
       check(d.start>=localDay(),'Chọn ngày bắt đầu từ hôm nay.')
       next.schedules??=[]
       next.schedules.push({id:id(),note:d.note.trim(),amount:money(d.amount),wallet:d.wallet,kind:d.kind,
-        category:d.category,cycle:d.cycle,start:d.start,next:d.start,paused:false})
+        category:d.category,cycle:d.cycle,end:d.end||undefined,start:d.start,next:d.start,paused:false})
       return commit(next)
     } else if (type==='review') {
       check(d.confirm==='on','Vui lòng xác nhận trước khi lưu.')
@@ -355,18 +422,23 @@ document.addEventListener('submit',e=>{
       next.entries.push(...chosen)
       message='Đã lưu '+chosen.length+' giao dịch.'
     } else if (type==='set-limit') {
-      check(categories.includes(draft.category),'Danh mục không hợp lệ.')
+      check(groups(book).includes(draft.category),'Danh mục không hợp lệ.')
       changeLimits(next,{...next.limits,[draft.category]:money(d.limit)},localDay())
       message='Đã đặt hạn mức cho '+draft.category+'.'
     } else if (type==='profile') {
       Object.assign(next,{opening:money(d.opening,true),salary:money(d.salary,true)})
-      changeLimits(next,limits(d),localDay())
+      changeLimits(next,limits(d,book),localDay())
     } else if (type==='delete') {
-      next[draft.group]=next[draft.group].filter(t=>t.id!==ref)
+      if(draft.group==='entries') removeEntries(next,new Set([ref]))
+      else next[draft.group]=next[draft.group].filter(t=>t.id!==ref)
     } else if (type==='entry') {
       const row={id:ref||id(),note:d.note.trim(),date:d.date,time:d.time,kind:d.kind||'out',
         wallet:d.wallet,category:d.category,amount:money(d.amount),source:draft.source||'manual',
-        confirmed:d.confirm==='on',bill:draft.bill}
+        confirmed:d.confirm==='on',bill:draft.bill,refunds:draft.refunds,
+        tags:d.tags.split(',').map(t=>t.trim()).filter(Boolean)}
+      if(!ref || row.wallet!==draft.wallet) activeWallet(next,row.wallet)
+      if(row.kind==='out') splitEntry(row,d)
+      if(row.refunds?.length) check(row.wallet===draft.wallet || (!draft.wallet && row.wallet==='main'),'Không thể đổi ví khi đã hoàn tiền.')
       if (row.bill) check(!next.entries.some(t=>t.id!==ref && t.bill===row.bill && t.date.startsWith(month(row.date))),
         'Hóa đơn này đã được ghi chi trong tháng.')
       const sig=signature(row)
@@ -374,7 +446,7 @@ document.addEventListener('submit',e=>{
         f.querySelector('.error').insertAdjacentHTML('beforebegin','<label data-duplicate class="confirm"><input type="checkbox" required name="duplicate">Đã có khoản tương tự trong ngày. Đây là giao dịch khác, vẫn ghi thêm.</label>')
         return
       }
-      if (f.dataset.custom) learn(next,row.kind,row.note,row.category)
+      if (f.dataset.custom && !row.parts) learn(next,row.kind,row.note,row.category)
       if (ref) next.entries[next.entries.findIndex(t=>t.id===ref)]=row
       else next.entries.push(row)
       if (row.category===unknown) message='Đã lưu. Hãy chọn lại danh mục cho giao dịch này.'
