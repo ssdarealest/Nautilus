@@ -52,6 +52,7 @@ export async function checkLayout(browser,url) {
       assert.equal(new Set(gaps.flat()).size,1)
     }
     for (const key of ['add','profile','wallets','customize']) {
+      if(key==='customize'&&width<680)await action('utilities')
       await action(key)
       await page.locator('dialog[open]').waitFor()
       await inspect(key)
