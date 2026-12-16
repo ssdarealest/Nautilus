@@ -83,13 +83,13 @@ function plans(b,today) {
       ${line(`<span>${vnd(g.saved)} / ${vnd(g.target)}</span>`,`<b>${Math.floor(g.saved/g.target*100)}%</b>`)}
       ${pace(g,today)}${g.saved<g.target?btn('fund','Ghi khoản để dành','plus','quiet',g.id):''}</div>`).join('')||empty('Thêm một mục tiêu để theo dõi tiến độ mỗi tháng.')}
     <p>Tiền để dành giảm số dư khả dụng và không tính vào chi tiêu. Nautilus chỉ ghi sổ, không chuyển tiền.</p>
-  </section><section>${heading('Hóa đơn định kỳ',btn('bill','Thêm','plus'))}
+  </section><div class="stack"><section>${heading('Hóa đơn định kỳ',btn('bill','Thêm','plus'))}
     ${b.bills.map(bill=>{
       const status=billStatus(b,bill,today)
       return `<div class="plan">${line(`<h3>${esc(bill.name)}</h3>`,small('bill','Sửa hóa đơn','edit',bill.id))}
       <p>Ngày ${status.due} tháng này · ${vnd(bill.amount)}</p>
       ${status.paid?'<b class="in">Đã ghi chi tháng này</b>':btn('pay','Ghi nhận đã trả','bill','quiet',bill.id)}</div>`
-    }).join('')||empty('Thêm tiền điện, nước hoặc Internet để được nhắc trước 3 ngày.')}</section></div><section>${heading('Dịch vụ và công nợ')}<div class="line tools">${btn('subscriptions','Dịch vụ đăng ký','calendar','quiet')}${btn('debts','Theo dõi công nợ','book','quiet')}</div></section>${recurring(b)}`
+    }).join('')||empty('Thêm tiền điện, nước hoặc Internet để được nhắc trước 3 ngày.')}</section><section class="plan-tools">${heading('Dịch vụ và công nợ')}<div class="line tools">${btn('subscriptions','Dịch vụ đăng ký','calendar','quiet')}${btn('debts','Theo dõi công nợ','book','quiet')}</div></section></div></div>${recurring(b)}`
 }
 function reports(b,today,{unit,offset}) {
   const p=period(b,today,unit,offset)
@@ -115,18 +115,19 @@ export function view(b,today,state) {
   const first=alerts.find(a=>a.type!=='setup')
   const review=b.entries.filter(e=>e.category===unknown)
   const matches=page==='entries'?filtered(b,state):[]
+  const reminders=page==='home'?(first?notices([first]):'')+(setup?notices([setup]):''):''
   const now=month(today).split('-')
   const content={
     home:()=>widgetGrid(state,b,p,today,{
       balance:()=>balance(b,p,state),forecast:()=>outlook(b,today),mix:()=>donut(p),budget:()=>budgets(b,p,true),
       recent:()=>`<section class="recent">${heading('Giao dịch gần đây',link('entries','Xem tất cả'))}${entries(b.entries,today,5,b)}</section>`
-    }),
+    },reminders),
     entries:()=>`<section class="journal">${heading('Sổ giao dịch',btn('filter',filter?'Xem tất cả':'Chưa phân loại ('+review.length+')','','quiet'))}
       ${shortcuts(b)}${search(b,state.search)}
       ${line('<p>'+matches.length+' giao dịch</p>',btn('exchange','Nhập / xuất','save','link'))}
       ${matches.length?entries(matches,today,state.max,b):empty('Không có giao dịch phù hợp.')}
       ${matches.length>state.max?btn('more','Xem thêm','','quiet full'):''}</section>`,
-    budget:()=>`<div class="columns"><div class="stack">${budgets(b,p,false)}${btn('category','Thêm danh mục','plus')}</div><section><h2>Gợi ý ngân sách</h2>${notices(visible.filter(a=>a.action==='budget'||a.type==='setup'))}</section></div>`,
+    budget:()=>`<div class="columns"><div class="stack">${budgets(b,p,false)}${btn('category','Thêm danh mục','plus')}</div><div class="stack">${outlook(b,today)}<section><h2>Gợi ý ngân sách</h2>${notices(visible.filter(a=>a.action==='budget'||a.type==='setup'))}</section></div></div>`,
     reports:()=>reports(b,today,state),
     goals:()=>plans(b,today)
   }
@@ -157,8 +158,6 @@ export function view(b,today,state) {
     ${hasBalance?'':`<div class="entry-actions">${btn('quick','Ghi nhanh','bolt','quiet')}${btn('add','<span class="wide-label">Thêm giao dịch</span><span class="short-label">Thu / chi</span>','plus','primary')}${maskButton(state)}</div>`}
     ${!home&&page!=='budget'&&setup?notices([setup]):''}
     ${content[page]()}
-    ${home&&first?notices([first]):''}
-    ${home&&setup?notices([setup]):''}
     <div class="mobile more-tools">
       ${btn('assistant','Trợ lý','spark')}${btn('debts','Công nợ','book')}
       ${demo?btn('subscriptions','Dịch vụ','calendar'):btn('lock','Khóa sổ','lock')}
