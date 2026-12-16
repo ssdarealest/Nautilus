@@ -40,14 +40,14 @@ export function transaction(b,t,editing) {
   const review=t.source==='voice'||t.source==='receipt'
   const category=t.category||classify(b,kind,t.note||'')
   return form('entry',`
-    ${!editing&&!t.bill?`<div class="split">${btn('voice','Giọng nói','mic') }${btn('scan','Quét hóa đơn','camera')}</div>
+    ${!editing&&!t.bill?`<div class="split capture-tools">${btn('voice','Giọng nói','mic') }${btn('scan','Quét hóa đơn','camera')}</div>
     <input type="file" accept="image/png,image/jpeg,image/webp" id="image" hidden><small role="status" id="capture"></small>`:''}
     ${t.transcript?`<details><summary>Xem nội dung nhận diện</summary><pre>${esc(t.transcript)}</pre></details>`:''}
     <div class="split">
     <label>Loại giao dịch<select name="kind" ${t.bill?'disabled':''}><option value="out">Chi</option><option value="in" ${kind==='in'?'selected':''}>Thu</option></select></label>
     ${amount('Số tiền (₫)','amount',t.amount)}</div>
     ${field('Ghi chú','note',t.note,'maxlength="160" placeholder="Ví dụ, cà phê sáng"')}
-    ${walletField(b,t.wallet)}<label>Danh mục<select name="category">${options(kind,category,b)}</select></label>
+    <div class="split">${walletField(b,t.wallet)}<label>Danh mục<select name="category">${options(kind,category,b)}</select></label></div>
     <div class="split">${field('Ngày','date',t.date||localDay(),`type="date" max="${localDay()}" required`)}
     ${field('Giờ','time',t.time||localTime(),'type="time" required')}</div>
     ${extraFields(b,t)}
