@@ -1,3 +1,4 @@
+import {checkLedger} from './ledger-browser.mjs'
 import assert from 'node:assert/strict'
 import {spawn} from 'node:child_process'
 import {createRequire} from 'node:module'
@@ -135,6 +136,7 @@ try {
     await context.close()
     await checkBudgetFlow(browser,width)
     await checkPlanning(browser,width)
+    await checkLedger(browser,url,width)
   }
 } finally {
   await browser?.close()
