@@ -8,6 +8,7 @@ process.chdir(fileURLToPath(new URL('../',import.meta.url)))
 const require = createRequire(new URL('../apps/web/package.json',import.meta.url))
 rmSync('dist',{recursive:true,force:true})
 cpSync('apps/web/src','dist',{recursive:true})
+await import('./icons.mjs')
 for (const file of readdirSync('packages',{recursive:true})) {
   if (!/^[\w-]+\/[\w-]+\.(ts|js)$/.test(file)) continue
   const dest = 'dist/packages/'+file.replace(/\.ts$/,'.js')
