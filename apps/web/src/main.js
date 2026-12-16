@@ -1,3 +1,4 @@
+import {mount,clear} from './design.js'
 import {cloud} from './cloud.js'
 import {defaultLayout,settings,persist,customize,quick,palette,commandInput,maskAmounts,services,serviceForm} from './experience.js'
 import {register,installPanel,pwaAction,remind} from './pwa.js'
@@ -81,7 +82,8 @@ function render() {
   document.documentElement.dataset.accent=state.accent
   if(book && launchPending && ['entries','reports','goals'].includes(launch.get('page'))) state.page=launch.get('page')
   document.documentElement.classList.toggle('dark',state.dark)
-  app.innerHTML=book?view(book,today,state):locked()
+  const charts={}
+  mount(app,book?view(book,today,state,charts):locked(),charts,state.masked)
   connection()
   if(book && state.masked)maskAmounts(app)
   if(book && launchPending) {
@@ -94,14 +96,14 @@ function render() {
 function hide() {
   controller?.abort()
   dialog.close()
-  dialog.replaceChildren()
+  clear(dialog)
   draft=null
 }
 function show(title,body,info={}) {
   controller?.abort()
   controller=new AbortController()
   draft=info
-  dialog.innerHTML=modal(title,body)
+  mount(dialog,modal(title,body))
   if (!dialog.open) dialog.showModal()
   dialog.scrollTop=0
 }
@@ -308,7 +310,11 @@ document.addEventListener('click',e=>{
     })
     case 'part': {
       const root=dialog.querySelector('#parts')
-      if(root.children.length<20) root.insertAdjacentHTML('beforeend',ledger.partField(book,root.children.length))
+      if(root.children.length<20) {
+        const part=document.createElement('div')
+        mount(part,ledger.partField(book,root.children.length))
+        root.append(part)
+      }
       if(dialog.querySelector('[name=confirm]')) dialog.querySelector('[name=confirm]').checked=false
       return
     }
@@ -613,7 +619,7 @@ try {
   }
   render()
   register(toast)
-} catch (error) { app.innerHTML='<p>'+esc(error.message)+'</p>' }
+} catch (error) { mount(app,'<p>'+esc(error.message)+'</p>') }
 
 document.addEventListener('keydown',e=>{
   if(!book || busy)return
