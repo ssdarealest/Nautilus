@@ -93,6 +93,7 @@ function TimelineCard({kind,rows,title}) {
     </TabsContent>
     <details className="numbers">
       <summary>Xem bảng số liệu</summary>
+      <div className="table-scroll" tabIndex={0} role="region" aria-label={title}>
       <table><thead><tr><th scope="col">{daily?'Ngày':kind==='trend'?'Tháng':'Kỳ'}</th>
         {keys.map(k=><th scope="col" key={k}>{config[k].label}</th>)}</tr></thead>
         <tbody>{rows.map(row=><tr key={row.label} className={kind==='trend'?'trend-row':undefined}>
@@ -100,16 +101,19 @@ function TimelineCard({kind,rows,title}) {
           {keys.map(k=><td key={k}>{row[k]==null?'—':vnd(row[k])}</td>)}
         </tr>)}</tbody>
       </table>
+      </div>
     </details>
   </Tabs>
 }
 function Categories({items,total,title}) {
   const [mode,setMode]=useState('pie')
+  const inside=mode==='pie'&&vnd(total).length<=12
   return <Tabs value={mode} onValueChange={setMode} className="visual" data-visual="mix">
     <div className="plot-head"><h2>{title}</h2><Switch options={['pie','rank']} title={title}/></div>
     <TabsContent value={mode} className="plot-body">
       {!total?<p className="empty">Chưa có khoản chi trong kỳ này.</p>:<>
-        {mode==='pie'?<div className="donut-frame">
+        {!inside&&<div className="rank-total"><small>Tổng chi</small><b>{vnd(total)}</b></div>}
+        {mode==='pie'&&<div className="donut-frame">
           <ChartContainer className="plot donut" config={{amount:{label:'Chi'}}} aria-label={title}>
             <PieChart accessibilityLayer>
               <Pie data={items} dataKey="amount" nameKey="label" innerRadius="75%" outerRadius="98%"
@@ -120,10 +124,10 @@ function Categories({items,total,title}) {
                 <div className="plot-tip">{payload[0].name}<strong>{vnd(payload[0].value)}</strong></div>:null}/>
             </PieChart>
           </ChartContainer>
-          <div className="donut-center"><small>Tổng chi</small><strong>{vnd(total)}</strong></div>
-        </div>:<div className="rank-total"><small>Tổng chi</small><b>{vnd(total)}</b></div>}
+          {inside&&<div className="donut-center"><small>Tổng chi</small><strong>{vnd(total)}</strong></div>}
+        </div>}
         <div className={'categories '+mode}>{items.map(item=><div key={item.label}>
-          <div className="category-row">
+          <div className={vnd(item.amount).length+item.label.length>25?'category-row large':'category-row'}>
             <i style={{background:item.color}}/><span>{item.label}</span>
             <b>{vnd(item.amount)}</b><Badge variant="secondary">{Math.round(item.amount/total*100)}%</Badge>
           </div>
