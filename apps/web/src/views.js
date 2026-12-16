@@ -93,7 +93,7 @@ function reports(b,today,{unit,offset}) {
     <p>Chi tiêu ${p.delta?(p.delta>0?'tăng ':'giảm ')+vnd(Math.abs(p.delta)):'không đổi'}${p.percent===null?'':' ('+Math.abs(p.percent).toFixed(1)+'%)'} so với cả kỳ trước (${vnd(p.prior.expense)}).</p></section>
     ${donut(p)}</div>
     ${unit==='month'?`<div class="columns insight">${heatmap(p,today)}${sixMonths(b,p)}</div>`:''}
-    ${unit==='month'?`<section>${heading('Hạn mức áp dụng trong kỳ')}<div class="stats">${Object.entries(limitsAt(b,p.start)).map(([c,n])=>line(esc(c),vnd(p.by[c]||0)+' / '+vnd(n))).join('')||empty('Chưa đặt hạn mức.')}</div></section>`:''}
+    ${unit==='month'?`<section>${heading('Hạn mức áp dụng trong kỳ')}<div class="stats">${Object.entries(limitsAt(b,p.start)).map(([c,n])=>line('<span>'+esc(c)+'</span>','<b>'+vnd(p.by[c]||0)+' / '+vnd(n)+'</b>')).join('')||empty('Chưa đặt hạn mức.')}</div></section>`:''}
     <section>${heading('Giao dịch trong kỳ')}${entries(p.rows,today,200,b)}${p.rows.length>200?btn("show-period","Xem tất cả trong sổ","","quiet full",p.start+"|"+p.end):""}</section>`
 }
 export function view(b,today,state) {
