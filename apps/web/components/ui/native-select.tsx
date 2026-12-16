@@ -7,7 +7,14 @@ function NativeSelect({
   size = "default",
   ...props
 }: Omit<React.ComponentProps<"select">, "size"> & { size?: "sm" | "default" }) {
-  if ("data-correct" in props) return <select data-slot="native-select" className={className} {...props} />
+  // Let long categories wrap under a native touch and keyboard target.
+  if ("data-correct" in props) return (
+    <span data-slot="native-select-wrapper" className={cn("row-select",className)}>
+      <select data-slot="native-select" data-size="sm" {...props}/>
+      <span aria-hidden="true">{props.defaultValue}</span>
+      <ChevronDownIcon data-slot="native-select-icon" aria-hidden="true"/>
+    </span>
+  )
   return (
     <div
       className="group/native-select relative w-fit has-[select:disabled]:opacity-50"
