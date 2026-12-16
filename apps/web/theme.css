@@ -1,0 +1,26 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@custom-variant dark (&:where(.dark, .dark *));
+@theme inline {
+  --color-background:var(--surface);
+  --color-foreground:var(--ink);
+  --color-card:var(--surface);
+  --color-card-foreground:var(--ink);
+  --color-popover:var(--surface);
+  --color-popover-foreground:var(--ink);
+  --color-primary:var(--sea);
+  --color-primary-foreground:var(--on-primary);
+  --color-secondary:var(--tint);
+  --color-secondary-foreground:var(--on-tint);
+  --color-muted:var(--track);
+  --color-muted-foreground:var(--muted);
+  --color-accent:var(--hover);
+  --color-accent-foreground:var(--ink);
+  --color-destructive:var(--expense);
+  --color-border:var(--border);
+  --color-input:var(--outline);
+  --color-ring:var(--sea);
+  --radius-md:var(--control);
+  --radius-xl:var(--panel);
+}
