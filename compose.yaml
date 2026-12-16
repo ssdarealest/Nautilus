@@ -1,0 +1,22 @@
+services:
+  nautilus:
+    build: .
+    image: nautilus:local
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      HOST: 0.0.0.0
+      PORT: "4173"
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://127.0.0.1:4173}
+      SYNC_DB: /data/nautilus.sqlite
+      ALLOW_SIGNUP: "${ALLOW_SIGNUP:-0}"
+      MAX_ACCOUNTS: "${MAX_ACCOUNTS:-100}"
+    ports:
+      - "127.0.0.1:4173:4173"
+    volumes:
+      - data:/data
+volumes:
+  data: {}
