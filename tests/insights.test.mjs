@@ -49,3 +49,16 @@ test('inconsistent dates and paused services do not add commitments',()=>{
   b.schedules=[{...row('2026-01-01'),subscription:true,start:'2026-01-01',next:'2026-03-01',cycle:'month',wallet:'main',paused:true}]
   assert.equal(subscriptions(b,'2026-02-28').upcoming,0)
 })
+
+import {answer} from '../packages/finance/conversation.ts'
+test('follow-up reductions keep period and do not change the ledger',()=>{
+  const b=book()
+  b.entries=[row('2026-12-01'),row('2026-11-02',70000)]
+  const before=structuredClone(b)
+  const date='2026-12-16',questions=['Tháng trước chi bao nhiêu?','Khoản nào nhiều nhất?']
+  assert.match(answer(b,'Nếu giảm khoản đó 20%?',date,questions),/14[.]000/)
+  assert.match(answer(b,'Giảm -15%',date,questions),/tối đa 100%/)
+  assert.match(answer(b,'Giảm 120%',date,questions),/tối đa 100%/)
+  assert.match(answer(b,'Giảm khoản đó 15%',date),/khoản nào/)
+  assert.deepEqual(b,before)
+})
