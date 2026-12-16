@@ -1,6 +1,8 @@
 import {createElement,Fragment} from "react"
 import {createRoot} from "react-dom/client"
 import {flushSync} from "react-dom"
+import {Alert} from "@/components/ui/alert"
+import {Checkbox, FilePicker} from "@/components/ui/form-controls"
 import {Card} from "@/components/ui/card"
 import {Button} from "@/components/ui/button"
 import {Label} from "@/components/ui/label"
@@ -32,9 +34,9 @@ function propsOf(el,key){
   }
   if(el.localName==='select')props.defaultValue=el.value
   if(el.localName==='button'){
-    props.variant=el.matches('.primary,.search button:first-of-type')?'default':
-      el.matches('.quiet,.notice')?'secondary':el.matches('.link,.danger')?'link':
-      el.matches('.square,.plain,.tag,aside button,header button,.shortcuts button,.more-tools button,.calendar-grid button,.commands button,.seg button')?'ghost':'outline'
+    props.variant=el.matches('.primary,.search button[type=submit]')?'default':
+      el.matches('.quiet,.notice,.filter-switch')?'secondary':el.matches('.link,.danger')?'link':
+      el.matches('.square,.plain,.tag,aside button,header button,.shortcuts button,.more-tools button,.calendar-grid button,.commands button,.utility-grid button,.seg button')?'ghost':'outline'
     if(el.classList.contains('square'))props.size='icon'
   }
   return props
@@ -51,8 +53,12 @@ function tree(parent,charts,masked) {
         value={parseFloat(bar.style.width)} style={{'--fill':bar.style.background}}/>
     }
     const tag=node.localName
-    const component=components[tag]||tag
-    return createElement(component,propsOf(node,key),...tree(node,charts,masked))
+    const props=propsOf(node,key)
+    if(tag==='input' && node.type==='checkbox')return createElement(Checkbox,props)
+    if(tag==='input' && node.type==='file' && !node.hidden)return createElement(FilePicker,props)
+    const alert=node.matches('.error,.offline,.limit-prompt')
+    if(node.classList.contains('error'))props.variant='destructive'
+    return createElement(alert?Alert:components[tag]||tag,props,...tree(node,charts,masked))
   })
 }
 export function mount(target,markup,charts={},masked=false) {
