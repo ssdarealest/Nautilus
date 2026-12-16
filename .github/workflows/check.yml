@@ -1,7 +1,7 @@
 name: Nautilus checks
 on:
   push:
-    branches: [main, release/mvp-v3.1, release/mvp-v3.5, release/mvp-v4, release/mvp-v4.1, release/mvp-v5]
+    branches: [main, release/mvp-v3.1, release/mvp-v3.5, release/mvp-v4, release/mvp-v4.1, release/mvp-v5, release/mvp-v5.1]
   pull_request:
 permissions:
   contents: read
@@ -27,8 +27,9 @@ jobs:
       - run: pnpm test
       - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr-eng tesseract-ocr-vie
       - run: pnpm build
-      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright install --with-deps chromium webkit
       - run: pnpm test:browser
+      - run: pnpm test:mobile
       - name: Smoke test the self-hosted image
         run: |
           docker compose config --quiet
@@ -45,7 +46,7 @@ jobs:
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v6
         with:
-          name: Nautilus-MVP-v5
+          name: Nautilus-MVP-v5.1
           include-hidden-files: true
           path: |
             dist/
