@@ -8,7 +8,7 @@ if errorlevel 1 (
   exit /b 1
 )
 if not exist "dist\index.html" (
-  echo Source checkout detected. Run node scripts/build.mjs or use the Nautilus-MVP-v3.1 artifact.
+  echo Source checkout detected. Run node scripts/build.mjs or use the Nautilus-MVP-v3.5 artifact.
   pause
   exit /b 1
 )
