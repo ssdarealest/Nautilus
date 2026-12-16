@@ -53,7 +53,13 @@ export function widgetGrid(state,b,p,today,cards) {
     calendar:()=>heatmap(p,today)}
   const layout=state.layout||defaultLayout
   const standard=layout.join()===defaultLayout.join()
-  return `<div class="dashboard${standard?' standard':''}">${layout.map(k=>widgets[k]()).join('')}</div>`
+  const render=keys=>keys.map(k=>widgets[k]()).join('')
+  if (!standard) return `<div class="dashboard">${render(layout)}</div>`
+  // Keep one reading order on mobile. Each desktop column sizes its own cards.
+  return `<div class="dashboard standard">
+    <div class="stack">${render(layout.slice(0,3))}</div>
+    <div class="stack">${render(layout.slice(3))}</div>
+  </div>`
 }
 
 export function heatmap(p,today) {
