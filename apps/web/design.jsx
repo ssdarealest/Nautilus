@@ -36,7 +36,7 @@ function propsOf(el,key){
   if(el.localName==='button'){
     props.variant=el.matches('.primary,.search button[type=submit]')?'default':
       el.matches('.quiet,.notice,.filter-switch')?'secondary':el.matches('.link,.danger')?'link':
-      el.matches('.square,.plain,.tag,aside button,header button,.shortcuts button,.more-tools button,.calendar-grid button,.commands button,.utility-grid button,.seg button')?'ghost':'outline'
+      el.matches('.square,.plain,.tag,aside button,header button,.shortcuts button,.calendar-grid button,.commands button,.utility-grid button,.seg button')?'ghost':'outline'
     if(el.classList.contains('square'))props.size='icon'
   }
   return props
