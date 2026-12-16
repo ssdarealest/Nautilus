@@ -1,5 +1,5 @@
 import { check, localTime, plain, shift, vnd } from '../shared/index.ts'
-import { categories, type Book, type Entry, type Kind } from '../protocol/index.ts'
+import { groups, type Book, type Entry, type Kind } from '../protocol/index.ts'
 import { available, period } from './reports.ts'
 import { forecast, goalPlan } from './planning.ts'
 import { classify } from './classify.ts'
@@ -54,7 +54,7 @@ export function answer(b:Book,text:string,today:string) {
   if (/du bao|cuoi thang|moi ngay|con lai|con bao|so du/.test(q))
     return 'Khả dụng '+vnd(available(b))+'. Dự chi cả tháng '+vnd(f.projected)+'. '+(f.remaining?
       'Sau khi trừ khoản cố định, mức tham khảo từ ngày mai là '+vnd(f.daily)+'/ngày.':'Hôm nay là ngày cuối tháng.')
-  const category=categories.find(c=>q.includes(plain(c)))
+  const category=groups(b).find(c=>q.includes(plain(c)))
   if (category) return span+' · '+category+' đã chi '+vnd(p.by[category]||0)+'.'
   if (/\b(thu|chi|tieu|tong ket|bao cao)\b/.test(q))
     return span+' · Thu '+vnd(p.income)+', chi '+vnd(p.expense)+', chênh lệch '+vnd(p.net)+'.'
