@@ -1,3 +1,4 @@
+import {cashEvents,cost,outstanding} from '../protocol/ledger.ts'
 import { check, day, daysInMonth, month, plain, shift, two } from '../shared/index.ts'
 import type { Book, Entry, Goal, Schedule } from '../protocol/index.ts'
 import { available, period } from './reports.ts'
@@ -12,14 +13,16 @@ export function balances(b: Book) {
     check(Number.isSafeInteger(value),'Số dư ví không hợp lệ.')
     values.set(id,value)
   }
-  for (const row of b.entries) add(row.wallet??'main',row.kind==='in'?row.amount:-row.amount)
+  for (const row of b.entries) add(row.wallet??'main',row.kind==='in'?row.amount:-cost(row))
   for (const move of b.moves||[]) {
     add(move.from,-move.amount)
     add(move.to,move.amount)
   }
+  cashEvents(b,add)
   return values
 }
 export function transfer(b:Book,from:string,to:string,amount:number,date:string) {
+  check(!b.wallets?.some(w=>w.archived && [from,to].includes(w.id)),"Ví đã lưu trữ.")
   const values=balances(b)
   check(from!==to && values.has(to),'Chọn hai ví khác nhau.')
   check(Number.isSafeInteger(amount) && amount>0 && values.get(from)!>=amount,'Ví nguồn không đủ tiền.')
@@ -58,7 +61,7 @@ export function accrue(b:Book,today:string) {
   let added=0, skipped=0
   const seen=new Set(b.entries.map(signature))
   for (const r of b.schedules||[]) {
-    while (!r.paused && r.next<=today) {
+    while (!r.paused && r.next<=today && (!r.end || r.next<=r.end)) {
       const row:Entry={id:crypto.randomUUID(),amount:r.amount,kind:r.kind,note:r.note,category:r.category,
         date:r.next,time:'00:00',wallet:r.wallet,source:'manual',confirmed:true}
       if (!seen.has(signature(row))) {
@@ -82,7 +85,7 @@ export function forecast(b:Book,today:string) {
   for (const schedule of b.schedules||[]) {
     if (schedule.paused) continue
     const r={...schedule}
-    while (r.next<=p.end) {
+    while (r.next<=p.end && (!r.end || r.next<=r.end)) {
       if (r.next>today) {
         if (r.kind==='out') fixed+=r.amount
         else expected+=r.amount
@@ -93,6 +96,7 @@ export function forecast(b:Book,today:string) {
   for (const bill of b.bills) {
     if (!p.rows.some(e=>e.bill===bill.id && e.kind==='out')) fixed+=bill.amount
   }
+  for (const d of b.debts||[]) if (d.direction==='borrow' && d.due<=p.end) fixed+=outstanding(d)
   const room=Math.min(free,budget?budget-p.expense:free)-fixed
   const daily=remaining?Math.max(0,Math.floor(room/remaining)):0
   // Scheduled spending may already be represented in the monthly pace.
