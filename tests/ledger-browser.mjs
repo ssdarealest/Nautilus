@@ -51,6 +51,7 @@ export async function checkLedger(browser,url,width) {
   await closed()
   await action('home')
   await balance('910.000 ₫')
+  if(width<1001)await action('utilities')
   await action('debts')
   await action('debt')
   await fill({name:'Bạn An',due:'2026-12-20',amount:'200000'})
