@@ -13,7 +13,7 @@ const goalFields=(g={},optional=false)=>`${field('Tên mục tiêu','goalName',g
   <div class="split">${amount('Số tiền mục tiêu','target',g.target,!optional)}
   ${field('Thời hạn','due',g.due,'type="date" '+(optional?'':'required'))}</div>`
 export const form=(type,body,submit)=>`<form data-type="${type}" autocomplete="off">${body}
-  <div role="alert" class="error"></div><button class="primary full">${submit}</button></form>`
+  <div role="alert" class="error"></div><div class="form-actions"><button class="primary full" type="submit">${submit}</button></div></form>`
 export const modal=(title,body)=>`<div class="line spread"><h2 id="modalTitle">${title}</h2>${small('close','Đóng','close')}</div>${body}`
 export const locked=()=>`<div class="locked"><section>${brand}<h1>Mở sổ cá nhân</h1>
   ${form('unlock',pass(),'Mở khóa')}<p>Dữ liệu sổ được mã hóa trên trình duyệt này. Không nhập mật khẩu ngân hàng hay OTP.</p></section></div>`
