@@ -7,3 +7,8 @@ dist/
 .DS_Store
 coverage/
 test-results/
+
+# Local sync databases, journals and recovery copies
+*.sqlite*
+*.db*
+/data/
