@@ -77,6 +77,7 @@ main>section+section,main>.columns+section,main>.columns+.columns{margin-top:var
 .empty{text-align:center;padding:20px 0}
 .tools,.chips{flex-wrap:wrap;margin:12px 0;font-size:.875rem;row-gap:4px}
 .tools:last-child{margin-bottom:0}
+.plan p b{display:inline-block;max-width:100%}
 .plan-tools .tools{display:grid;gap:12px}
 .tools .link{margin-right:8px}
 .tools>.line{flex-wrap:wrap}
@@ -99,6 +100,7 @@ section:has(>.transaction){container-type:inline-size}
 }
 .detail b{display:block;font-size:.9375rem}
 .detail small{font-weight:400;margin-top:3px}
+.compact-date{display:none}
 .row-wallet{display:inline-block;max-width:100%}
 .row-wallet::before{content:'·';margin:0 3px}
 .badge{
@@ -121,6 +123,8 @@ section:has(>.transaction){container-type:inline-size}
 .transaction.large .tag{justify-self:start;text-align:left}
 .transaction.large strong{align-self:center}
 @container(max-width:19rem){
+  .relative-date{display:none}
+  .compact-date{display:inline}
   .transaction{grid-template-columns:32px minmax(0,1fr) auto;column-gap:8px}
   .badge{width:32px;height:32px}
   .badge svg{width:18px}
