@@ -9,11 +9,11 @@ function connect() {
   })
 }
 
-export async function read() {
+export async function read(slot='book') {
   const db = await connect()
   return new Promise((resolve,reject)=>{
     const tx = db.transaction('vault')
-    const req = tx.objectStore('vault').get('book')
+    const req = tx.objectStore('vault').get(slot)
     tx.oncomplete = ()=>resolve(req.result)
     tx.onabort = ()=>reject(tx.error)
     db.close()
@@ -29,6 +29,8 @@ export async function save(book,key,seed,previous) {
     const req = store.get('book')
     req.onsuccess = ()=>{
       if (req.result?.iv !== previous?.iv) return tx.abort()
+      // Keep exactly one prior authenticated snapshot in the same atomic transaction.
+      if (req.result) store.put(req.result,'previous')
       store.put(packet,'book')
     }
     tx.oncomplete = ()=>resolve(packet)
