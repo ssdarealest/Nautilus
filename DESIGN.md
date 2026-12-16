@@ -1,6 +1,6 @@
 ---
 name: Nautilus
-description: Đề xuất giao diện V4 cho sổ thu chi tiếng Việt
+description: Giao diện V4.1 cho sổ thu chi tiếng Việt
 colors:
   background: "#F4F6F9"
   surface: "#FFFFFF"
@@ -25,17 +25,17 @@ colors:
   dark-expense: "#FF99A5"
 typography:
   body:
-    fontFamily: "system-ui, sans-serif"
+    fontFamily: "Segoe UI, -apple-system, BlinkMacSystemFont, Arial, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.5
   balance:
-    fontFamily: "system-ui, sans-serif"
+    fontFamily: "Segoe UI, -apple-system, BlinkMacSystemFont, Arial, sans-serif"
     fontSize: "2rem"
     fontWeight: 700
     lineHeight: 1.25
   section:
-    fontFamily: "system-ui, sans-serif"
+    fontFamily: "Segoe UI, -apple-system, BlinkMacSystemFont, Arial, sans-serif"
     fontSize: "1.125rem"
     fontWeight: 650
     lineHeight: 1.4
@@ -61,7 +61,13 @@ components:
 
 ## Overview
 
-Mục tiêu của V4 là đưa số dư, thao tác ghi khoản mới và lịch sử gần nhất vào tầm nhìn đầu tiên. Ở bề rộng 390 px, dùng lề hai bên 16 px. Sau tiêu đề là số dư, thu chi tháng, bốn thao tác và danh sách. Trên máy tính, dùng cột bên cố định và hai cột nội dung. Ưu tiên số dư và các giao dịch ở bên trái. Giữ quyền đổi thứ tự các khối.
+Mục tiêu của V4.1 là đưa số dư, thao tác ghi khoản mới và lịch sử gần nhất vào tầm nhìn đầu tiên. Ở bề rộng 390 px, dùng lề hai bên 16 px. Sau tiêu đề là số dư, thu chi tháng, bốn thao tác và danh sách. Trên máy tính, dùng cột bên cố định và hai cột nội dung. Ưu tiên số dư và các giao dịch ở bên trái. Giữ quyền đổi thứ tự các khối.
+
+## Nhịp bố cục
+
+Khoảng cách giữa các thẻ và lề trong dùng cùng thang 12, 16, 20, 24 px. Hai cột mặc định xếp độc lập từ 780 px. Thanh điều hướng chuyển sang trái từ 1001 px. Khi người dùng sắp xếp lại thẻ, giữ nguyên thứ tự đã chọn theo hàng.
+
+Nút chuyển kỳ luôn nằm ở hai mép của khoảng ngày. Giữ chỗ cho nút kỳ sau kể cả khi đã ở kỳ hiện tại. Hộp thoại nhỏ neo vào đáy màn hình và giữ tiêu đề khi cuộn. Bảng chú giải cơ cấu chi tiêu hiển thị cả giá trị và tỷ lệ cho màn hình cảm ứng.
 
 ## Colors
 
