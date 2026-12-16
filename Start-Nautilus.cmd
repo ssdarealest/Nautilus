@@ -8,7 +8,7 @@ if errorlevel 1 (
   exit /b 1
 )
 if not exist "dist\index.html" (
-  echo Source checkout detected. Run pnpm install and pnpm build or use the Nautilus-MVP-v5 artifact.
+  echo Source checkout detected. Run pnpm install and pnpm build or use the Nautilus-MVP-v5.1 artifact.
   pause
   exit /b 1
 )
