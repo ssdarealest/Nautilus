@@ -1,25 +1,26 @@
-/* Shared colors and type. The balance has its own fixed, high-contrast surface. */
+/* Semantic colors used in the Tailwind theme and ledger layouts. */
 :root {
-  --bg:#f4f6f9; --surface:#fff; --ink:#192535; --muted:#576778;
-  --border:#dfe5ee; --outline:#99a7ba; --track:#e9edf4; --hover:#f0f4fa;
-  --sea:#174dc1; --on-primary:#fff; --tint:#e8efff; --on-tint:#1646ad;
-  --deep:#102c5c; --subtle:#cadaf8; --income:#077250; --expense:#b23142;
+  --bg:#f7f8fa; --surface:#fff; --ink:#15181f; --muted:#5c6677;
+  --border:#e2e5ea; --outline:#cbd1db; --track:#eef0f4; --hover:#f2f4f7;
+  --sea:#2053d5; --on-primary:#fff; --tint:#ecf2ff; --on-tint:#1949bf;
+  --income:#077250; --expense:#b23142;
   --warning:#73440a; --warning-bg:#fff1d8;
-  --pad:16px; --gap:16px; --control:10px; --panel:16px;
-  font:1rem/1.5 "Segoe UI",-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+  --pad:16px; --gap:16px; --control:8px; --panel:14px;
+  --chart-1:var(--sea); --chart-2:#14a889; --chart-3:#94a3b8;
+  font:.9375rem/1.5 "Inter Variable","Segoe UI",-apple-system,BlinkMacSystemFont,Arial,sans-serif;
   color:var(--ink);background:var(--bg);accent-color:var(--sea);
 }
 :root[data-accent=iris] {
-  --deep:#31245f; --sea:#6341b0; --tint:#eee8ff; --on-tint:#522f9f; --subtle:#e0d7ff;
+  --sea:#6341b0; --tint:#eee8ff; --on-tint:#522f9f;
 }
 :root[data-accent=forest] {
-  --deep:#103e33; --sea:#136c49; --tint:#dbf4e5; --on-tint:#115837; --subtle:#caefda;
+  --sea:#136c49; --tint:#dbf4e5; --on-tint:#115837;
 }
 @media screen {
   :root.dark {
-    color-scheme:dark; --bg:#0f141d; --surface:#161d28; --ink:#eaf0fc; --muted:#a9b9d1;
-    --border:#2b374a; --outline:#63748f; --track:#303c51; --hover:#202c3f;
-    --sea:#a6c1ff; --on-primary:#0e1a32; --tint:#213966; --on-tint:#bdceff;
+    color-scheme:dark; --bg:#0c0d10; --surface:#16181d; --ink:#f2f3f5; --muted:#a4adbd;
+    --border:#2b2e36; --outline:#414651; --track:#292c34; --hover:#22262f;
+    --sea:#96b7ff; --on-primary:#0e1a32; --tint:#202e50; --on-tint:#bdceff;
     --income:#64dab0; --expense:#ff99a5; --warning:#ffdaa2; --warning-bg:#43321f;
   }
   :root.dark[data-accent=iris] {--sea:#cdb8ff; --tint:#3f306b; --on-tint:#e2d6ff}
@@ -31,29 +32,36 @@ body,h1,h2,h3,p,pre{margin:0}
 html{scroll-padding-block:16px calc(96px + env(safe-area-inset-bottom))}
 body{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 h1,h2,h3,.brand{letter-spacing:-.025em;line-height:1.35}
-h1{font-size:1.375rem}
-h2{font-size:1.125rem;font-weight:600}
+h1{font-size:1.25rem;font-weight:650}
+h2{font-size:1.0625rem;font-weight:600}
 h3{font-size:1rem}
 small,p{display:block;color:var(--muted)}
 small{font-size:.8125rem}
 p{font-size:.875rem;line-height:1.6}
 b,strong{font-weight:600}
-svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:21px;height:21px;flex:none}
+svg:not(.recharts-surface){display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:19px;height:19px;flex:none}
 button,select,input{font:inherit;color:inherit;min-width:0}
 button,summary,select{cursor:pointer}
 button{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  font-size:.875rem;font-weight:600;min-height:48px;max-width:100%;
+  font-size:.875rem;font-weight:550;min-height:44px;max-width:100%;height:auto;white-space:normal;
   border:1px solid var(--border);background:var(--surface);padding:10px 14px;border-radius:var(--control);line-height:1.35;
 }
 button:hover{background:var(--hover)}
+[data-slot=button][data-variant=outline]{box-shadow:0 1px 2px #12172108}
+[data-slot=native-select-wrapper]{position:relative;width:100%;min-width:0}
+[data-slot=native-select-wrapper] select{padding-right:30px;appearance:none}
+svg[data-slot=native-select-icon]{position:absolute;top:50%;right:10px;width:16px;height:16px;pointer-events:none;color:var(--muted)}
+[data-slot=label]{line-height:1.5}
+[data-slot=card]{display:block;box-shadow:0 1px 2px #14192206}
+[data-slot=progress-indicator]{height:100%;width:100%;background:var(--fill);border-radius:inherit}
 button:disabled{opacity:.55;cursor:default}
 :focus-visible,input:focus,select:focus{outline:3px solid var(--sea);outline-offset:2px}
 button.primary,.chat div{background:var(--sea);color:var(--on-primary);border-color:transparent}
 button.primary:hover{background:color-mix(in srgb,var(--sea) 90%,var(--ink))}
 button.quiet,nav button.active{color:var(--on-tint);background:var(--tint);border-color:transparent}
 button.quiet:hover{background:color-mix(in srgb,var(--tint) 90%,var(--sea))}
-.square{width:48px;padding:0;flex:none}
+.square{width:44px;padding:0;flex:none}
 .plain,.link,.danger{background:transparent;border:none;padding:0}
 .link,.danger{color:var(--sea);font-size:.875rem;min-height:40px}
 .link:hover,.danger:hover{text-decoration:underline;background:transparent}
@@ -82,7 +90,8 @@ main>section+section,main>.columns+section,main>.columns+.columns{margin-top:var
 .tools .link{margin-right:8px}
 .tools>.line{flex-wrap:wrap}
 .track{height:7px;background:var(--track);border-radius:8px;overflow:hidden;flex:1}
-.track i{display:block;height:100%;border-radius:inherit}
+.track[data-slot]{width:auto;min-width:0}
+.track [data-slot=progress-indicator]{transition:none}
 
 /* Transactions keep the amount visible as the name and metadata wrap. */
 section:has(>.transaction){container-type:inline-size}
@@ -98,8 +107,8 @@ section:has(>.transaction){container-type:inline-size}
   grid-area:detail;display:block;text-align:left;overflow-wrap:anywhere;
   background:transparent;color:inherit;border-radius:4px;line-height:1.4;
 }
-.detail b{display:block;font-size:.9375rem}
-.detail small{font-weight:400;margin-top:3px}
+.detail b{display:block;font-size:.875rem}
+.detail small{font-weight:400;margin-top:3px;letter-spacing:-.025em}
 .compact-date{display:none}
 .row-wallet{display:inline-block;max-width:100%}
 .row-wallet::before{content:'·';margin:0 3px}
@@ -177,14 +186,14 @@ dialog p+p{margin-top:8px}
 label{gap:6px;font-size:.875rem;font-weight:600}
 input,form select{
   font-size:1rem;font-weight:400;background:var(--surface);border-radius:var(--control);
-  padding:10px 12px;width:100%;max-width:100%;min-height:48px;border:1px solid var(--outline);
+  padding:10px 12px;width:100%;max-width:100%;min-height:44px;height:auto;border:1px solid var(--outline);
 }
 input:is([type=date],[type=time]){padding-inline:8px;min-width:0}
 input[name=amount]{font-weight:600;color:var(--on-tint)}
 .capture-tools button{font-size:.875rem;padding-inline:6px;gap:6px}
 input::placeholder{color:var(--muted)}
 input[aria-invalid=true]{border-color:var(--expense);outline-color:var(--expense)}
-input[type=checkbox]{margin:0;width:20px;height:20px;min-height:0;flex:none}
+input[type=checkbox]{margin:0;padding:0;box-shadow:none;width:20px;height:20px;min-height:0;flex:none}
 .split{align-items:end}
 .full{width:100%}
 dialog>.full{margin-top:12px}
@@ -224,14 +233,15 @@ pre{font-size:.8125rem;white-space:pre-wrap;overflow-wrap:anywhere}
   grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:12px;
   margin:8px 0;padding:16px 0;border-block:1px solid var(--border);
 }
-.search .link{min-height:48px}
+.search .link{min-height:44px}
 .search button:first-of-type{color:var(--on-primary);background:var(--sea);border-color:transparent}
 .search+.line{margin-bottom:8px}
 @media(max-width:439px){
   .journal>.tools{justify-content:space-between;gap:4px}
   .journal>.tools button{font-size:.8125rem}
   .journal .quiet{font-size:.8125rem;padding-inline:8px}
-  .search :is(input,select){padding-inline:6px}
+  .search input{padding-inline:6px}
+  .search select{padding-left:8px}
 }
 @media(max-width:359px){
   :root,dialog{--pad:12px;--gap:12px}
@@ -241,12 +251,12 @@ pre{font-size:.8125rem;white-space:pre-wrap;overflow-wrap:anywhere}
 }
 @media(min-width:360px){.split{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:780px){
-  :root{--gap:20px;--pad:20px}
-  h1{font-size:1.75rem}
+  :root{--gap:16px;--pad:20px}
+  h1{font-size:1.625rem}
   .columns{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
   .line:not(.transaction){column-gap:12px}
   .search{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:20px 0}
   .stats{font-size:.9375rem}
 }
 @media(min-width:1001px){html{scroll-padding-block:24px}}
-@media(min-width:1200px){:root{--gap:24px;--pad:24px}}
+@media(min-width:1200px){:root{--gap:20px;--pad:24px}}
