@@ -7,7 +7,8 @@ import {allocated,cost,outstanding} from '/packages/protocol/ledger.js'
 import {balances,wallets} from '/packages/finance/planning.js'
 import {netWorth} from '/packages/finance/reports.js'
 
-const line=(a,b)=>`<div class="line spread">${a}${b}</div>`
+const wrap=s=>s.startsWith('<')?s:'<span>'+s+'</span>'
+const line=(a,b)=>`<div class="line spread">${wrap(a)}${wrap(b)}</div>`
 const amount=(label='Số tiền',value='',name='amount')=>field(label,name,value,'inputmode="numeric" required')
 const date=(label='Ngày ghi nhận',min='1900-01-01')=>field(label,'date',localDay(),`type="date" min="${min}" max="${localDay()}" required`)
 const one=(v,current)=>`<option ${v===current?'selected':''}>${esc(v)}</option>`
