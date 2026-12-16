@@ -1,7 +1,8 @@
+import {extraFields,refunds} from './ledger.js'
 import {walletField} from './planning.js'
 import {esc,btn,small,brand} from './ui.js'
 import {options} from './views.js'
-import {categories} from '/packages/protocol/index.js'
+import {groups} from '/packages/protocol/index.js'
 import {classify} from '/packages/finance/classify.js'
 import {localTime,localDay} from '/packages/shared/index.js'
 
@@ -18,7 +19,7 @@ export const locked=()=>`<div class="locked"><section>${brand}<h1>Mở sổ cá 
   ${form('unlock',pass(),'Mở khóa')}<p>Dữ liệu sổ được mã hóa trên trình duyệt này. Không nhập mật khẩu ngân hàng hay OTP.</p></section></div>`
 
 export function profile(b,demo,creating) {
-  const limits=categories.map((cat,i)=>amount(cat,'limit'+i,b?.limits[cat],false)).join('')
+  const limits=groups(b).map((cat,i)=>amount(esc(cat),'limit'+i,b?.limits[cat],false)).join('')
   return form(creating?'create':'profile',`
     <div class="split">${amount('Tiền mặt ban đầu','opening',b?.opening)}${amount('Thu nhập mỗi tháng','salary',b?.salary)}</div>
     <p>Nhập 0 nếu chưa có thu nhập. Chỉ khoản thu đã ghi sổ mới làm tăng số dư.</p>
@@ -26,7 +27,7 @@ export function profile(b,demo,creating) {
     ${creating?`<details><summary>Thêm mục tiêu đầu tiên</summary>${goalFields({},true)}</details>
     ${pass()}${field('Nhập lại mật khẩu','repeat','','type="password" required autocomplete="off"')}
     <p>Dùng ít nhất 10 ký tự. Không thể khôi phục nếu quên mật khẩu. Dữ liệu chỉ lưu trong trình duyệt này. Không dùng mật khẩu ngân hàng.</p>`:''}`,creating?'Tạo sổ và mở':'Lưu thiết lập')+
-    (creating?btn('restore','Khôi phục bản sao','lock','full'):demo?'':btn('backup','Tải bản sao mã hóa','save','full')+btn('lock','Khóa sổ','lock','full'))
+    (creating?btn('restore','Khôi phục bản sao','lock','full'):demo?'':btn('backup','Tải bản sao mã hóa','save','full')+btn('previous','Khôi phục bản trước','','full')+btn('restore','Nhập bản sao đã mã hóa','','full')+btn('lock','Khóa sổ','lock','full'))
 }
 export function limitForm(category,spent) {
   return form('set-limit',`
@@ -45,12 +46,13 @@ export function transaction(b,t,editing) {
     <label>Loại giao dịch<select name="kind" ${t.bill?'disabled':''}><option value="out">Chi</option><option value="in" ${kind==='in'?'selected':''}>Thu</option></select></label>
     ${amount('Số tiền (₫)','amount',t.amount)}</div>
     ${field('Ghi chú','note',t.note,'maxlength="160" placeholder="Ví dụ, cà phê sáng"')}
-    ${walletField(b,t.wallet)}<label>Danh mục<select name="category">${options(kind,category)}</select></label>
+    ${walletField(b,t.wallet)}<label>Danh mục<select name="category">${options(kind,category,b)}</select></label>
     <div class="split">${field('Ngày','date',t.date||localDay(),`type="date" max="${localDay()}" required`)}
     ${field('Giờ','time',t.time||localTime(),'type="time" required')}</div>
+    ${extraFields(b,t)}
     ${review?'<label class="confirm"><input name="confirm" type="checkbox" required>Tôi đã kiểm tra số tiền, nội dung và ngày giờ.</label>':''}
     ${t.bill?'<p>Chỉ ghi nhận khoản đã thanh toán. Không gửi lệnh chuyển tiền.</p>':''}`,
-    review?'Xác nhận và lưu':'Lưu giao dịch')+(editing?btn('remove','Xóa giao dịch','','danger full'):'')
+    review?'Xác nhận và lưu':'Lưu giao dịch')+refunds(t)+(editing?btn('remove','Xóa giao dịch','','danger full'):'')
 }
 export function plan(type,t={}) {
   const fields={
@@ -61,4 +63,4 @@ export function plan(type,t={}) {
   }
   return form(type,fields[type](),'Lưu')+(t.id && type!=='fund'?btn('remove','Xóa','','danger full'):'')
 }
-export const restore=()=>form('restore','<label>Bản sao Nautilus<input type="file" required name="backup" accept=".nautilus"></label>'+pass(),'Khôi phục sổ')
+export const restore=(replace=false)=>form('restore',(replace?'<label class="confirm"><input name="replace" type="checkbox" required>Thay sổ hiện tại bằng bản sao. Hãy tải bản sao của sổ hiện tại trước.</label>':'')+'<label>Bản sao Nautilus<input type="file" required name="backup" accept=".nautilus"></label>'+pass(),'Khôi phục sổ')
