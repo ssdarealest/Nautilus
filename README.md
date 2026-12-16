@@ -1,10 +1,12 @@
-# Nautilus · MVP v4
+# Nautilus · MVP v4.1
 
 [![Kiểm thử](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml/badge.svg)](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml)
 
 Sổ thu chi tiếng Việt cho cá nhân và gia đình. Ghi giao dịch bằng đồng Việt Nam, kiểm tra ngân sách, theo dõi mục tiêu và xem biến động dòng tiền. Trợ lý dùng quy tắc chạy trên máy, không kết nối ngân hàng và không tư vấn đầu tư.
 
-## Bắt đầu với V4
+## Bắt đầu với V4.1
+
+Hai cột Tổng quan mặc định tự co theo nội dung. Trên điện thoại, mở Báo cáo để chọn tuần hoặc tháng và chuyển kỳ ngay bên dưới. Khi cuộn trong biểu mẫu dài, tiêu đề và nút đóng vẫn ở đầu màn hình. Kiểm thử giao diện chạy trên Chromium với chín chiều rộng từ 320 đến 1440 px.
 
 Tải bản sao mã hóa trước khi nâng cấp từ [V3.5](https://github.com/ssdarealest/Nautilus/tree/release/mvp-v3.5). Đóng các tab cũ rồi mở lại cùng địa chỉ trong cùng hồ sơ trình duyệt. Nautilus giữ định dạng sổ và bố cục đã chọn. Nếu đổi địa chỉ, hãy khôi phục sổ từ tệp hoặc đăng nhập vào đúng máy chủ của bạn.
 
@@ -82,7 +84,7 @@ Bản V2 đọc được sổ V1. Hãy sao lưu trước khi nâng cấp, sau đ
 ## Chạy bản thử
 
 1. Cài **Node.js 24 LTS** từ [nodejs.org](https://nodejs.org/).
-2. Mở [GitHub Actions](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml), chọn lần chạy thành công trên `main` rồi tải **Nautilus-MVP-v4** trong phần Artifacts. GitHub yêu cầu đăng nhập để tải. Giải nén toàn bộ thư mục.
+2. Mở [GitHub Actions](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml), chọn lần chạy thành công trên `main` rồi tải **Nautilus-MVP-v4.1** trong phần Artifacts. GitHub yêu cầu đăng nhập để tải. Giải nén toàn bộ thư mục.
 3. Trên Windows, mở `Start-Nautilus.cmd`. Trên hệ điều hành khác, chạy `node apps/server/index.mjs` trong thư mục đã giải nén.
 4. Truy cập [http://127.0.0.1:4173](http://127.0.0.1:4173) trên cùng thiết bị. Giữ cửa sổ máy chủ mở trong lần tải đầu. Đừng mở trực tiếp file HTML.
 5. Bạn đang xem **dữ liệu mẫu**. Chọn **Tạo sổ riêng** để khởi tạo một sổ trống và mật khẩu riêng. Không nhập dữ liệu thật vào bản thử nếu chưa đánh giá mức bảo mật phù hợp.
