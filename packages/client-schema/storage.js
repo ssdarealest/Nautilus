@@ -20,9 +20,9 @@ export async function read(slot='book') {
   })
 }
 
-export async function save(book,key,seed,previous,detach=false) {
+export async function save(book,key,seed,previous,detach=false,pin) {
   const packet=await seal(book,key,seed)
-  await changeVault(previous,{packet,...(detach?{link:null,archive:previous,source:'máy'}:{})})
+  await changeVault(previous,{packet,pin,...(detach?{link:null,archive:previous,source:'máy'}:{})})
   return packet
 }
 
@@ -37,7 +37,10 @@ export async function changeVault(previous,changes) {
     const binding=store.get('link')
     binding.onsuccess=()=>{
       const old=current.result
-      if (old?.iv!==previous?.iv || ('expected' in changes &&
+      const acknowledged=changes.ack && changes.expected && !changes.packet && changes.link?.id===changes.expected.id
+      if ((!acknowledged && old?.iv!==previous?.iv) ||
+        ('pin' in changes && binding.result?.generation!==changes.pin) ||
+        ('expected' in changes &&
         changes.expected?.token!==binding.result?.token)) return tx.abort()
       if (changes.archive) {
         const name='archive/'+Date.now()+'/'+changes.source+'/'+crypto.randomUUID()
