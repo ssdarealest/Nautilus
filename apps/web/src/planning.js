@@ -17,7 +17,7 @@ export function walletPanel(b) {
   return `${walletRows(b)}
     <p>Số dư từng ví gồm cả tiền dành cho mục tiêu. Sửa số dư ban đầu của Tiền mặt trong Thiết lập.</p>
     <div class="line tools">${btn('wallet','Thêm ví','plus','quiet')}${list.some(w=>w.id!=="main"&&!w.archived)?btn('move','Chuyển ví','entries','primary'):''}</div>
-    <h3>Lịch sử chuyển ví</h3>${[...b.moves||[]].reverse().map(m=>`<div class="plan">${line(name(m.from)+' → '+name(m.to),'<b>'+vnd(m.amount)+'</b>')}
+    <h3>Lịch sử chuyển ví</h3>${[...b.moves||[]].reverse().map(m=>`<div class="plan">${line('<span>'+name(m.from)+' → '+name(m.to)+'</span>','<b>'+vnd(m.amount)+'</b>')}
     ${line(shortDate(m.date),btn('undo-move','Xóa bản ghi','','danger',m.id))}</div>`).join('')||empty('Chưa chuyển giữa các ví.') }`
 }
 export const walletForm=()=>form('wallet',field('Tên ví','name','','required maxlength="40" placeholder="Ví dụ, Ngân hàng"')+
