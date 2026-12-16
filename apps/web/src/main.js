@@ -1,4 +1,5 @@
-import {settings,persist,customize,quick,palette,commandInput,maskAmounts,services,serviceForm} from './experience.js'
+import {cloud} from './cloud.js'
+import {defaultLayout,settings,persist,customize,quick,palette,commandInput,maskAmounts,services,serviceForm} from './experience.js'
 import {register,installPanel,pwaAction,remind} from './pwa.js'
 import * as ledger from './ledger.js'
 import {ledgerAction,splitEntry,removeEntries,activeWallet} from '/packages/finance/ledger.js'
@@ -26,12 +27,47 @@ let previous, book, packet, key, draft, controller, idle, toastTimer, busy=false
 const colorScheme=matchMedia('(prefers-color-scheme: dark)')
 const launch=new URLSearchParams(location.search)
 let launchPending=true
+const sync=cloud({
+  current:()=>({key,packet,editing:busy || dialog.open || document.activeElement?.matches('input,select,textarea')}),
+  show,hide,lock,backup,toast,
+  status:label=>{
+    state.syncLabel=label
+    for(const span of app.querySelectorAll('[data-sync-label]')) span.textContent=label
+  },
+  exclusive:async apply=>{
+    if (busy || dialog.open || document.activeElement?.matches('input,select,textarea')) return false
+    busy=true
+    try {return await apply()} finally {busy=false}
+  },
+  adopt:async (data,sessionKey,cipher)=>{
+    const first=!key
+    previous=null
+    state.undo=false
+    state.deferred.clear()
+    state.demo=false
+    state.search={}
+    state.filter=false
+    if(first) state.page='home'
+    key=sessionKey
+    packet=cipher
+    book=data
+    hide()
+    if(first)active()
+    render()
+    if(due(book)) await commit(structuredClone(book),key,packet.seed,false)
+  }
+})
 function connection() {
   const banner=app.querySelector('.offline')
   if(banner) banner.hidden=navigator.onLine
 }
 for(const event of ['online','offline']) window.addEventListener(event,connection)
-colorScheme.addEventListener('change',()=>{if(state.mode==='system' && book)render()})
+colorScheme.addEventListener('change',()=>{
+  if(state.mode!=='system')return
+  state.dark=colorScheme.matches
+  document.documentElement.classList.toggle('dark',state.dark)
+  if(book && !document.activeElement?.matches('main input, main select'))render()
+})
 const id=()=>crypto.randomUUID()
 function toast(message) {
   clearTimeout(toastTimer)
@@ -70,6 +106,7 @@ function show(title,body,info={}) {
   dialog.scrollTop=0
 }
 function lock() {
+  sync.stop()
   hide()
   clearTimeout(idle)
   status.textContent=''
@@ -101,7 +138,7 @@ setInterval(rollover,30000)
 document.addEventListener('visibilitychange',()=>{if (!document.hidden) rollover()})
 dialog.addEventListener('cancel',e=>{e.preventDefault(); if (!busy) hide()})
 
-async function commit(next,sessionKey=key,seed=packet?.seed,remember=true) {
+async function commit(next,sessionKey=key,seed=packet?.seed,remember=true,detach=false) {
   const undo=remember && sessionKey===key ? book : null
   validate(next)
   const posted=due(next)?accrue(next,localDay()):null
@@ -109,11 +146,14 @@ async function commit(next,sessionKey=key,seed=packet?.seed,remember=true) {
   balances(next)
   available(next)
   if (sessionKey) {
-    packet=await save(next,sessionKey,seed,packet)
+    const first=!key
+    packet=await save(next,sessionKey,seed,packet,detach,sync.pin)
+    if(detach)sync.stop()
     key=sessionKey
     if (state.demo) state.deferred.clear()
     state.demo=false
-    active()
+    if(first)active()
+    sync.changed()
   }
   previous=undo
   state.undo=!!previous
@@ -176,11 +216,11 @@ function ask(text) {
   log.scrollTop=log.scrollHeight
   dialog.querySelector('input').focus()
 }
-function backup() {
-  const url=URL.createObjectURL(new Blob([JSON.stringify(packet)],{type:'application/octet-stream'}))
+function backup(data=packet,source="so") {
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/octet-stream'}))
   const a=document.createElement('a')
   a.href=url
-  a.download='Nautilus-'+localDay()+'.nautilus'
+  a.download='Nautilus-'+source+'-'+localDay()+'.nautilus'
   a.click()
   setTimeout(()=>URL.revokeObjectURL(url),1000)
 }
@@ -189,6 +229,7 @@ document.addEventListener('click',e=>{
   if (!button || busy) return
   const {action:a,id:ref}=button.dataset
   if (a==='close') return hide()
+  if (a==='cloud' || a.startsWith('cloud-')) return run(()=>sync.action(a,ref))
   if (button.closest('.commands'))hide()
   if (!book) return
   if (['home','entries','budget','goals','reports'].includes(a)) {
@@ -203,6 +244,20 @@ document.addEventListener('click',e=>{
     return
   }
   switch(a) {
+    case 'find-entry':
+      state.page='entries'
+      state.search={}
+      state.filter=false
+      state.max=50
+      hide()
+      render()
+      return app.querySelector('.search input[name=query]')?.focus()
+    case 'statement': {
+      const [wallet,period]=ref.split('|')
+      show('Sao kê ví',ledger.statementPanel(book,wallet,period,button.dataset.page))
+      if(state.masked)maskAmounts(dialog)
+      return
+    }
     case 'install': return show('Cài ứng dụng',installPanel())
     case 'check-update': case 'update-now': case 'install-now': case 'notifications':
       return run(async()=>{
@@ -214,7 +269,7 @@ document.addEventListener('click',e=>{
     case 'subscriptions': return show('Dịch vụ đăng ký',services(book,localDay()))
     case 'service': return show('Dịch vụ hằng tháng',serviceForm(book,ref))
     case 'customize': return show('Tùy chỉnh tổng quan',customize(state))
-    case 'default-layout': return show('Tùy chỉnh tổng quan',customize({...state,layout:['balance','mix','forecast','budget','recent','goals']}))
+    case 'default-layout': return show('Tùy chỉnh tổng quan',customize({...state,layout:defaultLayout}))
     case 'up': case 'down': {
       const item=button.closest('[data-widget]')
       if(a==='up') item.previousElementSibling?.before(item)
@@ -387,6 +442,7 @@ document.addEventListener('submit',e=>{
   if (f.querySelector('button.primary')?.disabled) return
   run(async()=>{
     const d=Object.fromEntries(new FormData(f))
+    if(type==='account' || type==='cloud-pull') return sync.submit(type,d)
     if(type==='customize') {
       const layout=new FormData(f).getAll('widget')
       check(layout.length,'Chọn ít nhất một thẻ.')
@@ -413,6 +469,7 @@ document.addEventListener('submit',e=>{
     if (type==='unlock' || type==='restore' || type==='previous') {
       if (type==='restore') check(d.backup.size<100000000,'Bản sao quá lớn.')
       let source
+      const base=await read("link")
       if(type==='restore') {
         check(!key || d.replace==='on','Vui lòng xác nhận thay thế sổ.')
         try {source=JSON.parse(await d.backup.text())} catch {throw Error('Không đọc được bản sao. Sổ hiện tại vẫn được giữ lại.')}
@@ -424,12 +481,16 @@ document.addEventListener('submit',e=>{
       if (type!=='unlock') {
         state.search={}
         state.page='home'
-        await commit(session.book,session.key,source.seed)
+        const linked=await read('link')
+        if(linked && !confirm('Khôi phục sẽ ngắt liên kết đồng bộ. Sổ hiện tại sẽ được giữ riêng trên máy. Tiếp tục?'))return
+        await commit(session.book,session.key,source.seed,false,true)
       } else {
+        sync.bind(base)
         packet=source
         if (due(session.book)) return commit(session.book,session.key,source.seed)
         key=session.key
         book=session.book
+        sync.queue(0)
         active()
         render()
       }
