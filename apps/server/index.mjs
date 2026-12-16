@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url'
 import {extname,resolve,sep} from 'node:path'
 
 const root = fileURLToPath(new URL('../../dist/',import.meta.url))
-const types = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript',
+const types = {'.webmanifest':'application/manifest+json','.png':'image/png','.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript',
   '.svg':'image/svg+xml','.wasm':'application/wasm','.traineddata':'application/octet-stream'}
 const policy = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
 const server = createServer(async(req,res)=>{
