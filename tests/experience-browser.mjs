@@ -16,6 +16,18 @@ export async function checkExperience(browser,url,width) {
   const screenshot=async name=>{if(process.env.SCREENSHOTS) await page.screenshot({path:'demo-'+name+'-'+width+'.png',fullPage:true})}
   await page.locator('.amount').waitFor()
   await size()
+  if(width>1000) {
+    const contrast=await page.locator('nav .active').evaluate(button=>{
+      const css=getComputedStyle(button)
+      const lum=color=>color.match(/\d+/g).slice(0,3).reduce((sum,n,i)=>{
+        const c=Number(n)/255
+        return sum+[.2126,.7152,.0722][i]*(c<=.04045?c/12.92:((c+.055)/1.055)**2.4)
+      },0)
+      const values=[lum(css.color),lum(css.backgroundColor)].sort((a,b)=>a-b)
+      return (values[1]+.05)/(values[0]+.05)
+    })
+    assert.ok(contrast>=4.5,'active navigation contrast '+contrast)
+  }
   await act('mask')
   assert.ok((await page.locator('.amount').textContent()).includes('••••'))
   assert.doesNotMatch(await page.locator('main').innerText(),/\d\s*₫/)
@@ -68,6 +80,7 @@ export async function checkExperience(browser,url,width) {
   await size()
   assert.equal(await page.locator('.calendar-grid button').count(),31)
   assert.equal(await page.locator('.trend-row').count(),6)
+  assert.equal(await page.locator('section .stats .line span').filter({hasText:'Ăn uống'}).count(),1)
   await screenshot('reports')
   await page.locator('[data-action="day"][data-id="2026-12-16"]').click()
   assert.equal(await page.locator('.search [name=from]').inputValue(),'2026-12-16')
