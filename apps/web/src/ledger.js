@@ -16,7 +16,7 @@ const one=(v,current)=>`<option ${v===current?'selected':''}>${esc(v)}</option>`
 const confirmation=label=>`<label class="confirm"><input required type="checkbox">${label}</label>`
 const actions=(body)=>'<div class="line tools">'+body+'</div>'
 const action=(key,title,id)=>btn(key,title,'','link',id)
-export const shortcuts=b=>actions(action('trash','Thùng rác ('+(b.trash?.length||0)+')')+action('bulk','Sửa nhiều khoản')+action('category','Thêm danh mục'))
+export const shortcuts=b=>actions(action('trash','Thùng rác ('+(b.trash?.length||0)+')')+action('bulk','Sửa nhiều')+action('category','Thêm danh mục'))
 export const addCategory=()=>form('category',field('Danh mục chi mới','label','','maxlength="36" required placeholder="Ví dụ, Thú cưng"')+'<p>Sau khi tạo, bạn có thể đặt hạn mức trong Thiết lập.</p>','Thêm danh mục')
 export function partField(b,i,p={}) {
   return `<div class="split item"><label>Danh mục ${i+1}<select name="partCategory${i}">${groups(b).map(c=>one(c,p.category||groups(b)[i])).join('')}</select></label>
@@ -85,8 +85,8 @@ export function statementPanel(b,id,period=month(localDay()),page=1) {
     ${actions(list.filter(w=>w.id!==id).map(w=>action('statement',name(w),w.id+'|'+period)).join(''))}</details>`
   const change=delta=>id+'|'+month(period+'-01',delta)
   return `${selector}
-    <div class="line tools spread">
-      ${period>'1900-01'?small('statement','Tháng trước','prev',change(-1)):''}
+    <div class="period-nav">
+      ${period>'1900-01'?small('statement','Tháng trước','prev',change(-1)):'<span></span>'}
       <b>Tháng ${shortDate(period)}</b>
       ${period<current?small('statement','Tháng sau','next',change(1)):''}
     </div>
