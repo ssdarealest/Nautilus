@@ -4,4 +4,5 @@ packages:
 
 # OCR uses prebuilt browser assets and needs no install-time scripts.
 allowBuilds:
+  esbuild: false
   tesseract.js: false
