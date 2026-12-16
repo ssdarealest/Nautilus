@@ -16,7 +16,7 @@ import {available} from '/packages/finance/reports.js'
 import {classify,learn} from '/packages/finance/classify.js'
 import {advice} from '/packages/finance/assistant.js'
 import {sample} from './demo.js'
-import {view,notices,options} from './views.js'
+import {view,notices,options,utilitiesPanel} from './views.js'
 import {locked,transaction,modal,profile,plan,form,restore,limitForm} from './forms.js'
 import {receipt,voice} from './capture.js'
 import {esc} from './ui.js'
@@ -171,6 +171,7 @@ async function run(job) {
     const target=(dialog.open?dialog:app).querySelector('.error')
     if (target) {
       target.textContent=err.message
+      target.scrollIntoView({block:'nearest'})
       const input=target.closest('form')?.querySelector('input[name="amount"], input[name="limit"]')
       if (input && err.message.startsWith('Số tiền')) {
         input.setAttribute('aria-invalid','true')
@@ -232,7 +233,7 @@ document.addEventListener('click',e=>{
   const {action:a,id:ref}=button.dataset
   if (a==='close') return hide()
   if (a==='cloud' || a.startsWith('cloud-')) return run(()=>sync.action(a,ref))
-  if (button.closest('.commands'))hide()
+  if (button.closest('.commands,.utility-grid'))hide()
   if (!book) return
   if (['home','entries','budget','goals','reports'].includes(a)) {
     state.filter=a==='entries' && !!button.closest('.notice')
@@ -246,6 +247,12 @@ document.addEventListener('click',e=>{
     return
   }
   switch(a) {
+    case 'utilities': return show('Tiện ích',utilitiesPanel(state))
+    case 'filters': {
+      const open=button.getAttribute('aria-expanded')==='true'
+      button.setAttribute('aria-expanded',String(!open))
+      return
+    }
     case 'find-entry':
       state.page='entries'
       state.search={}
@@ -468,6 +475,10 @@ document.addEventListener('submit',e=>{
       state.search=d
       state.max=50
       render()
+      if(matchMedia('(max-width:679px)').matches){
+        app.querySelector('.filter-switch').setAttribute('aria-expanded','false')
+        app.querySelector('.search').scrollIntoView({block:'nearest'})
+      }
       return
     }
     if (type==='chat') return ask(d.query)
@@ -586,7 +597,11 @@ document.addEventListener('submit',e=>{
         'Hóa đơn này đã được ghi chi trong tháng.')
       const sig=signature(row)
       if (!ref && d.duplicate!=='on' && next.entries.some(t=>signature(t)===sig)) {
-        f.querySelector('.error').insertAdjacentHTML('beforebegin','<label data-duplicate class="confirm"><input type="checkbox" required name="duplicate">Đã có khoản tương tự trong ngày. Đây là giao dịch khác, vẫn ghi thêm.</label>')
+        const duplicate=document.createElement('div')
+        duplicate.dataset.duplicate=''
+        mount(duplicate,'<label class="confirm"><input type="checkbox" required name="duplicate">Đã có khoản tương tự trong ngày. Đây là giao dịch khác, vẫn ghi thêm.</label>')
+        f.querySelector('.error').before(duplicate)
+        duplicate.scrollIntoView({block:'nearest'})
         return
       }
       if (f.dataset.custom && !row.parts) learn(next,row.kind,row.note,row.category)
