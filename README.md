@@ -1,10 +1,17 @@
-# Nautilus · MVP v4.1
+# Nautilus · MVP v5
 
 [![Kiểm thử](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml/badge.svg)](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml)
 
 Sổ thu chi tiếng Việt cho cá nhân và gia đình. Ghi giao dịch bằng đồng Việt Nam, kiểm tra ngân sách, theo dõi mục tiêu và xem biến động dòng tiền. Trợ lý dùng quy tắc chạy trên máy, không kết nối ngân hàng và không tư vấn đầu tư.
 
-## Bắt đầu với V4.1
+## Bắt đầu với V5
+
+Ở **Tổng quan**, biểu đồ Chi lũy kế theo ngày cho biết bạn đã chi bao nhiêu từ đầu tháng đến từng ngày, bên cạnh cùng ngày của tháng trước. Đường tháng này dừng ở hôm nay. Ô có dấu gạch ngang trong bảng biểu thị ngày chưa tới hoặc không tồn tại. Số 0 có nghĩa là chưa ghi nhận chi tiêu.
+
+- Bấm các biểu tượng trên biểu đồ để chuyển giữa **cột**, **đường** và **vùng**. Dùng phím mũi tên để đổi kiểu khi đang chọn một thẻ. Mở **Xem bảng số liệu** để đối chiếu số tiền chính xác.
+- Tại **Cơ cấu chi tiêu**, đổi từ **tròn** sang **thanh ngang** để so sánh từng nhóm. Mỗi nhóm có số tiền và tỷ lệ trên tổng chi trong kỳ.
+- Trong **Báo cáo**, chọn **Tuần** để xem theo ngày hoặc **Tháng** để xem từng nhóm tối đa bảy ngày. Biểu đồ sáu tháng kết thúc tại tháng đang xem.
+- Bố cục tùy chỉnh cũ được giữ nguyên. Nếu chưa có thẻ Chi lũy kế, mở **Tùy chỉnh** và bật thẻ này.
 
 Hai cột Tổng quan mặc định tự co theo nội dung. Trên điện thoại, mở Báo cáo để chọn tuần hoặc tháng và chuyển kỳ ngay bên dưới. Khi cuộn trong biểu mẫu dài, tiêu đề và nút đóng vẫn ở đầu màn hình. Kiểm thử giao diện chạy trên Chromium với chín chiều rộng từ 320 đến 1440 px.
 
@@ -34,8 +41,8 @@ Mở đăng ký tạm thời theo hướng dẫn triển khai. Với PowerShell,
 
 Sao lưu trước khi chuyển từ [V3.1](https://github.com/ssdarealest/Nautilus/tree/release/mvp-v3.1) sang V3.5. Mở cùng địa chỉ trong cùng hồ sơ trình duyệt để đọc lại sổ cũ. Lần đầu cần mạng để tải các tài nguyên, kể cả OCR.
 
-- **Tùy chỉnh** cho phép bật, ẩn và đổi vị trí 9 thẻ tổng quan bằng cách kéo thả hoặc dùng nút lên và xuống. Chọn 3 màu chủ đạo và giao diện sáng, tối hay theo hệ thống. Tùy chọn giao diện chỉ lưu trên trình duyệt này.
-- **Mắt** che số tiền dạng đồng trên các màn hình chính. Hộp thoại xem và chỉnh sửa, tỷ lệ, hình dạng biểu đồ, văn bản người dùng, tệp xuất và bản sao vẫn cần được giữ riêng. Hãy khóa sổ khi rời máy.
+- **Tùy chỉnh** cho phép bật, ẩn và đổi vị trí 10 thẻ tổng quan bằng cách kéo thả hoặc dùng nút lên và xuống. Chọn 3 màu chủ đạo và giao diện sáng, tối hay theo hệ thống. Tùy chọn giao diện chỉ lưu trên trình duyệt này.
+- **Mắt** che số tiền dạng đồng và ẩn các biểu đồ tương tác trên các màn hình chính. Hộp thoại xem và chỉnh sửa, tỷ lệ, lịch chi, văn bản người dùng, tệp xuất và bản sao vẫn cần được giữ riêng. Hãy khóa sổ khi rời máy.
 - **Ghi nhanh** bằng nút trên trang chính hoặc phím `+`. Nhập “Ăn sáng 25k và xăng 50k”, chọn ví, chỉnh sửa và xác nhận. Trên điện thoại, vuốt giao dịch sang trái để sửa. Nhấn `Ctrl + K` hoặc `Cmd + K` để tìm thao tác.
 - **Kế hoạch → Dịch vụ đăng ký** hiển thị tổng dự kiến từ hôm nay đến hết tháng thứ 12, gồm cả tháng hiện tại. Lịch thanh toán tính theo tháng và có thể tạm dừng. Với thời gian dùng thử miễn phí, đặt lần thu đầu tiên vào ngày bắt đầu trả phí. Các gợi ý dựa trên giao dịch cùng tên và ví trong hai tháng liền nhau, ngày chênh lệch tối đa ba. Kiểm tra trước khi bật lịch, tránh tạo trùng với lịch nhắc hóa đơn. Mọi lịch chỉ ghi sổ.
 - **Báo cáo → Tháng** có lịch chi tiêu và xu hướng thu chi sáu tháng. Chọn ngày có giao dịch để lọc sổ. Màu đậm chỉ mức chi cao hơn so với các ngày trong tháng. Biểu đồ dùng chi ròng sau hoàn tiền. Báo cáo hiển thị trước tối đa 200 dòng, có thể mở toàn bộ trong sổ.
@@ -84,12 +91,12 @@ Bản V2 đọc được sổ V1. Hãy sao lưu trước khi nâng cấp, sau đ
 ## Chạy bản thử
 
 1. Cài **Node.js 24 LTS** từ [nodejs.org](https://nodejs.org/).
-2. Mở [GitHub Actions](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml), chọn lần chạy thành công trên `main` rồi tải **Nautilus-MVP-v4.1** trong phần Artifacts. GitHub yêu cầu đăng nhập để tải. Giải nén toàn bộ thư mục.
+2. Mở [GitHub Actions](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml), chọn lần chạy thành công trên `main` rồi tải **Nautilus-MVP-v5** trong phần Artifacts. GitHub yêu cầu đăng nhập để tải. Giải nén toàn bộ thư mục.
 3. Trên Windows, mở `Start-Nautilus.cmd`. Trên hệ điều hành khác, chạy `node apps/server/index.mjs` trong thư mục đã giải nén.
 4. Truy cập [http://127.0.0.1:4173](http://127.0.0.1:4173) trên cùng thiết bị. Giữ cửa sổ máy chủ mở trong lần tải đầu. Đừng mở trực tiếp file HTML.
 5. Bạn đang xem **dữ liệu mẫu**. Chọn **Tạo sổ riêng** để khởi tạo một sổ trống và mật khẩu riêng. Không nhập dữ liệu thật vào bản thử nếu chưa đánh giá mức bảo mật phù hợp.
 
-Bản mã nguồn tải từ nút Code khác với bản đóng gói. Để thử nhanh từ mã nguồn với Node.js từ 24.12, chạy `node scripts/build.mjs` rồi `node apps/server/index.mjs`. Các chức năng cơ bản không cần tải thêm thư viện. OCR cần các phụ thuộc và mô hình ở phần dưới.
+Bản mã nguồn tải từ nút Code khác với bản đóng gói. Để thử nhanh từ mã nguồn với Node.js từ 24.12, chạy `pnpm install --frozen-lockfile` rồi `pnpm dev`. Bản dựng đã có sẵn React, các thành phần shadcn/ui, biểu đồ và phông chữ. OCR cần các phụ thuộc và mô hình ở phần dưới.
 
 ## Thử trong 5 phút
 
