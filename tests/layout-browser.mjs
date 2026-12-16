@@ -26,9 +26,18 @@ export async function checkLayout(browser,url) {
           if(el.matches('button,.transaction strong,.amount') && el.scrollWidth>el.clientWidth+1)
             issues.push('clipped '+el.outerHTML.slice(0,75))
         }
+        // A button can fit its box while a short word still breaks across two lines.
+        for(const el of root.querySelectorAll('.seg button,.entry-actions button span,.transaction .detail small')) {
+          const r=el.getBoundingClientRect()
+          if(!r.width || (el.matches('small') && (!el.closest('.recent') || innerWidth<390)))continue
+          const range=document.createRange()
+          range.selectNodeContents(el)
+          if(range.getBoundingClientRect().height>parseFloat(getComputedStyle(el).lineHeight)+4)
+            issues.push('wrapped '+el.innerText)
+        }
         return issues
       })
-      if(process.env.SCREENSHOTS && [390,1440].includes(width))
+      if(process.env.SCREENSHOTS && [320,390,1440].includes(width))
         await page.screenshot({path:'demo-check-'+name+'-'+width+'.png'})
       assert.deepEqual(result,[],name+' at '+width+': '+result.join(', '))
     }
@@ -36,7 +45,7 @@ export async function checkLayout(browser,url) {
     await inspect('home')
     if(width>=1001) {
       const gaps=await page.locator('.standard .stack').evaluateAll(stacks=>stacks.map(stack=>{
-        const cards=Array.from(stack.children,c=>c.getBoundingClientRect())
+        const cards=Array.from(stack.querySelectorAll(':scope > section'),c=>c.getBoundingClientRect())
         return cards.slice(1).map((c,i)=>Math.round(c.top-cards[i].bottom))
       }))
       assert.equal(gaps.length,2)
