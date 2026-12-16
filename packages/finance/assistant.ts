@@ -1,6 +1,7 @@
+import {outstanding,cost} from '../protocol/ledger.ts'
 import { limitsAt } from './planning.ts'
 import { daysInMonth, month, shift, vnd } from '../shared/index.ts'
-import { categories, unknown, type Book, type Bill } from '../protocol/index.ts'
+import { groups, unknown, type Book, type Bill } from '../protocol/index.ts'
 import { available, period } from './reports.ts'
 
 // Show the same percentage in both the budget card and its warning.
@@ -60,6 +61,11 @@ export function advice(b: Book, today: string) {
   }
   const missing = b.entries.filter(e=>e.category===unknown).length
   if (missing) push('missing',missing+' giao dịch chưa phân loại','Chọn lại danh mục để làm đúng báo cáo.','entries')
+  for(const d of b.debts||[]) {
+    const left=outstanding(d)
+    if(left && d.due<=shift(today,3)) push('debt',d.name+' · '+vnd(left),
+      (d.direction==='borrow'?'Cần trả':'Cần thu')+' · '+(d.due<today?'đã quá hạn':d.due.split('-').reverse().join('/')),'debts')
+  }
   for (const bill of b.bills) {
     const {days,paid,due} = billStatus(b,bill,today)
     if (!paid && days<=3) push('bill',bill.name+' · '+vnd(bill.amount),
@@ -72,23 +78,23 @@ export function advice(b: Book, today: string) {
   const medians = new Map<string,number>()
   const weekStart = shift(today,-6)
   for (const e of current.rows) {
-    if (e.kind!=='out' || e.date<weekStart || e.category===unknown) continue
+    if (e.parts || e.kind!=='out' || e.date<weekStart || e.category===unknown) continue
     const key=e.category+e.date
     if (!medians.has(key)) {
       const since=shift(e.date,-90)
-      const past = b.entries.filter(x=>x.kind==='out' && x.category===e.category &&
-        x.date>=since && x.date<e.date).map(x=>x.amount).sort((a,b)=>a-b)
+      const past = b.entries.filter(x=>!x.parts && x.kind==='out' && x.category===e.category &&
+        x.date>=since && x.date<e.date).map(x=>cost(x)).sort((a,b)=>a-b)
       medians.set(key,past.length>=5?past[Math.floor(past.length/2)]:Infinity)
     }
-    if (e.amount>3*medians.get(key)!) {
-      push('unusual','Khoản chi cao khác thường',e.category+' · '+vnd(e.amount)+' cao hơn 3 lần trung vị 90 ngày trước.','entries')
+    if (cost(e)>3*medians.get(key)!) {
+      push('unusual','Khoản chi cao khác thường',e.category+' · '+vnd(cost(e))+' cao hơn 3 lần trung vị 90 ngày trước.','entries')
       break
     }
   }
   // Offer limits only for classified spending this month. Unclassified
   // transactions already have a separate action to correct their category.
   for (const [category,spent] of Object.entries(current.by).reverse()) {
-    if (!categories.includes(category) || b.limits[category] !== undefined) continue
+    if (!groups(b).includes(category) || b.limits[category] !== undefined) continue
     prompts.push({
       type:'setup', action:'set-limit', category, value:spent,
       title:'Bạn muốn đặt hạn mức cho '+category+'?',
