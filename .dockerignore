@@ -1,0 +1,14 @@
+**
+!apps/
+apps/**
+!apps/server/
+apps/server/**
+!apps/server/*.mjs
+!deploy/
+deploy/**
+!deploy/database.mjs
+!dist/
+!dist/**
+**/.env*
+**/*.sqlite*
+**/*.nautilus
