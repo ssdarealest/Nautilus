@@ -1,11 +1,12 @@
-import {btn,esc,empty} from './ui.js'
+import {btn,esc,empty,small} from './ui.js'
 import {field,form} from './forms.js'
 import {walletField} from './planning.js'
-import {vnd,shortDate,localDay} from '/packages/shared/index.js'
+import {vnd,shortDate,localDay,month} from '/packages/shared/index.js'
 import {groups} from '/packages/protocol/index.js'
 import {allocated,cost,outstanding} from '/packages/protocol/ledger.js'
 import {balances,wallets} from '/packages/finance/planning.js'
 import {netWorth} from '/packages/finance/reports.js'
+import {statement} from '/packages/finance/statement.js'
 
 const wrap=s=>s.startsWith('<')?s:'<span>'+s+'</span>'
 const line=(a,b)=>`<div class="line spread">${wrap(a)}${wrap(b)}</div>`
@@ -53,12 +54,50 @@ export function bulk(b,rows) {
     `<label class="pick"><input type="checkbox" name="row-${e.id}">${esc(e.note||e.category)} · ${shortDate(e.date)} · ${vnd(cost(e))}</label>`).join('')}`+confirmation('Tôi đã kiểm tra các khoản đã chọn.'),'Áp dụng')
 }
 export function walletRows(b) {
-  const values=balances(b)
+  const values=balances(b),current=month(localDay())
   return `<p>Tài sản ròng, gồm cả tiền dành riêng và công nợ</p><h2>${vnd(netWorth(b))}</h2>`+wallets(b).map(w=>
     `<div class="ledger-row">${line('<b>'+esc(w.name)+(w.archived?' · Đã lưu trữ':'')+'</b>','<b>'+vnd(values.get(w.id))+'</b>')}
-    ${actions((w.archived?'':action('reconcile','Đối soát',w.id))+(w.id==='main'?'':(w.archived?'':action('edit-wallet','Sửa ví',w.id))+action('archive',w.archived?'Mở lại':'Lưu trữ',w.id)))}</div>`).join('')+
+    ${actions(action('statement','Sao kê',w.id+'|'+current)+(w.archived?'':action('reconcile','Đối soát',w.id))+
+      (w.id==='main'?'':(w.archived?'':action('edit-wallet','Sửa ví',w.id))+action('archive',w.archived?'Mở lại':'Lưu trữ',w.id)))}</div>`).join('')+
     (b.adjustments?.length?`<details><summary>Lịch sử đối soát</summary>${[...b.adjustments].reverse().map(a=>
       `<p>${shortDate(a.date)} · ${esc(wallets(b).find(w=>w.id===a.wallet).name)} · ${vnd(a.before)} → ${vnd(a.actual)} · ${esc(a.note)}</p>`).join('')}</details>`:'')
+}
+const movementNames={in:'Thu',out:'Chi',refund:'Hoàn tiền',transfer:'Chuyển ví',borrow:'Đi vay',
+  lend:'Cho vay',repay:'Trả nợ',collect:'Thu nợ',adjustment:'Điều chỉnh'}
+const signed=n=>`<b class="${n>0?'in':n<0?'out':''}">${n>0?'+':n<0?'−':''}${vnd(Math.abs(n))}</b>`
+function statementRows(rows,ref,page) {
+  if (!rows.length) return empty('Ví này không có biến động trong tháng.')
+  const size=50,pages=Math.ceil(rows.length/size)
+  const current=Number.isInteger(+page)?Math.min(pages,Math.max(1,+page)):1
+  const go=(n,label)=>`<button type="button" class="link" data-action="statement" data-id="${esc(ref)}" data-page="${n}">${label}</button>`
+  const pager=pages>1?`<div class="line tools spread">
+    ${current>1?go(current-1,'Trang trước'):''}<small>Trang ${current} / ${pages}</small>
+    ${current<pages?go(current+1,'Trang sau'):''}</div>`:''
+  return pager+rows.slice((current-1)*size,current*size).map(r=>
+    `<div class="ledger-row">${line(movementNames[r.kind],signed(r.amount))}
+    <p>${shortDate(r.date)} ${r.time} · ${esc(r.label)}</p></div>`).join('')+pager
+}
+export function statementPanel(b,id,period=month(localDay()),page=1) {
+  const s=statement(b,id,period),list=wallets(b),current=month(localDay())
+  const name=w=>esc(w.name)+(w.archived?' · Đã lưu trữ':'')
+  const selected=name(list.find(w=>w.id===id))
+  const selector=list.length===1?`<h3>${selected}</h3>`:`<details><summary>Ví · ${selected}</summary>
+    ${actions(list.filter(w=>w.id!==id).map(w=>action('statement',name(w),w.id+'|'+period)).join(''))}</details>`
+  const change=delta=>id+'|'+month(period+'-01',delta)
+  return `${selector}
+    <div class="line tools spread">
+      ${period>'1900-01'?small('statement','Tháng trước','prev',change(-1)):''}
+      <b>Tháng ${shortDate(period)}</b>
+      ${period<current?small('statement','Tháng sau','next',change(1)):''}
+    </div>
+    <div class="stats">
+      ${line('Số dư đầu kỳ','<b>'+vnd(s.opening)+'</b>')}
+      ${line('Tiền vào',signed(s.incoming))}
+      ${line('Tiền ra',signed(-s.outgoing))}
+      ${line('Số dư cuối kỳ','<b>'+vnd(s.closing)+'</b>')}
+    </div>
+    <p>Số dư gồm cả tiền dành cho mục tiêu. Tiền hoàn được ghi vào ngày nhận lại.</p>
+    ${statementRows(s.rows,id+'|'+period,page)}`
 }
 export const editWallet=w=>form('edit-wallet',field('Tên ví','name',w.name,'required maxlength="40"')+amount('Số dư ban đầu',w.opening,'opening')+
   '<p>Thay đổi số dư đầu kỳ sẽ tính lại số dư hiện tại. Dùng Đối soát để ghi chênh lệch hôm nay.</p>','Lưu ví')
