@@ -112,7 +112,7 @@ function sixMonths(charts,b,p) {
 }
 function reports(b,today,{unit,offset},charts) {
   const p=period(b,today,unit,offset)
-  return `<div class="report-toolbar"><div class="seg">${['week','month'].map((u,i)=>btn(u,i?'Tháng':'Tuần','',u===unit?'active':'')).join('')}</div>
+  return `<div class="report-toolbar"><div class="seg" role="group" aria-label="Kỳ báo cáo">${['week','month'].map((u,i)=>`<button type="button" data-action="${u}" aria-pressed="${u===unit}">${i?'Tháng':'Tuần'}</button>`).join('')}</div>
     <div class="period-nav">${small('prev','Kỳ trước','prev')}<b>${shortDate(p.start)} – ${shortDate(p.end)}</b>${offset<0?small('next','Kỳ sau','next'):''}</div>
     ${btn('print','In / PDF','save')}</div>
     <div class="columns report-grid"><section>${plot(charts,'flow','Dòng tiền',{rows:p.buckets})}
@@ -123,6 +123,16 @@ function reports(b,today,{unit,offset},charts) {
     ${unit==='month'?`<section>${heading('Hạn mức áp dụng trong kỳ')}<div class="stats">${Object.entries(limitsAt(b,p.start)).map(([c,n])=>line('<span>'+esc(c)+'</span>','<b>'+vnd(p.by[c]||0)+' / '+vnd(n)+'</b>')).join('')||empty('Chưa đặt hạn mức.')}</div></section>`:''}
     <section>${heading('Giao dịch trong kỳ')}${entries(p.rows,today,200,b)}${p.rows.length>200?btn("show-period","Xem tất cả trong sổ","","quiet full",p.start+"|"+p.end):""}</section>`
 }
+export function utilitiesPanel({demo,dark}) {
+  const items=[
+    ['wallets','Ví của tôi','budget'],['assistant','Trợ lý','spark'],['commands','Tìm thao tác','find'],
+    ['debts','Công nợ','book'],['subscriptions','Dịch vụ','calendar'],['install','Cài ứng dụng','phone'],
+    ['theme',dark?'Nền sáng':'Nền tối',dark?'sun':'moon'],['customize','Tùy chỉnh','sliders'],['profile','Thiết lập','settings']
+  ]
+  return `<div class="utility-grid">${items.map(([key,label,glyph])=>btn(key,label,glyph)).join('')}</div>
+    ${demo?'':btn('lock','Khóa sổ','lock','full')}`
+}
+
 export function view(b,today,state,charts={}) {
   const {page,demo,filter}=state
   const p=period(b,today)
@@ -161,7 +171,7 @@ export function view(b,today,state,charts={}) {
     <div class="foot">${btn('install','Cài ứng dụng','phone')}${btn('profile','Thiết lập','settings')}${demo?'':btn('lock','Khóa sổ','lock')}</div></aside>
     <main>${demo?`<div class="demo"><span>Sổ mẫu · Tải lại sẽ mất thay đổi</span>${btn('create','Tạo sổ riêng'+icon('next'),'','link')}</div>`:''}
     <header>
-      <div class="page-title"><img class="mobile" src="/shell.svg" width="36" height="36" alt="Nautilus">
+      <div class="page-title"><div class="mobile">${small('utilities','Mở tiện ích','menu')}</div>
         <div><h1>${pages[page]}</h1><small>Tháng ${Number(now[1])}, ${now[0]}</small></div>
       </div>
       <div class="actions">
@@ -176,12 +186,5 @@ export function view(b,today,state,charts={}) {
     ${hasBalance?'':`<div class="entry-actions">${btn('quick','Ghi nhanh','bolt','quiet')}${btn('add','<span class="wide-label">Thêm giao dịch</span><span class="short-label">Thu / chi</span>','plus','primary')}${maskButton(state)}</div>`}
     ${!home&&page!=='budget'&&setup?notices([setup]):''}
     ${content[page]()}
-    <div class="mobile more-tools">
-      ${btn('assistant','Trợ lý','spark')}${btn('debts','Công nợ','book')}
-      ${demo?btn('subscriptions','Dịch vụ','calendar'):btn('lock','Khóa sổ','lock')}
-      ${btn('commands','Tìm thao tác','find','compact')}
-      ${btn('theme',state.dark?'Nền sáng':'Nền tối',state.dark?'sun':'moon','compact')}
-      ${btn('customize','Tùy chỉnh','sliders','compact')}
-    </div>
     </main>`
 }
