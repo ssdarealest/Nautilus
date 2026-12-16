@@ -29,7 +29,7 @@ export async function checkLayout(browser,url) {
         // A button can fit its box while a short word still breaks across two lines.
         for(const el of root.querySelectorAll('.seg button,.entry-actions button span,.transaction .detail small')) {
           const r=el.getBoundingClientRect()
-          if(!r.width || (el.matches('small') && (!el.closest('.recent') || innerWidth<390)))continue
+          if(!r.width || (el.matches('small') && !el.closest('.recent')))continue
           const range=document.createRange()
           range.selectNodeContents(el)
           if(range.getBoundingClientRect().height>parseFloat(getComputedStyle(el).lineHeight)+4)
