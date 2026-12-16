@@ -12,11 +12,18 @@ export async function checkExperience(browser,url,width) {
   const act=(a,root=page)=>root.locator('[data-action="'+a+'"]:visible').first().click()
   const input=name=>dialog.locator('[name="'+name+'"]')
   const submit=()=>dialog.locator('form .primary').click()
-  const size=async()=>assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth),'overflow at '+page.viewportSize().width)
+  const size=async()=>assert.ok(await page.evaluate(()=>Math.max(document.body.scrollWidth,document.documentElement.scrollWidth)<=innerWidth),'overflow at '+page.viewportSize().width)
   const screenshot=async name=>{if(process.env.SCREENSHOTS) await page.screenshot({path:'demo-'+name+'-'+width+'.png',fullPage:true})}
   await page.locator('.amount').waitFor()
   await size()
-  if(width>1000) {
+  const checkInteraction=async()=>{
+    const title=page.locator('.transaction .detail').first()
+    await title.hover()
+    assert.equal(await title.evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)','transaction title hover')
+    assert.notEqual(await title.evaluate(el=>getComputedStyle(el.closest('.transaction')).backgroundColor),'rgba(0, 0, 0, 0)','whole transaction hover')
+    const active=page.locator('nav .active')
+    assert.doesNotMatch(await active.evaluate(el=>getComputedStyle(el).boxShadow),/inset/,'selected navigation stripe')
+    assert.equal(await active.getAttribute('aria-current'),'page')
     const contrast=await page.locator('nav .active').evaluate(button=>{
       const css=getComputedStyle(button)
       const lum=color=>color.match(/\d+/g).slice(0,3).reduce((sum,n,i)=>{
@@ -28,6 +35,15 @@ export async function checkExperience(browser,url,width) {
     })
     assert.ok(contrast>=4.5,'active navigation contrast '+contrast)
   }
+  await screenshot('light')
+  await checkInteraction()
+  await page.emulateMedia({colorScheme:'dark'})
+  await page.locator('html.dark').waitFor()
+  await checkInteraction()
+  await size()
+  await screenshot('dark-default')
+  await page.emulateMedia({colorScheme:'light'})
+  await page.locator('html:not(.dark)').waitFor()
   await act('mask')
   assert.ok((await page.locator('.amount').textContent()).includes('••••'))
   assert.doesNotMatch(await page.locator('main').innerText(),/\d\s*₫/)
@@ -75,6 +91,7 @@ export async function checkExperience(browser,url,width) {
   assert.equal(await page.locator('.dashboard .ring').count(),0)
   assert.ok(await page.locator('html.dark').count())
   await size()
+  await checkInteraction()
   await screenshot('dark')
   await act('reports')
   await size()
@@ -115,6 +132,6 @@ export async function checkExperience(browser,url,width) {
   await page.locator('.offline').waitFor()
   assert.equal(await page.locator('.amount').textContent(),'8.385.000 ₫')
   assert.deepEqual(errors,[])
-  console.log('PASS V3.5 layouts, theme, masking, subscription, heatmap, chat, PWA manifest and offline shortcuts',width)
+  console.log('PASS V4 hover, navigation, layouts, theme, masking, subscription, heatmap, chat, PWA manifest and offline shortcuts',width)
   await context.close()
 }
