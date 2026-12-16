@@ -1,9 +1,11 @@
-import {widgetGrid,heatmap,sixMonths,defaultLayout} from './experience.js'
+import {spendingSeries} from '/packages/finance/charts.js'
+import {trend} from '/packages/finance/insights.js'
+import {widgetGrid,heatmap,defaultLayout} from './experience.js'
 import {shortcuts} from './ledger.js'
 import {cost} from '/packages/protocol/ledger.js'
 import {outlook,pace,recurring,search,filtered} from './planning.js'
 import {limitsAt,wallets} from '/packages/finance/planning.js'
-import {esc,btn,small,bar,badge,color,icon,brand,donut,empty} from './ui.js'
+import {esc,btn,small,bar,badge,color,icon,brand,empty} from './ui.js'
 import {available,reserved,period} from '/packages/finance/reports.js'
 import {advice,billStatus,budgetPercent} from '/packages/finance/assistant.js'
 import {vnd,shortDate,month,shift} from '/packages/shared/index.js'
@@ -61,8 +63,8 @@ export function notices(alerts) {
 }
 const maskButton=state=>small('mask',state.masked?'Hiện số tiền':'Ẩn số tiền',state.masked?'hide':'eye')
 const shortcutsHome=`<div class="shortcuts" role="group" aria-label="Thao tác thường dùng">
-  ${btn('quick','<span>Ghi nhanh</span>','bolt')}
-  ${btn('add','<span class="wide-label">Thêm giao dịch</span><span class="short-label">Thu / chi</span>','plus')}
+  ${btn('quick','<span>Ghi nhanh</span>','bolt','quiet')}
+  ${btn('add','<span class="wide-label">Thêm giao dịch</span><span class="short-label">Thu / chi</span>','plus','primary')}
   ${btn('wallets','<span>Ví của tôi</span>','budget')}
   ${btn('find-entry','<span class="wide-label">Tìm giao dịch</span><span class="short-label">Tìm kiếm</span>','find')}
 </div>`
@@ -70,9 +72,9 @@ function balance(b,p,state) {
   const amount=vnd(available(b))
   return `<section class="hero">
     <div class="balance">
-      <div class="line"><span>Số dư khả dụng</span>${maskButton(state)}</div>
+      <div class="available"><div class="line"><span>Số dư khả dụng</span>${maskButton(state)}</div>
       <div class="amount${amount.length>14?' long':''}">${amount}</div>
-      <div class="reserve">${icon('goals')}Đã dành cho mục tiêu <b>${vnd(reserved(b))}</b></div>
+      <div class="reserve">${icon('goals')}Đã dành cho mục tiêu <b>${vnd(reserved(b))}</b></div></div>
       <div class="summary${Math.max(p.income,p.expense)>=1000000000?' large':''}">
       ${['in','out'].map((k,i)=>`<div><small>${icon(k)} ${i?'Chi':'Thu'} tháng này</small><b>${i?'−':'+'}${vnd(i?p.expense:p.income)}</b></div>`).join('')}</div>
     </div>${shortcutsHome}
@@ -94,22 +96,34 @@ function plans(b,today) {
       ${status.paid?'<b class="in">Đã ghi chi tháng này</b>':btn('pay','Ghi nhận đã trả','bill','quiet',bill.id)}</div>`
     }).join('')||empty('Thêm tiền điện, nước hoặc Internet để được nhắc trước 3 ngày.')}</section><section class="plan-tools">${heading('Dịch vụ và công nợ')}<div class="line tools">${btn('subscriptions','Dịch vụ đăng ký','calendar','quiet')}${btn('debts','Theo dõi công nợ','book','quiet')}</div></section></div></div>${recurring(b)}`
 }
-function reports(b,today,{unit,offset}) {
+// Only the plot name enters the HTML. Values stay in memory and out of DOM attributes.
+function plot(charts,kind,title,model) {
+  charts[kind]={kind,title,...model}
+  return `<div data-plot="${kind}"></div>`
+}
+function breakdown(charts,p) {
+  const items=Object.entries(p.by).sort((a,b)=>b[1]-a[1])
+    .map(([label,amount])=>({label,amount,color:color(label)}))
+  return `<section class="breakdown">${plot(charts,'mix','Cơ cấu chi tiêu',{items,total:p.expense})}</section>`
+}
+function sixMonths(charts,b,p) {
+  const rows=trend(b,p.start).map(({key,income,expense})=>({label:key.slice(5)+'/'+key.slice(2,4),income,expense}))
+  return `<section class="trend">${plot(charts,'trend','Thu chi 6 tháng',{rows})}</section>`
+}
+function reports(b,today,{unit,offset},charts) {
   const p=period(b,today,unit,offset)
-  const max=Math.max(1,...p.buckets.flatMap(a=>[a.income,a.expense]))
   return `<div class="report-toolbar"><div class="seg">${['week','month'].map((u,i)=>btn(u,i?'Tháng':'Tuần','',u===unit?'active':'')).join('')}</div>
     <div class="period-nav">${small('prev','Kỳ trước','prev')}<b>${shortDate(p.start)} – ${shortDate(p.end)}</b>${offset<0?small('next','Kỳ sau','next'):''}</div>
     ${btn('print','In / PDF','save')}</div>
-    <div class="columns report-grid"><section>${heading('Dòng tiền',`<span class="chart-key"><span class="in">Thu</span><span class="out">Chi</span></span>`)}
-    <div class="chart">${p.buckets.map(a=>`<div><div class="pair">${[a.income,a.expense].map(n=>`<i style="height:${n/max*100}%" title="${vnd(n)}"></i>`).join('')}</div>${a.label}</div>`).join('')}</div>
+    <div class="columns report-grid"><section>${plot(charts,'flow','Dòng tiền',{rows:p.buckets})}
     <div class="stats">${line('Tổng thu','<b>'+vnd(p.income)+'</b>')}${line('Tổng chi','<b>'+vnd(p.expense)+'</b>')}${line('Chênh lệch','<b>'+vnd(p.net)+'</b>')}</div>
     <p>Chi tiêu ${p.delta?(p.delta>0?'tăng ':'giảm ')+vnd(Math.abs(p.delta)):'không đổi'}${p.percent===null?'':' ('+Math.abs(p.percent).toFixed(1)+'%)'} so với cả kỳ trước (${vnd(p.prior.expense)}).</p></section>
-    ${donut(p)}</div>
-    ${unit==='month'?`<div class="columns insight">${heatmap(p,today)}${sixMonths(b,p)}</div>`:''}
+    ${breakdown(charts,p)}</div>
+    ${unit==='month'?`<div class="columns insight">${heatmap(p,today)}${sixMonths(charts,b,p)}</div>`:''}
     ${unit==='month'?`<section>${heading('Hạn mức áp dụng trong kỳ')}<div class="stats">${Object.entries(limitsAt(b,p.start)).map(([c,n])=>line('<span>'+esc(c)+'</span>','<b>'+vnd(p.by[c]||0)+' / '+vnd(n)+'</b>')).join('')||empty('Chưa đặt hạn mức.')}</div></section>`:''}
     <section>${heading('Giao dịch trong kỳ')}${entries(p.rows,today,200,b)}${p.rows.length>200?btn("show-period","Xem tất cả trong sổ","","quiet full",p.start+"|"+p.end):""}</section>`
 }
-export function view(b,today,state) {
+export function view(b,today,state,charts={}) {
   const {page,demo,filter}=state
   const p=period(b,today)
   const alerts=advice(b,today)
@@ -122,7 +136,8 @@ export function view(b,today,state) {
   const now=month(today).split('-')
   const content={
     home:()=>widgetGrid(state,b,p,today,{
-      balance:()=>balance(b,p,state),forecast:()=>outlook(b,today),mix:()=>donut(p),budget:()=>budgets(b,p,true),
+      balance:()=>balance(b,p,state),forecast:()=>outlook(b,today),mix:()=>breakdown(charts,p),budget:()=>budgets(b,p,true),
+      pace:()=>`<section class="pace">${plot(charts,'pace','Chi lũy kế theo ngày',{rows:spendingSeries(b.entries,today)})}</section>`,
       recent:()=>`<section class="recent">${heading('Giao dịch gần đây',link('entries','Xem tất cả'))}${entries(b.entries,today,5,b)}</section>`
     },reminders),
     entries:()=>`<section class="journal">${heading('Sổ giao dịch',btn('filter',filter?'Xem tất cả':'Chưa phân loại ('+review.length+')','','quiet'))}
@@ -131,7 +146,7 @@ export function view(b,today,state) {
       ${matches.length?entries(matches,today,state.max,b):empty('Không có giao dịch phù hợp.')}
       ${matches.length>state.max?btn('more','Xem thêm','','quiet full'):''}</section>`,
     budget:()=>`<div class="columns"><div class="stack">${budgets(b,p,false)}${btn('category','Thêm danh mục','plus')}</div><div class="stack">${outlook(b,today)}<section><h2>Gợi ý ngân sách</h2>${notices(visible.filter(a=>a.action==='budget'||a.type==='setup'))}</section></div></div>`,
-    reports:()=>reports(b,today,state),
+    reports:()=>reports(b,today,state,charts),
     goals:()=>plans(b,today)
   }
   const home=page==='home'
@@ -144,7 +159,7 @@ export function view(b,today,state) {
   return `<aside>${brand}<nav aria-label="Điều hướng chính">${navigation}</nav>
     <div class="desk-tools"><small>Tiện ích</small>${btn('wallets','Ví của tôi','budget')}${btn('debts','Công nợ','book')}${btn('subscriptions','Dịch vụ','calendar')}${btn('assistant','Trợ lý','spark')}</div>
     <div class="foot">${btn('install','Cài ứng dụng','phone')}${btn('profile','Thiết lập','settings')}${demo?'':btn('lock','Khóa sổ','lock')}</div></aside>
-    <main>${demo?`<div class="demo"><span>Sổ mẫu · Không lưu khi tải lại</span>${btn('create','Tạo sổ riêng'+icon('next'),'','link')}</div>`:''}
+    <main>${demo?`<div class="demo"><span>Sổ mẫu · Tải lại sẽ mất thay đổi</span>${btn('create','Tạo sổ riêng'+icon('next'),'','link')}</div>`:''}
     <header>
       <div class="page-title"><img class="mobile" src="/shell.svg" width="36" height="36" alt="Nautilus">
         <div><h1>${pages[page]}</h1><small>Tháng ${Number(now[1])}, ${now[0]}</small></div>
