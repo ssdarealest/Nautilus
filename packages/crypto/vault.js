@@ -23,9 +23,13 @@ export async function unlock(packet,password) {
   try {
     if (packet.v!==1 || decode(packet.seed).length!==16 || decode(packet.iv).length!==12) throw Error()
     const key = await derive(password,packet.seed)
-    const data = await crypto.subtle.decrypt({name:'AES-GCM',iv:decode(packet.iv),additionalData:aad},key,decode(packet.data))
-    return {key,book:JSON.parse(new TextDecoder().decode(data))}
+    return {key,book:await openWithKey(packet,key)}
   } catch {
     throw Error('Mật khẩu không đúng hoặc bản sao đã bị thay đổi.')
   }
+}
+
+export async function openWithKey(packet,key) {
+  const data = await crypto.subtle.decrypt({name:'AES-GCM',iv:decode(packet.iv),additionalData:aad},key,decode(packet.data))
+  return JSON.parse(new TextDecoder().decode(data))
 }
