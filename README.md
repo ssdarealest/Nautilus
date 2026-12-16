@@ -1,10 +1,10 @@
-# Nautilus · MVP v5
+# Nautilus · MVP v5.1
 
 [![Kiểm thử](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml/badge.svg)](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml)
 
 Sổ thu chi tiếng Việt cho cá nhân và gia đình. Ghi giao dịch bằng đồng Việt Nam, kiểm tra ngân sách, theo dõi mục tiêu và xem biến động dòng tiền. Trợ lý dùng quy tắc chạy trên máy, không kết nối ngân hàng và không tư vấn đầu tư.
 
-## Bắt đầu với V5
+## Bắt đầu với V5.1
 
 Ở **Tổng quan**, biểu đồ Chi lũy kế theo ngày cho biết bạn đã chi bao nhiêu từ đầu tháng đến từng ngày, bên cạnh cùng ngày của tháng trước. Đường tháng này dừng ở hôm nay. Ô có dấu gạch ngang trong bảng biểu thị ngày chưa tới hoặc không tồn tại. Số 0 có nghĩa là chưa ghi nhận chi tiêu.
 
@@ -13,7 +13,12 @@ Sổ thu chi tiếng Việt cho cá nhân và gia đình. Ghi giao dịch bằng
 - Trong **Báo cáo**, chọn **Tuần** để xem theo ngày hoặc **Tháng** để xem từng nhóm tối đa bảy ngày. Biểu đồ sáu tháng kết thúc tại tháng đang xem.
 - Bố cục tùy chỉnh cũ được giữ nguyên. Nếu chưa có thẻ Chi lũy kế, mở **Tùy chỉnh** và bật thẻ này.
 
-Hai cột Tổng quan mặc định tự co theo nội dung. Trên điện thoại, mở Báo cáo để chọn tuần hoặc tháng và chuyển kỳ ngay bên dưới. Khi cuộn trong biểu mẫu dài, tiêu đề và nút đóng vẫn ở đầu màn hình. Kiểm thử giao diện chạy trên Chromium với chín chiều rộng từ 320 đến 1440 px.
+### Dùng trên điện thoại
+
+- Mở **Tiện ích** ở góc trên bên trái để tìm công nợ, dịch vụ, trợ lý, cài ứng dụng hoặc tùy chỉnh giao diện.
+- Tại **Giao dịch**, nhập ghi chú hoặc thẻ rồi nhấn kính lúp. Nhấn biểu tượng thanh trượt để lọc theo ví, loại, danh mục và ngày. Số bên cạnh biểu tượng cho biết có bao nhiêu điều kiện nâng cao đang áp dụng. Chọn **Đặt lại** để bỏ lọc.
+- Chạm tên danh mục ngay dưới số tiền để sửa nhanh. Trong biểu mẫu thêm giao dịch, nút lưu luôn ở cuối màn hình dọc. Khi nhập tệp, kiểm tra tên tệp trước khi chọn **Xem trước**.
+- Khi số tiền quá dài, vuốt ngang trong bảng số liệu để đọc đủ các cột.
 
 Tải bản sao mã hóa trước khi nâng cấp từ [V3.5](https://github.com/ssdarealest/Nautilus/tree/release/mvp-v3.5). Đóng các tab cũ rồi mở lại cùng địa chỉ trong cùng hồ sơ trình duyệt. Nautilus giữ định dạng sổ và bố cục đã chọn. Nếu đổi địa chỉ, hãy khôi phục sổ từ tệp hoặc đăng nhập vào đúng máy chủ của bạn.
 
@@ -91,7 +96,7 @@ Bản V2 đọc được sổ V1. Hãy sao lưu trước khi nâng cấp, sau đ
 ## Chạy bản thử
 
 1. Cài **Node.js 24 LTS** từ [nodejs.org](https://nodejs.org/).
-2. Mở [GitHub Actions](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml), chọn lần chạy thành công trên `main` rồi tải **Nautilus-MVP-v5** trong phần Artifacts. GitHub yêu cầu đăng nhập để tải. Giải nén toàn bộ thư mục.
+2. Mở [GitHub Actions](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml), chọn lần chạy thành công trên `main` rồi tải **Nautilus-MVP-v5.1** trong phần Artifacts. GitHub yêu cầu đăng nhập để tải. Giải nén toàn bộ thư mục.
 3. Trên Windows, mở `Start-Nautilus.cmd`. Trên hệ điều hành khác, chạy `node apps/server/index.mjs` trong thư mục đã giải nén.
 4. Truy cập [http://127.0.0.1:4173](http://127.0.0.1:4173) trên cùng thiết bị. Giữ cửa sổ máy chủ mở trong lần tải đầu. Đừng mở trực tiếp file HTML.
 5. Bạn đang xem **dữ liệu mẫu**. Chọn **Tạo sổ riêng** để khởi tạo một sổ trống và mật khẩu riêng. Không nhập dữ liệu thật vào bản thử nếu chưa đánh giá mức bảo mật phù hợp.
@@ -140,8 +145,9 @@ Yêu cầu Node.js từ 24.12, pnpm 11.25.0. Trên Ubuntu hoặc Debian, cài `t
 pnpm install
 pnpm test
 pnpm build
-pnpm exec playwright install chromium
+pnpm exec playwright install chromium webkit
 pnpm test:browser
+pnpm test:mobile
 pnpm start
 ```
 
