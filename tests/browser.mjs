@@ -1,3 +1,4 @@
+import {checkLayout} from './layout-browser.mjs'
 import {checkExperience} from './experience-browser.mjs'
 import {checkLedger} from './ledger-browser.mjs'
 import assert from 'node:assert/strict'
@@ -13,6 +14,7 @@ let browser
 try {
   await Promise.race([once(server.stdout,'data'),pause(3000,null,{ref:false})])
   browser=await chromium.launch()
+  await checkLayout(browser,url)
   for (const width of [390,1440]) {
     const context=await browser.newContext({viewport:{width,height:900}})
     const page=await context.newPage()
