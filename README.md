@@ -1,10 +1,34 @@
-# Nautilus · MVP v3.5
+# Nautilus · MVP v4
 
 [![Kiểm thử](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml/badge.svg)](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml)
 
 Sổ thu chi tiếng Việt cho cá nhân và gia đình. Ghi giao dịch bằng đồng Việt Nam, kiểm tra ngân sách, theo dõi mục tiêu và xem biến động dòng tiền. Trợ lý dùng quy tắc chạy trên máy, không kết nối ngân hàng và không tư vấn đầu tư.
 
-## Trải nghiệm V3.5
+## Bắt đầu với V4
+
+Tải bản sao mã hóa trước khi nâng cấp từ [V3.5](https://github.com/ssdarealest/Nautilus/tree/release/mvp-v3.5). Đóng các tab cũ rồi mở lại cùng địa chỉ trong cùng hồ sơ trình duyệt. Nautilus giữ định dạng sổ và bố cục đã chọn. Nếu đổi địa chỉ, hãy khôi phục sổ từ tệp hoặc đăng nhập vào đúng máy chủ của bạn.
+
+- **Tổng quan** có bốn thao tác nhanh và giao dịch gần đây. Dùng biểu tượng mắt để che số tiền, chọn Tùy chỉnh để đổi bố cục, màu và giao diện theo hệ thống.
+- **Ví của tôi → Sao kê** hiển thị dòng tiền thực từng tháng. Chuyển ví, giải ngân và trả nợ, điều chỉnh số dư và hoàn tiền đều làm thay đổi tiền trong ví. Ví dụ, mua hàng 100.000 ₫ tháng 11 rồi nhận hoàn 30.000 ₫ tháng 12 sẽ hiện hai dòng sao kê ở hai tháng. Báo cáo chi tiêu ghi 70.000 ₫ tại tháng mua.
+- **Chỉ trên máy** là chế độ mặc định. Chạy gói tải về theo hướng dẫn bên dưới để dùng thử với sổ mẫu. Tùy chọn tài khoản cần máy chủ bật đồng bộ.
+
+### Dùng một tài khoản trên hai thiết bị
+
+Bản thử nghiệm có thể đặt trên máy chủ của nhà phát hành hoặc tự lưu trữ. Chưa có máy chủ công cộng mặc định. [Hướng dẫn cài đặt và khôi phục](deploy/README.md) bao gồm Docker Compose, HTTPS, Kubernetes và công cụ sao lưu. Với gói đã giải nén, chạy lệnh sau trong thư mục gốc để thử bằng hai hồ sơ trình duyệt riêng trên máy cá nhân.
+
+```sh
+docker compose up --build --wait
+```
+
+Mở đăng ký tạm thời theo hướng dẫn triển khai. Với PowerShell, đặt `$env:ALLOW_SIGNUP="1"` trước khi chạy lệnh trên, rồi đặt lại thành `"0"` và chạy lại sau khi đăng ký. Dùng [http://127.0.0.1:4173](http://127.0.0.1:4173) cho cả hai hồ sơ. Trên hai thiết bị thật, dùng cùng tên miền HTTPS.
+
+1. Trên máy A, tạo sổ riêng. Vào **Đồng bộ**, tạo tài khoản với mật khẩu riêng khác cụm mở sổ. Chọn **Liên kết và tải bản mã hóa lên**. Chờ **Đã đồng bộ**.
+2. Trên máy B chưa có sổ, chọn **Đồng bộ** và đăng nhập cùng tài khoản. Nhập cụm mở sổ tại thiết bị. Thử ghi một khoản rồi kiểm tra trên máy A bằng **Đồng bộ ngay**.
+3. Máy lưu thay đổi vào IndexedDB trước, kiểm tra máy chủ khi mở sổ, sau khi ghi, khi có mạng, khi quay lại ứng dụng và định kỳ khi đang dùng. Toàn bộ bản mã được gửi mỗi lần cập nhật. Giới hạn mỗi gói là 32 MiB. Sổ vượt giới hạn vẫn lưu cục bộ nếu trình duyệt còn chỗ.
+4. Nếu hai máy cùng sửa khi ngoại tuyến, **Có xung đột** cho phép tải từng bản rồi quyết định dùng bản nào. Không có tự ghép từng khoản. Bản bị thay được giữ tại **Đồng bộ → Bản giữ lại trên thiết bị**. Tải bản cần giữ ra ngoài trước khi xóa dữ liệu trình duyệt.
+5. Mỗi tài khoản có một sổ trên từng máy chủ. Đăng xuất khóa sổ trên máy và thu hồi phiên. Ngắt liên kết dừng đồng bộ sổ hiện tại. Muốn đổi người dùng trên máy dùng chung, nên dùng hồ sơ trình duyệt riêng.
+
+## Tính năng từ V3.5
 
 Sao lưu trước khi chuyển từ [V3.1](https://github.com/ssdarealest/Nautilus/tree/release/mvp-v3.1) sang V3.5. Mở cùng địa chỉ trong cùng hồ sơ trình duyệt để đọc lại sổ cũ. Lần đầu cần mạng để tải các tài nguyên, kể cả OCR.
 
@@ -58,7 +82,7 @@ Bản V2 đọc được sổ V1. Hãy sao lưu trước khi nâng cấp, sau đ
 ## Chạy bản thử
 
 1. Cài **Node.js 24 LTS** từ [nodejs.org](https://nodejs.org/).
-2. Mở [GitHub Actions](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml), chọn lần chạy thành công trên `main` rồi tải **Nautilus-MVP-v3.5** trong phần Artifacts. GitHub yêu cầu đăng nhập để tải. Giải nén toàn bộ thư mục.
+2. Mở [GitHub Actions](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml), chọn lần chạy thành công trên `main` rồi tải **Nautilus-MVP-v4** trong phần Artifacts. GitHub yêu cầu đăng nhập để tải. Giải nén toàn bộ thư mục.
 3. Trên Windows, mở `Start-Nautilus.cmd`. Trên hệ điều hành khác, chạy `node apps/server/index.mjs` trong thư mục đã giải nén.
 4. Truy cập [http://127.0.0.1:4173](http://127.0.0.1:4173) trên cùng thiết bị. Giữ cửa sổ máy chủ mở trong lần tải đầu. Đừng mở trực tiếp file HTML.
 5. Bạn đang xem **dữ liệu mẫu**. Chọn **Tạo sổ riêng** để khởi tạo một sổ trống và mật khẩu riêng. Không nhập dữ liệu thật vào bản thử nếu chưa đánh giá mức bảo mật phù hợp.
@@ -93,11 +117,11 @@ Bản mã nguồn tải từ nút Code khác với bản đóng gói. Để th�
 
 Mỗi origin và hồ sơ trình duyệt có một sổ trong IndexedDB. Sổ được mã hóa AES-GCM 256 bit với IV ngẫu nhiên cho từng lần ghi. Khóa không xuất được, dẫn xuất bằng PBKDF2-SHA256, 600.000 vòng và salt ngẫu nhiên. Khóa sổ sau 10 phút không tương tác. Khi hai tab cùng ghi, tab cũ bị từ chối để tránh ghi đè.
 
-Ứng dụng chỉ gửi yêu cầu GET cho tài nguyên tĩnh cùng nguồn. Không tải giao dịch, ảnh hóa đơn hoặc âm thanh lên máy chủ. Không yêu cầu tài khoản ngân hàng, mật khẩu ngân hàng hay OTP. Dịch vụ ngoại tuyến chỉ lưu tài nguyên ứng dụng. Không có đồng bộ đám mây, chia sẻ giữa thiết bị hoặc dịch vụ khôi phục mật khẩu.
+Khi bật đồng bộ, máy chủ cùng nguồn xử lý thông tin đăng nhập và lưu tên tài khoản, mật khẩu đã băm bằng scrypt, dấu băm phiên, phiên bản, thời gian và bản mã của sổ. Cụm mở sổ, ảnh hóa đơn và âm thanh không được gửi qua API. Dùng mật khẩu tài khoản và cụm mở sổ khác nhau. Người vận hành không có quy trình lấy lại cụm mở sổ. Chỉ mở địa chỉ mà bạn tin tưởng vì máy chủ cũng cung cấp mã chạy trong trình duyệt. Không nhập tài khoản ngân hàng, mật khẩu ngân hàng hay OTP. Dịch vụ ngoại tuyến chỉ lưu tài nguyên ứng dụng.
 
 **Sao lưu trước khi xóa dữ liệu trình duyệt, thay tên miền hoặc đổi cổng.** Trong Thiết lập, chọn Tải bản sao mã hóa. Trên trình duyệt trống chọn Tạo sổ riêng → Khôi phục bản sao. CSV, Excel, bản in và PDF do người dùng tạo nằm ngoài vùng mã hóa của ứng dụng. Không công khai bản sao hoặc báo cáo.
 
-Máy chủ thử nghiệm chỉ lắng nghe tại `127.0.0.1`. Muốn mở trên điện thoại, phục vụ nội dung `dist/` tại gốc một tên miền riêng qua HTTPS, có đúng MIME cho JS và WASM. Dùng cấu hình mẫu trong `deploy/Caddyfile`. Không dùng HTTP trên LAN. Ứng dụng chưa được kiểm toán an toàn độc lập.
+Máy chủ thử nghiệm chỉ lắng nghe tại `127.0.0.1`. Muốn mở trên điện thoại, phục vụ nội dung `dist/` tại gốc một tên miền riêng qua HTTPS, có đúng MIME cho JS và WASM. Dùng `deploy/Caddyfile.static` để chỉ phục vụ web tĩnh hoặc `deploy/Caddyfile` để kết nối máy chủ có đồng bộ. Không dùng HTTP trên LAN. Ứng dụng chưa được kiểm toán an toàn độc lập.
 
 ## Phát triển
 
