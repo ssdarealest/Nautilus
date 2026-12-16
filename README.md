@@ -1,8 +1,20 @@
-# Nautilus · MVP v3.1
+# Nautilus · MVP v3.5
 
 [![Kiểm thử](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml/badge.svg)](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml)
 
 Sổ thu chi tiếng Việt cho cá nhân và gia đình. Ghi giao dịch bằng đồng Việt Nam, kiểm tra ngân sách, theo dõi mục tiêu và xem biến động dòng tiền. Trợ lý dùng quy tắc chạy trên máy, không kết nối ngân hàng và không tư vấn đầu tư.
+
+## Trải nghiệm V3.5
+
+Sao lưu trước khi chuyển từ [V3.1](https://github.com/ssdarealest/Nautilus/tree/release/mvp-v3.1) sang V3.5. Mở cùng địa chỉ trong cùng hồ sơ trình duyệt để đọc lại sổ cũ. Lần đầu cần mạng để tải các tài nguyên, kể cả OCR.
+
+- **Tùy chỉnh** cho phép bật, ẩn và đổi vị trí 9 thẻ tổng quan bằng cách kéo thả hoặc dùng nút lên và xuống. Chọn 3 màu chủ đạo và giao diện sáng, tối hay theo hệ thống. Tùy chọn giao diện chỉ lưu trên trình duyệt này.
+- **Mắt** che số tiền dạng đồng trên các màn hình chính. Hộp thoại xem và chỉnh sửa, tỷ lệ, hình dạng biểu đồ, văn bản người dùng, tệp xuất và bản sao vẫn cần được giữ riêng. Hãy khóa sổ khi rời máy.
+- **Ghi nhanh** bằng nút trên trang chính hoặc phím `+`. Nhập “Ăn sáng 25k và xăng 50k”, chọn ví, chỉnh sửa và xác nhận. Trên điện thoại, vuốt giao dịch sang trái để sửa. Nhấn `Ctrl + K` hoặc `Cmd + K` để tìm thao tác.
+- **Kế hoạch → Dịch vụ đăng ký** hiển thị tổng dự kiến từ hôm nay đến hết tháng thứ 12, gồm cả tháng hiện tại. Lịch thanh toán tính theo tháng và có thể tạm dừng. Với thời gian dùng thử miễn phí, đặt lần thu đầu tiên vào ngày bắt đầu trả phí. Các gợi ý dựa trên giao dịch cùng tên và ví trong hai tháng liền nhau, ngày chênh lệch tối đa ba. Kiểm tra trước khi bật lịch, tránh tạo trùng với lịch nhắc hóa đơn. Mọi lịch chỉ ghi sổ.
+- **Báo cáo → Tháng** có lịch chi tiêu và xu hướng thu chi sáu tháng. Chọn ngày có giao dịch để lọc sổ. Màu đậm chỉ mức chi cao hơn so với các ngày trong tháng. Biểu đồ dùng chi ròng sau hoàn tiền. Báo cáo hiển thị trước tối đa 200 dòng, có thể mở toàn bộ trong sổ.
+- **Trợ lý** giữ ngữ cảnh cho câu hỏi tiếp theo trong hộp thoại. Thử “Tháng trước đã chi bao nhiêu?”, “Nhóm nào nhiều nhất?”, “Nếu giảm khoản đó 20%?”. Kết quả chỉ là mô phỏng dựa trên số liệu đã ghi.
+- **Cài ứng dụng** trong Thiết lập có hướng dẫn cài PWA trên thiết bị hỗ trợ. Ứng dụng có lối tắt ghi nhanh, tra giao dịch và xem báo cáo. Chọn kiểm tra cập nhật khi có mạng. Nếu phiên bản cũ vẫn hoạt động, đóng các tab sau khi lưu và mở lại. Lời nhắc hệ thống cần cấp quyền, chỉ gửi khi mở sổ có nhắc nhở và tối đa một lần mỗi ngày trên thiết bị. Không có dịch vụ push nền.
 
 ## Thử V3.1
 
@@ -46,7 +58,7 @@ Bản V2 đọc được sổ V1. Hãy sao lưu trước khi nâng cấp, sau đ
 ## Chạy bản thử
 
 1. Cài **Node.js 24 LTS** từ [nodejs.org](https://nodejs.org/).
-2. Mở [GitHub Actions](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml), chọn lần chạy thành công trên `main` rồi tải **Nautilus-MVP-v3.1** trong phần Artifacts. GitHub yêu cầu đăng nhập để tải. Giải nén toàn bộ thư mục.
+2. Mở [GitHub Actions](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml), chọn lần chạy thành công trên `main` rồi tải **Nautilus-MVP-v3.5** trong phần Artifacts. GitHub yêu cầu đăng nhập để tải. Giải nén toàn bộ thư mục.
 3. Trên Windows, mở `Start-Nautilus.cmd`. Trên hệ điều hành khác, chạy `node apps/server/index.mjs` trong thư mục đã giải nén.
 4. Truy cập [http://127.0.0.1:4173](http://127.0.0.1:4173) trên cùng thiết bị. Giữ cửa sổ máy chủ mở trong lần tải đầu. Đừng mở trực tiếp file HTML.
 5. Bạn đang xem **dữ liệu mẫu**. Chọn **Tạo sổ riêng** để khởi tạo một sổ trống và mật khẩu riêng. Không nhập dữ liệu thật vào bản thử nếu chưa đánh giá mức bảo mật phù hợp.
