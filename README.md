@@ -1,8 +1,17 @@
-# Nautilus · MVP v3
+# Nautilus · MVP v3.1
 
 [![Kiểm thử](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml/badge.svg)](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml)
 
 Sổ thu chi tiếng Việt cho cá nhân và gia đình. Ghi giao dịch bằng đồng Việt Nam, kiểm tra ngân sách, theo dõi mục tiêu và xem biến động dòng tiền. Trợ lý dùng quy tắc chạy trên máy, không kết nối ngân hàng và không tư vấn đầu tư.
+
+## Thử V3.1
+
+- **Ví của tôi** cho phép sửa ví phụ, kiểm tra số dư và đối soát kèm lý do. Chênh lệch chỉ điều chỉnh tiền trong ví. Chuyển hết số dư và tạm dừng các lịch liên quan trước khi lưu trữ ví. Có thể mở lại ví và xem giao dịch cũ.
+- **Công nợ** ghi nhận tiền gốc đã vay hoặc cho vay, ngày hẹn và các lần thanh toán một phần. Khoản gốc thay đổi tiền trong ví, không tính vào thu chi. Tài sản ròng gồm tiền trong các ví, cộng phải thu, trừ phải trả. Tiền dành cho mục tiêu vẫn là tài sản.
+- **Thêm giao dịch → Chia theo danh mục** cho phép chia 2 đến 20 nhóm chi. Số tiền các nhóm phải đúng bằng tổng. Mở lại giao dịch để ghi hoàn từng phần vào ví gốc. Báo cáo trừ phần hoàn vào ngày mua. Lịch sử hoàn giữ ngày thực nhận. CSV và Excel xuất phần chi ròng theo nhóm thành các dòng riêng, không thay thế bản sao đầy đủ.
+- **Giao dịch** hỗ trợ thẻ, danh mục chi mới, gắn thẻ hoặc xóa hàng loạt trong 100 kết quả lọc mới nhất, đổi nhóm cho khoản chi đơn. Thùng rác giữ các giao dịch đã xóa trong sổ mã hóa.
+- **Hoàn tác** quay lại thay đổi gần nhất trong phiên mở sổ. **Thiết lập → Khôi phục bản trước** dùng một bản dự phòng đã mã hóa, luân phiên tại mỗi lần ghi. Nhập đúng mật khẩu của bản đó. Tải bản sao riêng trước khi thay sổ, xóa dữ liệu trình duyệt hoặc nâng cấp. Các tệp nhập cần nhỏ hơn 100 MB đối với bản sao và tối đa 5 MB đối với bảng tính.
+- **Kế hoạch** cho phép đặt ngày kết thúc, bao gồm ngày cuối nếu đó là ngày theo lịch.
 
 ## Dùng thử V3
 
@@ -37,7 +46,7 @@ Bản V2 đọc được sổ V1. Hãy sao lưu trước khi nâng cấp, sau đ
 ## Chạy bản thử
 
 1. Cài **Node.js 24 LTS** từ [nodejs.org](https://nodejs.org/).
-2. Mở [GitHub Actions](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml), chọn lần chạy thành công trên `main` rồi tải **Nautilus-MVP-v3** trong phần Artifacts. GitHub yêu cầu đăng nhập để tải. Giải nén toàn bộ thư mục.
+2. Mở [GitHub Actions](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml), chọn lần chạy thành công trên `main` rồi tải **Nautilus-MVP-v3.1** trong phần Artifacts. GitHub yêu cầu đăng nhập để tải. Giải nén toàn bộ thư mục.
 3. Trên Windows, mở `Start-Nautilus.cmd`. Trên hệ điều hành khác, chạy `node apps/server/index.mjs` trong thư mục đã giải nén.
 4. Truy cập [http://127.0.0.1:4173](http://127.0.0.1:4173) trên cùng thiết bị. Giữ cửa sổ máy chủ mở trong lần tải đầu. Đừng mở trực tiếp file HTML.
 5. Bạn đang xem **dữ liệu mẫu**. Chọn **Tạo sổ riêng** để khởi tạo một sổ trống và mật khẩu riêng. Không nhập dữ liệu thật vào bản thử nếu chưa đánh giá mức bảo mật phù hợp.
