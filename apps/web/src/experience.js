@@ -7,6 +7,7 @@ import {balances,wallets} from '/packages/finance/planning.js'
 import {netWorth} from '/packages/finance/reports.js'
 
 const row=(a,b)=>`<div class="line spread">${a}${b}</div>`
+const metric=(label,value)=>row('<span>'+esc(label)+'</span>','<b>'+vnd(value)+'</b>')
 const names={balance:'Số dư',mix:'Cơ cấu chi tiêu',forecast:'Ước tính cuối tháng',budget:'Ngân sách',
   recent:'Giao dịch gần đây',goals:'Mục tiêu',assets:'Tài sản và ví',services:'Dịch vụ',calendar:'Lịch chi tiêu'}
 const defaultLayout=['balance','mix','forecast','budget','recent','goals']
@@ -41,7 +42,7 @@ export function widgetGrid(state,b,p,today,cards) {
     assets:()=>{
       const values=balances(b)
       return `<section>${row('<h2>Tài sản ròng</h2>',btn('wallets','Quản lý ví','','link'))}<h2>${vnd(netWorth(b))}</h2>
-        <div class="stats">${wallets(b).filter(w=>!w.archived).map(w=>row(esc(w.name),vnd(values.get(w.id)))).join('')}</div></section>`
+        <div class="stats">${wallets(b).filter(w=>!w.archived).map(w=>metric(w.name,values.get(w.id))).join('')}</div></section>`
     },
     goals:()=>`<section>${row('<h2>Mục tiêu tiết kiệm</h2>',btn('goals','Kế hoạch','','link'))}
       ${b.goals.slice(0,3).map(g=>`<div class="mini-goal">${row('<b>'+esc(g.name)+'</b>',Math.floor(g.saved/g.target*100)+'%')}
@@ -100,7 +101,7 @@ export function maskAmounts(root) {
 export function services(b,today) {
   const {list,year,upcoming}=subscriptions(b,today)
   const hints=recurringHints(b,today)
-  return `<div class="stats">${row('7 ngày tới',vnd(upcoming))}${row('Đến hết tháng thứ 12',vnd(year))}</div>
+  return `<div class="stats">${metric('7 ngày tới',upcoming)}${metric('Đến hết tháng thứ 12',year)}</div>
     <p>Ước tính từ hôm nay, gồm tháng hiện tại và 11 tháng tiếp theo. Chỉ tính lịch đang bật.</p>
     ${btn('service','Thêm dịch vụ','plus','quiet full')}
     ${list.map(r=>`<div class="plan">${row('<h3>'+esc(r.note)+'</h3>',vnd(r.amount)+'/tháng')}
