@@ -27,6 +27,7 @@ export function profile(b,demo,creating) {
     ${creating?`<details><summary>Thêm mục tiêu đầu tiên</summary>${goalFields({},true)}</details>
     ${pass()}${field('Nhập lại mật khẩu','repeat','','type="password" required autocomplete="off"')}
     <p>Dùng ít nhất 10 ký tự. Không thể khôi phục nếu quên mật khẩu. Dữ liệu chỉ lưu trong trình duyệt này. Không dùng mật khẩu ngân hàng.</p>`:''}`,creating?'Tạo sổ và mở':'Lưu thiết lập')+
+    (creating?'':btn('install','Cài ứng dụng','phone','full'))+
     (creating?btn('restore','Khôi phục bản sao','lock','full'):demo?'':btn('backup','Tải bản sao mã hóa','save','full')+btn('previous','Khôi phục bản trước','','full')+btn('restore','Nhập bản sao đã mã hóa','','full')+btn('lock','Khóa sổ','lock','full'))
 }
 export function limitForm(category,spent) {
