@@ -11,8 +11,8 @@
   --color-popover-foreground:var(--ink);
   --color-primary:var(--sea);
   --color-primary-foreground:var(--on-primary);
-  --color-secondary:var(--tint);
-  --color-secondary-foreground:var(--on-tint);
+  --color-secondary:var(--raised);
+  --color-secondary-foreground:var(--secondary);
   --color-muted:var(--track);
   --color-muted-foreground:var(--muted);
   --color-accent:var(--hover);
@@ -20,7 +20,7 @@
   --color-destructive:var(--expense);
   --color-border:var(--border);
   --color-input:var(--outline);
-  --color-ring:var(--sea);
+  --color-ring:var(--focus);
   --radius-md:var(--control);
   --radius-xl:var(--panel);
 }
