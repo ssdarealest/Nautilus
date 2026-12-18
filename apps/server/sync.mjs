@@ -1,3 +1,5 @@
+import {families} from './families.mjs'
+import {connections} from './connections.mjs'
 import {createHash,randomBytes,randomUUID,scrypt,timingSafeEqual} from 'node:crypto'
 import {DatabaseSync} from 'node:sqlite'
 import {promisify} from 'node:util'
@@ -140,13 +142,16 @@ function rateLimiter() {
   }
 }
 
-export function createSync(host,{PUBLIC_ORIGIN,SYNC_DB,ALLOW_SIGNUP,MAX_ACCOUNTS}) {
+export function createSync(host,env) {
+  const {PUBLIC_ORIGIN,SYNC_DB,ALLOW_SIGNUP,MAX_ACCOUNTS}=env
   const origin = checkOrigin(host,PUBLIC_ORIGIN)
   const secure = origin?.startsWith('https:')
   const cookieName = secure ? '__Host-nautilus' : 'nautilus'
   const max = Number(MAX_ACCOUNTS || 100)
   if (!Number.isSafeInteger(max) || max<1) throw Error('MAX_ACCOUNTS phải là số nguyên dương.')
   const db = SYNC_DB && openDatabase(SYNC_DB)
+  const family=db&&families(db,{fail,encodePacket,exact})
+  const connectors=connections(env,fail)
   const signup = ()=>Boolean(db) && ALLOW_SIGNUP!=='0' &&
     db.prepare('SELECT count(*) AS n FROM accounts').get().n<max
   const limit = rateLimiter()
@@ -186,7 +191,7 @@ export function createSync(host,{PUBLIC_ORIGIN,SYNC_DB,ALLOW_SIGNUP,MAX_ACCOUNTS
       if (!signup()) fail(403,'Máy chủ đã đóng đăng ký.')
       const insert = db.prepare('INSERT INTO accounts(id,username,salt,hash) VALUES(?,?,?,?) ON CONFLICT(username) DO NOTHING')
       if (!insert.run(id,username,salt,hash).changes) fail(409,'Tên đăng nhập đã được dùng.')
-    } else if (!account || !timingSafeEqual(account.hash,hash)) {
+    } else if (!account || !timingSafeEqual(account.hash,hash) || !db.prepare('SELECT 1 FROM accounts WHERE id=? AND hash=?').get(id,hash)) {
       fail(401,'Tên đăng nhập hoặc mật khẩu không đúng.')
     }
     const token = randomBytes(32).toString('hex')
@@ -222,6 +227,54 @@ export function createSync(host,{PUBLIC_ORIGIN,SYNC_DB,ALLOW_SIGNUP,MAX_ACCOUNTS
     const {account,token} = session(req,write)
     switch (action) {
       case 'GET /api/session': return account
+      case 'GET /api/preferences': {
+        session(req,true)
+        return {account,connectors:connectors.capabilities(account.id),
+          sessions:db.prepare('SELECT expires,token_hash=? AS current FROM sessions WHERE account=? AND expires>? ORDER BY expires DESC').all(token,account.id,Date.now())}
+      }
+      case 'POST /api/password': {
+        limit('password:'+account.id,5)
+        const input=await body(req)
+        if(!exact(input,['current','next'])||[input.current,input.next].some(v=>typeof v!=='string'||v.length<12||v.length>128)||input.current===input.next)
+          fail(400,'Mật khẩu mới cần khác mật khẩu cũ và dài 12–128 ký tự.')
+        if(hashing>=2)fail(429,'Máy chủ đang bận.')
+        hashing++
+        try {
+          const options={N:32768,r:8,p:3,maxmem:64*1024*1024}
+          const old=db.prepare('SELECT salt,hash FROM accounts WHERE id=?').get(account.id)
+          if(!timingSafeEqual(old.hash,await derive(input.current,old.salt,32,options)))fail(403,'Mật khẩu hiện tại không đúng.')
+          const salt=randomBytes(16),hash=await derive(input.next,salt,32,options)
+          session(req,true)
+          if(!db.prepare('UPDATE accounts SET salt=?,hash=? WHERE id=? AND hash=?').run(salt,hash,account.id,old.hash).changes)
+            fail(409,'Tài khoản đã thay đổi.')
+          db.prepare('DELETE FROM sessions WHERE account=? AND token_hash!=?').run(account.id,token)
+          return {ok:true}
+        } finally {hashing--}
+      }
+      case 'POST /api/close-others': {
+        if(!exact(await body(req),[]))fail(400,'Yêu cầu không hợp lệ.')
+        session(req,true)
+        db.prepare('DELETE FROM sessions WHERE account=? AND token_hash!=?').run(account.id,token)
+        return {ok:true}
+      }
+      case 'POST /api/family': {
+        limit('family:'+account.id,90)
+        if(uploads>=2)fail(429,'Máy chủ đang bận.')
+        uploads++
+        try {
+          const d=await body(req,4*1024*1024)
+          session(req,true)
+          return family(account.id,d)
+        } finally {uploads--}
+      }
+      case 'POST /api/connect': {
+        limit('connection:'+account.id,10)
+        const d=await body(req)
+        session(req,true)
+        const response=await connectors.execute(account.id,d)
+        session(req,true)
+        return response
+      }
       case 'GET /api/head': return db.prepare('SELECT revision,digest FROM accounts WHERE id=?').get(account.id)
       case 'GET /api/vault': {
         const data = db.prepare('SELECT revision,digest,packet FROM accounts WHERE id=?').get(account.id)
