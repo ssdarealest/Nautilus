@@ -68,6 +68,16 @@ const shortcutsHome=`<div class="shortcuts" role="group" aria-label="Thao tác t
   ${btn('wallets','<span>Ví của tôi</span>','budget')}
   ${btn('find-entry','<span class="wide-label">Tìm giao dịch</span><span class="short-label">Tìm kiếm</span>','find')}
 </div>`
+function monthlyFlow(p,kind) {
+  const incoming=kind==='in'
+  const label=incoming?'Thu tháng này':'Chi tháng này'
+  const count=p.rows.filter(row=>row.kind===kind).length
+  return `<button class="plain flow-total" type="button" data-action="month-${kind}">
+    <small>${icon(kind)}${label}</small>
+    <b>${incoming?'+':'−'}${vnd(incoming?p.income:p.expense)}</b>
+    <span class="flow-link">${count} giao dịch${icon('next')}</span>
+  </button>`
+}
 function balance(b,p,state) {
   const amount=vnd(available(b))
   return `<section class="hero">
@@ -76,7 +86,8 @@ function balance(b,p,state) {
       <div class="amount${amount.length>12?' long':''}">${amount}</div>
       <div class="reserve">${icon('goals')}Đã dành cho mục tiêu <b>${vnd(reserved(b))}</b></div></div>
       <div class="summary${Math.max(p.income,p.expense)>=1000000000?' large':''}">
-      ${['in','out'].map((k,i)=>`<div><small>${icon(k)} ${i?'Chi':'Thu'} tháng này</small><b>${i?'−':'+'}${vnd(i?p.expense:p.income)}</b></div>`).join('')}</div>
+        ${monthlyFlow(p,'in')}${monthlyFlow(p,'out')}
+      </div>
     </div>${shortcutsHome}
   </section>`
 }
@@ -149,7 +160,7 @@ export function view(b,today,state,charts={}) {
     home:()=>widgetGrid(state,b,p,today,{
       balance:()=>balance(b,p,state),forecast:()=>outlook(b,today),mix:()=>breakdown(charts,p),budget:()=>budgets(b,p,true),
       pace:()=>`<section class="pace">${plot(charts,'pace','Chi lũy kế theo ngày',{rows:spendingSeries(b.entries,today)})}</section>`,
-      recent:()=>`<section class="recent">${heading('Giao dịch gần đây',link('entries','Xem tất cả'))}${entries(b.entries,today,5,b)}</section>`
+      recent:()=>`<section class="recent">${heading('Giao dịch gần đây',`<div class="recent-tools">${small('find-entry','Tìm giao dịch','find')}${link('entries','Xem tất cả')}</div>`)}${entries(b.entries,today,5,b)}</section>`
     },reminders),
     entries:()=>`<section class="journal">${heading('Sổ giao dịch',btn('filter',filter?'Xem tất cả':'Chưa phân loại ('+review.length+')','','quiet'))}
       ${shortcuts(b)}${search(b,state.search)}
@@ -165,14 +176,26 @@ export function view(b,today,state,charts={}) {
   const utilities=`${small('commands','Tìm thao tác · Ctrl K','find')}
     ${small('theme',state.dark?'Giao diện sáng':'Giao diện tối',state.dark?'sun':'moon')}
     ${small('customize','Tùy chỉnh tổng quan','sliders')}`
-  const navigation=Object.entries(pages).map(([id,title])=>
-    `<button type="button" data-action="${id}" ${page===id?'class="active" aria-current="page"':''}>${icon(id)}${title}</button>`).join('')
-  return `<aside>${brand}<nav aria-label="Điều hướng chính">${navigation}</nav>
-    <div class="desk-tools"><small>Tiện ích</small>${btn('wallets','Ví của tôi','budget')}${btn('debts','Công nợ','book')}${btn('subscriptions','Dịch vụ','calendar')}${btn('assistant','Trợ lý','spark')}</div>
-    <div class="foot">${btn('install','Cài ứng dụng','phone')}${btn('profile','Thiết lập','settings')}${demo?'':btn('lock','Khóa sổ','lock')}</div></aside>
+  const menuItem=(id,title,glyph=id)=>
+    `<button type="button" data-action="${id}" aria-label="${title}" title="${title}" ${page===id?'class="active" aria-current="page"':''}>${icon(glyph)}<span>${title}</span></button>`
+  const navigation=Object.entries(pages).map(([id,title])=>menuItem(id,title)).join('')
+  return `<aside id="sidebar">
+    <div class="identity">${brand}</div>
+    <nav aria-label="Điều hướng chính">${navigation}</nav>
+    <div class="desk-tools"><small>Tiện ích</small>
+      ${menuItem('wallets','Ví của tôi','budget')}${menuItem('debts','Công nợ','book')}
+      ${menuItem('subscriptions','Dịch vụ','calendar')}${menuItem('assistant','Trợ lý','spark')}
+    </div>
+    <div class="foot">
+      ${demo?`<div class="demo-note"><strong>Sổ mẫu</strong><small>Tải lại sẽ mất thay đổi</small>${menuItem('create','Tạo sổ riêng','plus')}</div>`:''}
+      ${menuItem('install','Cài ứng dụng','phone')}${menuItem('profile','Thiết lập','settings')}${demo?'':menuItem('lock','Khóa sổ')}
+    </div>
+    </aside>
     <main>${demo?`<div class="demo"><span><img src="/shell.svg" width="20" height="20" alt="Nautilus">Sổ mẫu · Tải lại sẽ mất thay đổi</span>${btn('create','Tạo sổ riêng'+icon('next'),'','link')}</div>`:''}
     <header>
-      <div class="page-title"><div class="mobile">${small('utilities','Mở tiện ích','menu')}</div>
+      <div class="page-title">
+        <button type="button" class="square rail-toggle" data-action="rail" aria-controls="sidebar" aria-expanded="${!state.compactRail}" title="${state.compactRail?'Mở rộng menu':'Thu gọn menu'}" aria-label="${state.compactRail?'Mở rộng menu':'Thu gọn menu'}">${icon('panel')}</button>
+        <div class="mobile">${small('utilities','Mở tiện ích','menu')}</div>
         <div><h1>${pages[page]}</h1><small>Tháng ${Number(now[1])} năm ${now[0]}</small></div>
       </div>
       <div class="actions">
@@ -180,6 +203,11 @@ export function view(b,today,state,charts={}) {
         <div class="desktop">${utilities}</div>
         <div class="notification">${small('alerts',visible.length?'Thông báo mới':'Thông báo','bell')}${visible.length?'<i></i>':''}</div>
         <div class="mobile">${small('profile','Thiết lập','settings')}</div>
+      </div>
+      <div class="toolbar">
+        ${hasBalance?'':maskButton(state)}
+        <button type="button" class="quiet" data-action="quick" title="Ghi nhanh" aria-label="Ghi nhanh">${icon('bolt')}<span>Ghi nhanh</span></button>
+        ${btn('add','Thêm giao dịch','plus','primary')}
       </div>
     </header>
     <div class="offline" role="status" hidden>Đang ngoại tuyến · Sổ vẫn lưu trên thiết bị</div>
