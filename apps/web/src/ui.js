@@ -3,6 +3,8 @@ import {categories,unknown,incomes} from '/packages/protocol/index.js'
 export const esc = value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;')
   .replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 const paths={
+  people:'M15 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M17 4a4 4 0 0 1 0 7m4 10v-2a4 4 0 0 0-3-4',
+  plug:'M14 5l3-3m2 8 3-3M12 3l9 9m-8-8-3 3a5 5 0 0 0 7 7l3-3M2 22l5-5m-3-3 6 6m-5-5 3-3m1 7 3-3',
   panel:'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM9 3v18',
   menu:'M4 6h16M4 12h16M4 18h16',
   cloud:'M7 19a5 5 0 1 1 .3-10 6.5 6.5 0 0 1 12.4 1.2 4.5 4.5 0 0 1-1.2 8.8Z',
