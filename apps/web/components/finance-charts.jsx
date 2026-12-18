@@ -5,6 +5,7 @@ import {
 } from "recharts"
 import {ChartContainer,ChartTooltip} from "@/components/ui/chart"
 import {Tabs,TabsList,TabsTrigger,TabsContent} from "@/components/ui/tabs"
+import {Button} from "@/components/ui/button"
 import {Badge} from "@/components/ui/badge"
 import {EyeOff,ChartNoAxesColumn,ChartSpline,ChartArea,ChartPie,ChartBar} from "lucide-react"
 import {vnd} from "/packages/shared/index.js"
@@ -133,10 +134,12 @@ function Categories({items,total,title}) {
           {inside&&<div className="donut-center"><small>Tổng chi</small><strong>{vnd(total)}</strong></div>}
         </div>}
         <div className={'categories '+mode}>{items.map(item=><div key={item.label}>
-          <div className={vnd(item.amount).length+item.label.length>25?'category-row large':'category-row'}>
+          <Button type="button" variant="ghost" data-action="category-entries" data-id={item.label}
+            aria-label={`Xem giao dịch ${item.label}, ${vnd(item.amount)}, ${Math.round(item.amount/total*100)}%`}
+            className={vnd(item.amount).length+item.label.length>25?'category-row large':'category-row'}>
             <i style={{background:item.color}}/><span>{item.label}</span>
             <b>{vnd(item.amount)}</b><Badge variant="secondary">{Math.round(item.amount/total*100)}%</Badge>
-          </div>
+          </Button>
           {mode==='rank'&&<div className="rank-track"><i style={{width:item.amount/total*100+'%',background:item.color}}/></div>}
         </div>)}</div>
       </>}
