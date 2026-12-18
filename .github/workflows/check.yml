@@ -1,7 +1,7 @@
 name: Nautilus checks
 on:
   push:
-    branches: [main, release/mvp-v3.1, release/mvp-v3.5, release/mvp-v4, release/mvp-v4.1, release/mvp-v5, release/mvp-v5.1, release/mvp-v5.2]
+    branches: [main, release/mvp-v3.1, release/mvp-v3.5, release/mvp-v4, release/mvp-v4.1, release/mvp-v5, release/mvp-v5.1, release/mvp-v5.2, release/mvp-v5.3]
   pull_request:
 permissions:
   contents: read
@@ -46,7 +46,7 @@ jobs:
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v6
         with:
-          name: Nautilus-MVP-v5.2
+          name: Nautilus-MVP-v5.3
           include-hidden-files: true
           path: |
             dist/
@@ -57,5 +57,5 @@ jobs:
             compose.yaml
             README.md
             DESIGN.md
-            docs/ui-audit-v5.2.md
+            docs/ui-audit-v5.3.md
             Start-Nautilus.cmd
