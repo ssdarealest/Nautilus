@@ -12,7 +12,7 @@ import {read,save} from '/packages/client-schema/storage.js'
 import {derive,salt,unlock} from '/packages/crypto/vault.js'
 import {groups,unknown,validate,newBook} from '/packages/protocol/index.js'
 import {check,localDay,money,month,vnd} from '/packages/shared/index.js'
-import {available} from '/packages/finance/reports.js'
+import {available,period} from '/packages/finance/reports.js'
 import {classify,learn} from '/packages/finance/classify.js'
 import {advice} from '/packages/finance/assistant.js'
 import {sample} from './demo.js'
@@ -23,7 +23,8 @@ import {esc} from './ui.js'
 
 const app=document.querySelector('#app'), dialog=document.querySelector('#modal')
 const status=document.querySelector('#toast')
-const state={...settings(),max:50,search:{},dark:localStorage.getItem('theme')==='dark',page:'home',unit:'month',offset:0,filter:false,demo:false,deferred:new Set()}
+const railKey='nautilus-compact-rail'
+const state={...settings(),compactRail:localStorage.getItem(railKey)==='1',max:50,search:{},dark:localStorage.getItem('theme')==='dark',page:'home',unit:'month',offset:0,filter:false,demo:false,deferred:new Set()}
 let previous, book, packet, key, draft, controller, idle, toastTimer, busy=false, today=localDay()
 const colorScheme=matchMedia('(prefers-color-scheme: dark)')
 const launch=new URLSearchParams(location.search)
@@ -83,6 +84,7 @@ function render() {
   today=localDay()
   state.dark=state.mode==='system'?colorScheme.matches:state.mode==='dark'
   document.documentElement.dataset.accent=state.accent
+  app.classList.toggle('compact-rail',state.compactRail)
   if(book && launchPending && ['entries','reports','goals'].includes(launch.get('page'))) state.page=launch.get('page')
   applyTheme()
   const charts={}
@@ -268,6 +270,26 @@ document.addEventListener('click',e=>{
     return
   }
   switch(a) {
+    case 'rail': {
+      // Keep the existing DOM so filters, tab choices and focus survive resizing.
+      state.compactRail=!state.compactRail
+      app.classList.toggle('compact-rail',state.compactRail)
+      button.setAttribute('aria-expanded',String(!state.compactRail))
+      button.title=state.compactRail?'Mở rộng menu':'Thu gọn menu'
+      button.setAttribute('aria-label',button.title)
+      localStorage.setItem(railKey,state.compactRail?'1':'0')
+      return
+    }
+    case 'month-in': case 'month-out': case 'category-entries': {
+      const range=state.page==='reports'?period(book,today,state.unit,state.offset):period(book,today)
+      const search={from:range.start,to:range.end,kind:a==='month-in'?'in':'out'}
+      if(a==='category-entries')search.category=ref
+      Object.assign(state,{page:'entries',search,filter:false,max:50})
+      render()
+      window.scrollTo(0,0)
+      if(e.detail===0)app.querySelector('.search input[name=query]')?.focus({preventScroll:true})
+      return
+    }
     case 'utilities': return show('Tiện ích',utilitiesPanel(state))
     case 'filters': {
       const open=button.getAttribute('aria-expanded')==='true'
