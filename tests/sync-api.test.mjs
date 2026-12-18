@@ -219,3 +219,53 @@ test('a session revoked during a slow upload cannot write at completion',async t
   response.resume()
   assert.deepEqual((await api('head',device)).data,empty)
 })
+
+test('family invitations, roles, independent ciphertext, concurrent edits and revocation',async t=>{
+  const {api}=await (await fixture(t)).start()
+  const create=name=>api('register',null,{...credentials,username:name})
+  const owner=await create('owner'),guest=await create('guest')
+  const created=await api('family',owner,{action:'create',family:crypto.randomUUID(),payload:{...empty,packet}})
+  assert.equal(created.status,200)
+  const {family}=created.data
+  assert.equal((await api('family',owner,{action:'list'})).data.groups[0].id,family)
+  const act=(user,action,params={})=>api('family',user,{action,family,...params})
+  const target={username:'guest'}
+  assert.equal((await act(guest,'read')).status,403)
+  assert.equal((await act(owner,'invite',{...target,role:'owner'})).status,400)
+  assert.equal((await act(owner,'invite',{...target,role:'viewer'})).status,200)
+  assert.equal((await act(guest,'read')).status,403)
+  assert.equal((await act(guest,'accept')).status,200)
+  const snap=(await act(guest,'read')).data
+  assert.deepEqual(snap.packet,packet)
+  assert.equal(snap.role,'viewer')
+  assert.deepEqual(snap.members,[])
+  assert.equal((await api('vault',guest)).data.packet,null)
+  const payload={revision:1,digest:snap.digest,packet:other}
+  assert.equal((await act(guest,'write',{payload})).status,403)
+  assert.equal((await act(guest,'role',{...target,role:'editor'})).status,403)
+  assert.equal((await act(owner,'role',{...target,role:'editor'})).status,200)
+  assert.equal((await act(guest,'write',{payload:{...payload,packet:{...other,seed:salt()}}})).status,403)
+  assert.equal((await act(guest,'write',{payload})).status,200)
+  assert.equal((await act(owner,'write',{payload})).status,409)
+  assert.equal((await act(owner,'remove',target)).status,200)
+  assert.equal((await act(guest,'read')).status,403)
+  assert.equal((await act(guest,'write',{payload})).status,403)
+  assert.equal((await api('connect',guest,{provider:'momo',orderId:'A',confirm:true})).status,403)
+})
+
+test('password renewal and remote session termination require the intended account',async t=>{
+  const {api}=await (await fixture(t)).start()
+  const user=await api('register',null,credentials)
+  const login=()=>api('login',null,credentials)
+  const remote=await login()
+  assert.equal((await api('preferences',user)).data.sessions.length,2)
+  assert.equal((await api('close-others',user,{})).status,200)
+  assert.equal((await api('session',remote)).status,401)
+  const old=await login()
+  const next='updated-synthetic-password'
+  assert.equal((await api('password',user,{current:'wrong-long-password',next})).status,403)
+  assert.equal((await api('password',user,{current:credentials.password,next})).status,200)
+  assert.equal((await api('session',old)).status,401)
+  assert.equal((await login()).status,401)
+  assert.equal((await api('login',null,{...credentials,password:next})).status,200)
+})
