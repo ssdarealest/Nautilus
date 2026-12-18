@@ -113,6 +113,7 @@ function show(title,body,info={}) {
   if (!dialog.open) dialog.showModal()
   else if(!dialog.contains(document.activeElement))dialog.querySelector('[data-action=close]')?.focus({preventScroll:true})
   dialog.scrollTop=0
+  for(const pane of dialog.querySelectorAll('.pref-body,.form-fields'))pane.scrollTop=0
   const entry=dialog.querySelector('[data-type=entry]')
   if(entry)previewAmount(entry)
   for(const input of dialog.querySelectorAll('form[data-type=profile] input[inputmode=numeric]'))formatMoney(input)
