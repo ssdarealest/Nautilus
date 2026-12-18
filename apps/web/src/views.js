@@ -73,7 +73,7 @@ function balance(b,p,state) {
   return `<section class="hero">
     <div class="balance">
       <div class="available"><div class="line"><span>Số dư khả dụng</span>${maskButton(state)}</div>
-      <div class="amount${amount.length>14?' long':''}">${amount}</div>
+      <div class="amount${amount.length>12?' long':''}">${amount}</div>
       <div class="reserve">${icon('goals')}Đã dành cho mục tiêu <b>${vnd(reserved(b))}</b></div></div>
       <div class="summary${Math.max(p.income,p.expense)>=1000000000?' large':''}">
       ${['in','out'].map((k,i)=>`<div><small>${icon(k)} ${i?'Chi':'Thu'} tháng này</small><b>${i?'−':'+'}${vnd(i?p.expense:p.income)}</b></div>`).join('')}</div>
