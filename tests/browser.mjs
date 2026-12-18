@@ -1,3 +1,4 @@
+import {checkPresentation} from './presentation-browser.mjs'
 import {checkCharts} from './charts-browser.mjs'
 import {checkLayout} from './layout-browser.mjs'
 import {checkExperience} from './experience-browser.mjs'
@@ -16,6 +17,7 @@ try {
   await Promise.race([once(server.stdout,'data'),pause(3000,null,{ref:false})])
   browser=await chromium.launch()
   await checkLayout(browser,url)
+  await checkPresentation(browser,url)
   for (const width of [390,1440]) {
     const context=await browser.newContext({viewport:{width,height:900}})
     const page=await context.newPage()
@@ -311,7 +313,7 @@ async function checkPlanning(browser,width) {
   await action('entries')
   await size()
   await page.locator('.search [name=query]').fill('ca phe')
-  await page.locator('.search button').first().click()
+  await page.locator('.search button[type=submit]').click()
   assert.equal(await page.locator('[data-correct]').count(),1)
   await action('reset')
   for(const format of ['csv','xlsx']) {
