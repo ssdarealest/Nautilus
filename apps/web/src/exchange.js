@@ -45,12 +45,16 @@ function csv(text) {
   check(!quoted,'Dấu nháy CSV chưa khép.')
   return rows
 }
-export async function readRows(b,file) {
+export async function readTable(file) {
   check(file.size<=5e6 && /\.(csv|xlsx)$/i.test(file.name),'Chọn CSV hoặc XLSX tối đa 5 MB.')
   const bytes=new Uint8Array(await file.arrayBuffer())
   const [head,...rows]=/\.csv$/i.test(file.name)?csv(decode(bytes)):await readWorkbook(bytes)
+  check(head?.length && head.length<=60 && rows.length>0 && rows.length<=1000,'Cần dòng tiêu đề, tối đa 60 cột và 1.000 giao dịch.')
+  return [head,...rows]
+}
+export async function readRows(b,file) {
+  const [head,...rows]=await readTable(file)
   check(head?.join('|')===headings.join('|'),'Sai tiêu đề. Hãy dùng mẫu xuất từ Nautilus.')
-  check(rows.length>0 && rows.length<=1000,'Nhập từ 1 đến 1.000 dòng mỗi lần.')
   const names=new Map(wallets(b).filter(w=>!w.archived).map(w=>[w.name,w.id]))
   const today=localDay()
   return rows.map((r,i)=>{
