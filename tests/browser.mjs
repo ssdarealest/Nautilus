@@ -1,3 +1,4 @@
+import {checkWorkspace} from './workspace-browser.mjs'
 import {checkPresentation} from './presentation-browser.mjs'
 import {checkCharts} from './charts-browser.mjs'
 import {checkLayout} from './layout-browser.mjs'
@@ -18,6 +19,7 @@ try {
   browser=await chromium.launch()
   await checkLayout(browser,url)
   await checkPresentation(browser,url)
+  await checkWorkspace(browser,url)
   for (const width of [390,1440]) {
     const context=await browser.newContext({viewport:{width,height:900}})
     const page=await context.newPage()
