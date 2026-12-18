@@ -74,6 +74,13 @@ export async function checkPresentation(browser,url){
         assert.ok(await act('add').evaluate(el=>el===document.activeElement))
       }
     }
+    for(const shortcut of ['Control+=','Meta+=','Control+Shift+=','Alt+=']){
+      await key(shortcut)
+      assert.equal(await dlg.isVisible(),false,'reserved shortcut '+shortcut)
+    }
+    await key('=')
+    await dlg.getByText('Ghi nhanh',{exact:true}).first().waitFor()
+    await key('Escape')
     await act('entries').click()
     const query=page.locator('.search [name=query]')
     await query.focus()
