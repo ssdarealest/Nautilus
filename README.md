@@ -1,14 +1,18 @@
-# Nautilus · MVP v5.2
+# Nautilus · MVP v5.3
 
 [![Kiểm thử](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml/badge.svg)](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml)
 
 Sổ thu chi tiếng Việt cho cá nhân và gia đình. Ghi giao dịch bằng đồng Việt Nam, kiểm tra ngân sách, theo dõi mục tiêu và xem biến động dòng tiền. Trợ lý dùng quy tắc chạy trên máy, không kết nối ngân hàng và không tư vấn đầu tư.
 
-## Bắt đầu với V5.2
+## Bắt đầu với V5.3
 
 Số dư khả dụng là thông tin nổi bật nhất trong **Tổng quan**. Nhấn biểu tượng mắt để che số tiền và biểu đồ. Nhấn lại để xem. Chuyển tab bằng thanh điều hướng sẽ giữ bộ lọc đã áp dụng và kỳ báo cáo trong phiên. Để xem toàn bộ giao dịch, chọn **Đặt lại**. Khóa sổ sẽ xóa các điều kiện tìm kiếm của phiên.
 
-[Đọc báo cáo giao diện V5.2](docs/ui-audit-v5.2.md) · [Xem quy chuẩn thiết kế](DESIGN.md)
+- Nhấn **Thu tháng này** hoặc **Chi tháng này** để mở các giao dịch tương ứng. Chọn một dòng danh mục ở **Cơ cấu chi tiêu** để xem các khoản chi trong kỳ đang xem. Thao tác này thay bộ lọc cũ.
+- Trên máy tính, nhấn nút cạnh tên trang để thu gọn hoặc mở rộng menu. Nautilus nhớ lựa chọn trên trình duyệt này. **Ghi nhanh** và **Thêm giao dịch** nằm ở đầu trang.
+- Trên điện thoại, các thao tác nhanh nằm ngay dưới số dư. Cuộn qua biểu đồ lũy kế để xem giao dịch gần đây.
+
+[Đọc báo cáo giao diện V5.3](docs/ui-audit-v5.3.md) · [Xem quy chuẩn thiết kế](DESIGN.md)
 
 Ở **Tổng quan**, biểu đồ Chi lũy kế theo ngày cho biết bạn đã chi bao nhiêu từ đầu tháng đến từng ngày, bên cạnh cùng ngày của tháng trước. Đường tháng này dừng ở hôm nay. Ô có dấu gạch ngang trong bảng biểu thị ngày chưa tới hoặc không tồn tại. Số 0 có nghĩa là chưa ghi nhận chi tiêu.
 
@@ -100,7 +104,7 @@ Bản V2 đọc được sổ V1. Hãy sao lưu trước khi nâng cấp, sau đ
 ## Chạy bản thử
 
 1. Cài **Node.js 24 LTS** từ [nodejs.org](https://nodejs.org/).
-2. Mở [GitHub Actions](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml), chọn lần chạy thành công trên `main` rồi tải **Nautilus-MVP-v5.2** trong phần Artifacts. GitHub yêu cầu đăng nhập để tải. Giải nén toàn bộ thư mục.
+2. Mở [GitHub Actions](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml), chọn lần chạy thành công trên `main` rồi tải **Nautilus-MVP-v5.3** trong phần Artifacts. GitHub yêu cầu đăng nhập để tải. Giải nén toàn bộ thư mục.
 3. Trên Windows, mở `Start-Nautilus.cmd`. Trên hệ điều hành khác, chạy `node apps/server/index.mjs` trong thư mục đã giải nén.
 4. Truy cập [http://127.0.0.1:4173](http://127.0.0.1:4173) trên cùng thiết bị. Giữ cửa sổ máy chủ mở trong lần tải đầu. Đừng mở trực tiếp file HTML.
 5. Bạn đang xem **dữ liệu mẫu**. Chọn **Tạo sổ riêng** để khởi tạo một sổ trống và mật khẩu riêng. Không nhập dữ liệu thật vào bản thử nếu chưa đánh giá mức bảo mật phù hợp.
