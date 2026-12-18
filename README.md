@@ -1,10 +1,16 @@
-# Nautilus · MVP v5.3
+# Nautilus · MVP v6.0
 
 [![Kiểm thử](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml/badge.svg)](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml)
 
 Sổ thu chi tiếng Việt cho cá nhân và gia đình. Ghi giao dịch bằng đồng Việt Nam, kiểm tra ngân sách, theo dõi mục tiêu và xem biến động dòng tiền. Trợ lý dùng quy tắc chạy trên máy, không kết nối ngân hàng và không tư vấn đầu tư.
 
-## Bắt đầu với V5.3
+## Bắt đầu với V6.0
+
+Mở **Cài đặt** bằng biểu tượng bánh răng. Chọn **Các mục cài đặt** trên điện thoại. Có thể chỉnh ngân sách, quản lý tài khoản, mở sổ gia đình, nhập sao kê ví, xuất lịch và bảng tính, cấu hình thiết bị hoặc kiểm tra bảo mật.
+
+- [Hướng dẫn V6.0, phân quyền, cấu hình dịch vụ và dữ liệu chia sẻ](docs/settings-v6.md)
+- Trên Windows, dùng `Start-Nautilus-Family.cmd` để thử hai tài khoản trên cùng máy. Web tĩnh chỉ hỗ trợ tính năng trên thiết bị.
+- Lời mời không chia sẻ sổ cá nhân. Webhook gửi tổng thu chi theo tháng sau khi xác nhận. Đối soát đơn hàng chỉ khả dụng khi máy chủ có thông tin đối tác MoMo hoặc ZaloPay.
 
 Số dư khả dụng là thông tin nổi bật nhất trong **Tổng quan**. Nhấn biểu tượng mắt để che số tiền và biểu đồ. Nhấn lại để xem. Chuyển tab bằng thanh điều hướng sẽ giữ bộ lọc đã áp dụng và kỳ báo cáo trong phiên. Để xem toàn bộ giao dịch, chọn **Đặt lại**. Khóa sổ sẽ xóa các điều kiện tìm kiếm của phiên.
 
@@ -60,7 +66,7 @@ Sao lưu trước khi chuyển từ [V3.1](https://github.com/ssdarealest/Nautil
 - **Kế hoạch → Dịch vụ đăng ký** hiển thị tổng dự kiến từ hôm nay đến hết tháng thứ 12, gồm cả tháng hiện tại. Lịch thanh toán tính theo tháng và có thể tạm dừng. Với thời gian dùng thử miễn phí, đặt lần thu đầu tiên vào ngày bắt đầu trả phí. Các gợi ý dựa trên giao dịch cùng tên và ví trong hai tháng liền nhau, ngày chênh lệch tối đa ba. Kiểm tra trước khi bật lịch, tránh tạo trùng với lịch nhắc hóa đơn. Mọi lịch chỉ ghi sổ.
 - **Báo cáo → Tháng** có lịch chi tiêu và xu hướng thu chi sáu tháng. Chọn ngày có giao dịch để lọc sổ. Màu đậm chỉ mức chi cao hơn so với các ngày trong tháng. Biểu đồ dùng chi ròng sau hoàn tiền. Báo cáo hiển thị trước tối đa 200 dòng, có thể mở toàn bộ trong sổ.
 - **Trợ lý** giữ ngữ cảnh cho câu hỏi tiếp theo trong hộp thoại. Thử “Tháng trước đã chi bao nhiêu?”, “Nhóm nào nhiều nhất?”, “Nếu giảm khoản đó 20%?”. Kết quả chỉ là mô phỏng dựa trên số liệu đã ghi.
-- **Cài ứng dụng** trong Thiết lập có hướng dẫn cài PWA trên thiết bị hỗ trợ. Ứng dụng có lối tắt ghi nhanh, tra giao dịch và xem báo cáo. Chọn kiểm tra cập nhật khi có mạng. Nếu phiên bản cũ vẫn hoạt động, đóng các tab sau khi lưu và mở lại. Lời nhắc hệ thống cần cấp quyền, chỉ gửi khi mở sổ có nhắc nhở và tối đa một lần mỗi ngày trên thiết bị. Không có dịch vụ push nền.
+- **Cài ứng dụng** trong Cài đặt → Thiết bị có hướng dẫn cài PWA trên thiết bị hỗ trợ. Ứng dụng có lối tắt ghi nhanh, tra giao dịch và xem báo cáo. Chọn kiểm tra cập nhật khi có mạng. Nếu phiên bản cũ vẫn hoạt động, đóng các tab sau khi lưu và mở lại. Lời nhắc hệ thống cần cấp quyền, chỉ gửi khi mở sổ có nhắc nhở và tối đa một lần mỗi ngày trên thiết bị. Không có dịch vụ push nền.
 
 ## Thử V3.1
 
@@ -73,7 +79,7 @@ Sao lưu trước khi chuyển từ [V3.1](https://github.com/ssdarealest/Nautil
 
 ## Dùng thử V3
 
-Trước khi nâng cấp, tải bản sao mã hóa trong Thiết lập. Đóng tất cả tab Nautilus rồi mở lại cùng địa chỉ. Nếu vẫn thấy V2, chờ tải xong, đóng và mở lại. Sổ V1 và [V2](https://github.com/ssdarealest/Nautilus/tree/release/mvp-v2) giữ nguyên số dư, giao dịch cũ thuộc ví Tiền mặt. Không dùng phiên bản cũ để ghi tiếp vào sổ đã nâng cấp.
+Trước khi nâng cấp, tải bản sao mã hóa trong Cài đặt → Thiết bị. Đóng tất cả tab Nautilus rồi mở lại cùng địa chỉ. Nếu vẫn thấy V2, chờ tải xong, đóng và mở lại. Sổ V1 và [V2](https://github.com/ssdarealest/Nautilus/tree/release/mvp-v2) giữ nguyên số dư, giao dịch cũ thuộc ví Tiền mặt. Không dùng phiên bản cũ để ghi tiếp vào sổ đã nâng cấp.
 
 | Nơi mở | Cách thử |
 | --- | --- |
@@ -104,7 +110,7 @@ Bản V2 đọc được sổ V1. Hãy sao lưu trước khi nâng cấp, sau đ
 ## Chạy bản thử
 
 1. Cài **Node.js 24 LTS** từ [nodejs.org](https://nodejs.org/).
-2. Mở [GitHub Actions](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml), chọn lần chạy thành công trên `main` rồi tải **Nautilus-MVP-v5.3** trong phần Artifacts. GitHub yêu cầu đăng nhập để tải. Giải nén toàn bộ thư mục.
+2. Mở [GitHub Actions](https://github.com/ssdarealest/Nautilus/actions/workflows/check.yml), chọn lần chạy thành công trên `main` rồi tải **Nautilus-MVP-v6.0** trong phần Artifacts. GitHub yêu cầu đăng nhập để tải. Giải nén toàn bộ thư mục.
 3. Trên Windows, mở `Start-Nautilus.cmd`. Trên hệ điều hành khác, chạy `node apps/server/index.mjs` trong thư mục đã giải nén.
 4. Truy cập [http://127.0.0.1:4173](http://127.0.0.1:4173) trên cùng thiết bị. Giữ cửa sổ máy chủ mở trong lần tải đầu. Đừng mở trực tiếp file HTML.
 5. Bạn đang xem **dữ liệu mẫu**. Chọn **Tạo sổ riêng** để khởi tạo một sổ trống và mật khẩu riêng. Không nhập dữ liệu thật vào bản thử nếu chưa đánh giá mức bảo mật phù hợp.
@@ -123,7 +129,7 @@ Bản mã nguồn tải từ nút Code khác với bản đóng gói. Để th�
 | Thêm mục tiêu 2.000.000 ₫, dành 100.000 ₫ | Tiến độ 5%, số dư khả dụng giảm 100.000 ₫. Tổng chi không đổi |
 | Đặt lịch Internet đến hạn hôm nay rồi chọn Ghi nhận đã trả | Nhắc nhở biến mất sau khi xác nhận khoản chi |
 | Chọn Báo cáo → Tuần hoặc Tháng → Kỳ trước | Xem biểu đồ và chênh lệch. Nút In / PDF mở hộp thoại in hệ thống |
-| Tải bản sao trong Thiết lập, khóa sổ và mở lại | Dữ liệu vẫn còn. Thử khôi phục trên một hồ sơ trình duyệt trống |
+| Tải bản sao trong Cài đặt → Thiết bị, khóa sổ và mở lại | Dữ liệu vẫn còn. Thử khôi phục trên một hồ sơ trình duyệt trống |
 
 ## Quy tắc tính
 
@@ -137,11 +143,11 @@ Bản mã nguồn tải từ nút Code khác với bản đóng gói. Để th�
 
 ## Bảo vệ dữ liệu
 
-Mỗi origin và hồ sơ trình duyệt có một sổ trong IndexedDB. Sổ được mã hóa AES-GCM 256 bit với IV ngẫu nhiên cho từng lần ghi. Khóa không xuất được, dẫn xuất bằng PBKDF2-SHA256, 600.000 vòng và salt ngẫu nhiên. Khóa sổ sau 10 phút không tương tác. Khi hai tab cùng ghi, tab cũ bị từ chối để tránh ghi đè.
+Mỗi origin và hồ sơ trình duyệt có một sổ trong IndexedDB. Sổ được mã hóa AES-GCM 256 bit với IV ngẫu nhiên cho từng lần ghi. Khóa không xuất được, dẫn xuất bằng PBKDF2-SHA256, 600.000 vòng và salt ngẫu nhiên. Mặc định khóa sổ sau 10 phút không tương tác. Có thể đổi trong Cài đặt → Bảo mật. Khi hai tab cùng ghi, tab cũ bị từ chối để tránh ghi đè.
 
 Khi bật đồng bộ, máy chủ cùng nguồn xử lý thông tin đăng nhập và lưu tên tài khoản, mật khẩu đã băm bằng scrypt, dấu băm phiên, phiên bản, thời gian và bản mã của sổ. Cụm mở sổ, ảnh hóa đơn và âm thanh không được gửi qua API. Dùng mật khẩu tài khoản và cụm mở sổ khác nhau. Người vận hành không có quy trình lấy lại cụm mở sổ. Chỉ mở địa chỉ mà bạn tin tưởng vì máy chủ cũng cung cấp mã chạy trong trình duyệt. Không nhập tài khoản ngân hàng, mật khẩu ngân hàng hay OTP. Dịch vụ ngoại tuyến chỉ lưu tài nguyên ứng dụng.
 
-**Sao lưu trước khi xóa dữ liệu trình duyệt, thay tên miền hoặc đổi cổng.** Trong Thiết lập, chọn Tải bản sao mã hóa. Trên trình duyệt trống chọn Tạo sổ riêng → Khôi phục bản sao. CSV, Excel, bản in và PDF do người dùng tạo nằm ngoài vùng mã hóa của ứng dụng. Không công khai bản sao hoặc báo cáo.
+**Sao lưu trước khi xóa dữ liệu trình duyệt, thay tên miền hoặc đổi cổng.** Trong Cài đặt → Bảo mật, chọn Tải bản sao mã hóa. Trên trình duyệt trống chọn Tạo sổ riêng → Khôi phục bản sao. CSV, Excel, bản in và PDF do người dùng tạo nằm ngoài vùng mã hóa của ứng dụng. Không công khai bản sao hoặc báo cáo.
 
 Máy chủ thử nghiệm chỉ lắng nghe tại `127.0.0.1`. Muốn mở trên điện thoại, phục vụ nội dung `dist/` tại gốc một tên miền riêng qua HTTPS, có đúng MIME cho JS và WASM. Dùng `deploy/Caddyfile.static` để chỉ phục vụ web tĩnh hoặc `deploy/Caddyfile` để kết nối máy chủ có đồng bộ. Không dùng HTTP trên LAN. Ứng dụng chưa được kiểm toán an toàn độc lập.
 
