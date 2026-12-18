@@ -107,7 +107,7 @@ export async function checkLedger(browser,url,width) {
   for (const checkbox of await modal.locator('[type=checkbox]').all()) await checkbox.check()
   await submit()
   await page.locator('.search [name=query]').fill('thang 12')
-  await page.locator('.search button').first().click()
+  await page.locator('.search button[type=submit]').click()
   assert.equal(await page.locator('.transaction').count(),1)
   assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
   assert.deepEqual(errors,[])
