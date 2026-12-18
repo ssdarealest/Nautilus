@@ -43,8 +43,8 @@ export const icon = name=>`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="
 export const brand = '<div class="brand"><img src="/shell.svg" width="38" height="38" alt="">Nautilus</div>'
 export const btn=(action,label,glyph='',cls='',id='')=>`<button type="button" class="${cls}" data-action="${action}" data-id="${esc(id)}">${glyph?icon(glyph):''}${label}</button>`
 export const small=(action,label,glyph,id='')=>`<button type="button" aria-label="${label}" title="${label}" data-action="${action}" data-id="${esc(id)}" class="square">${icon(glyph)}</button>`
-export const color=cat=>incomes.includes(cat)?'#07876b':
-  ['#2563eb','#0d9488','#f59e0b','#8b5cf6','#e85d78','#0891b2','#7c993c','#64748b','#94a3b8'][[...categories,unknown].indexOf(cat)]||'#617383'
+export const color=cat=>incomes.includes(cat)?'var(--income)':
+  ['#3966cc','#218477','#d78b33','#8a69be','#cf5870','#2786af','#748646','#64748b','#94a3b8'][[...categories,unknown].indexOf(cat)]||'#617383'
 export function badge(cat) {
   const c=color(cat)
   const glyph=incomes.includes(cat)?'in':['food','ride','bill','shop','play','heart','book'][categories.indexOf(cat)]
