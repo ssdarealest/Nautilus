@@ -66,7 +66,6 @@ export function search(b,filter={}) {
   const advanced=['wallet','kind','category','from','to'].filter(k=>filter[k]).length
   return `<form data-type="search" class="search" role="search">
     <label class="query"><span>Ghi chú hoặc thẻ</span><input name="query" type="search" placeholder="Ghi chú hoặc thẻ" value="${esc(filter.query)}"></label>
-    <button type="submit" aria-label="Tìm giao dịch">${icon('find')}<span>Lọc</span></button>
     <button type="button" class="filter-switch" data-action="filters" aria-label="Bộ lọc nâng cao" aria-expanded="${advanced>0}" aria-controls="filters">${icon('sliders')}${advanced||''}</button>
     <div class="advanced" id="filters">
       ${selector('Ví','wallet',all+walletOptions(b,filter.wallet,true))}
@@ -74,6 +73,7 @@ export function search(b,filter={}) {
       ${selector('Danh mục','category',all+[...groups(b),...incomes,unknown].map(c=>option(c,c,filter.category)).join(''))}
       ${field('Từ ngày','from',filter.from,'type="date"')}${field('Đến ngày','to',filter.to,'type="date"')}
     </div>
+    <button type="submit" aria-label="Tìm giao dịch">${icon('find')}<span>Lọc</span></button>
     ${btn('reset','Đặt lại','','link'+(advanced||filter.query?' applied':''))}</form>`
 }
 export function filtered(b,state) {
