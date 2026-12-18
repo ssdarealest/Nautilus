@@ -138,7 +138,7 @@ export function utilitiesPanel({demo,dark}) {
   const items=[
     ['wallets','Ví của tôi','budget'],['assistant','Trợ lý','spark'],['commands','Tìm thao tác','find'],
     ['debts','Công nợ','book'],['subscriptions','Dịch vụ','calendar'],['install','Cài ứng dụng','phone'],
-    ['theme',dark?'Nền sáng':'Nền tối',dark?'sun':'moon'],['customize','Tùy chỉnh','sliders'],['profile','Thiết lập','settings']
+    ['theme',dark?'Nền sáng':'Nền tối',dark?'sun':'moon'],['customize','Tùy chỉnh','sliders'],['profile','Cài đặt','settings']
   ]
   return `<div class="utility-grid">${items.map(([key,label,glyph])=>btn(key,label,glyph)).join('')}</div>
     ${demo?'':btn('lock','Khóa sổ','lock','full')}`
@@ -188,7 +188,7 @@ export function view(b,today,state,charts={}) {
     </div>
     <div class="foot">
       ${demo?`<div class="demo-note"><strong>Sổ mẫu</strong><small>Tải lại sẽ mất thay đổi</small>${menuItem('create','Tạo sổ riêng','plus')}</div>`:''}
-      ${menuItem('install','Cài ứng dụng','phone')}${menuItem('profile','Thiết lập','settings')}${demo?'':menuItem('lock','Khóa sổ')}
+      ${menuItem('install','Cài ứng dụng','phone')}${menuItem('profile','Cài đặt','settings')}${demo?'':menuItem('lock','Khóa sổ')}
     </div>
     </aside>
     <main>${demo?`<div class="demo"><span><img src="/shell.svg" width="20" height="20" alt="Nautilus">Sổ mẫu · Tải lại sẽ mất thay đổi</span>${btn('create','Tạo sổ riêng'+icon('next'),'','link')}</div>`:''}
@@ -202,7 +202,7 @@ export function view(b,today,state,charts={}) {
         ${btn('cloud','<span data-sync-label aria-live="polite">'+esc(state.syncLabel||'Đồng bộ')+'</span>','cloud','sync')}
         <div class="desktop">${utilities}</div>
         <div class="notification">${small('alerts',visible.length?'Thông báo mới':'Thông báo','bell')}${visible.length?'<i></i>':''}</div>
-        <div class="mobile">${small('profile','Thiết lập','settings')}</div>
+        <div class="mobile">${small('profile','Cài đặt','settings')}</div>
       </div>
       <div class="toolbar">
         ${hasBalance?'':maskButton(state)}
