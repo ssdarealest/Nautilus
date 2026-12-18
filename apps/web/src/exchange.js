@@ -50,7 +50,7 @@ export async function readTable(file) {
   const bytes=new Uint8Array(await file.arrayBuffer())
   const [head,...rows]=/\.csv$/i.test(file.name)?csv(decode(bytes)):await readWorkbook(bytes)
   check(head?.length && head.length<=60 && rows.length>0 && rows.length<=1000,'Cần dòng tiêu đề, tối đa 60 cột và 1.000 giao dịch.')
-  return [head,...rows]
+  return [Array.from(head,h=>h??''),...rows]
 }
 export async function readRows(b,file) {
   const [head,...rows]=await readTable(file)
@@ -159,11 +159,14 @@ async function readWorkbook(bytes) {
     const r=[]
     for (const c of row.querySelectorAll('c')) {
       const ref=c.getAttribute('r')
-      check(/^[A-G]\d+$/.test(ref),fail)
+      const column=/^([A-Z]{1,2})\d+$/.exec(ref)?.[1]
+      check(column,fail)
+      const index=[...column].reduce((n,c)=>26*n+c.charCodeAt(0)-64,0)-1
+      check(index<60,fail)
       const v=c.querySelector('v')?.textContent??''
       const value=c.getAttribute('t')==='s'?strings[Number(v)]:(c.querySelector('is')?.textContent??v)
       check(typeof value==='string',fail)
-      r[ref.charCodeAt(0)-65]=value
+      r[index]=value
     }
     return r
   }).filter(r=>r.some(Boolean))
