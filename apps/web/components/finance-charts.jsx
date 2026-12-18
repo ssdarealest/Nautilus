@@ -46,29 +46,35 @@ const compact=new Intl.NumberFormat('vi-VN',{notation:'compact',maximumFractionD
 const graphs={bar:BarChart,line:LineChart,area:AreaChart}
 function Timeline({rows,mode,config,daily,title}) {
   const id=useId().replace(/[^a-z0-9]/gi,'')
+  const stripeId='stripe-'+id
   const Graph=graphs[mode]
   const keys=Object.keys(config)
   const singleDay=daily && rows[1]?.current==null
   return <ChartContainer className="plot" config={config} role="group" aria-label={title}>
     <Graph data={rows} accessibilityLayer margin={{left:2,right:12,top:8,bottom:0}} barGap={3}>
-      <defs>{keys.map(k=><linearGradient key={k} id={id+k} x1="0" y1="0" x2="0" y2="1">
+      <defs>
+        {mode==='bar'&&<pattern id={stripeId} width="6" height="6" patternUnits="userSpaceOnUse">
+          <rect width="6" height="6" fill={config[keys[1]].color}/>
+          <path d="M-1 1L1 -1M0 6L6 0M5 7L7 5" stroke="var(--surface)" strokeWidth="1.4"/>
+        </pattern>}
+        {keys.map(k=><linearGradient key={k} id={id+k} x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stopColor={config[k].color} stopOpacity={.26}/>
         <stop offset="100%" stopColor={config[k].color} stopOpacity={.02}/>
       </linearGradient>)}</defs>
       <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 4"/>
       <XAxis dataKey="label" axisLine={false} tickLine={false} tickMargin={10} minTickGap={daily?22:6}
-        interval="preserveStartEnd" tick={{fill:'var(--muted)',fontSize:11}}/>
-      <YAxis width={48} axisLine={false} tickLine={false} tickCount={5} allowDecimals={false}
-        tick={{fill:'var(--muted)',fontSize:11}} tickFormatter={n=>compact.format(n)}/>
-      <ChartTooltip cursor={mode==='bar'?{fill:'var(--hover)'}:{stroke:'var(--outline)'}}
+        interval="preserveStartEnd" tick={{fill:'var(--muted)',fontSize:12}}/>
+      <YAxis width={48} axisLine={false} tickLine={false} tickCount={5} domain={[0,'auto']} allowDecimals={false}
+        tick={{fill:'var(--muted)',fontSize:12}} tickFormatter={n=>compact.format(n)}/>
+      <ChartTooltip isAnimationActive={false} cursor={mode==='bar'?{fill:'var(--hover)'}:{stroke:'var(--outline)'}}
         content={<SeriesTip config={config} daily={daily}/>}/>
       {keys.map(k=>{
         const base={dataKey:k,isAnimationActive:false,name:config[k].label}
         const color=config[k].color
-        if(mode==='bar')return <Bar key={k} {...base} fill={color} radius={[4,4,0,0]} maxBarSize={34}/>
+        if(mode==='bar')return <Bar key={k} {...base} fill={k===keys[1]?`url(#${stripeId})`:color} radius={[4,4,0,0]} maxBarSize={34}/>
         const path={...base,stroke:color,strokeWidth:2.4,type:'linear',connectNulls:false,
           dot:daily&&!(k==='current'&&singleDay)?false:{r:3,fill:color,stroke:'var(--surface)',strokeWidth:1.5},
-          activeDot:{r:4},strokeDasharray:k==='previous'?'5 4':undefined}
+          activeDot:{r:4},strokeDasharray:k===keys[1]?'5 4':undefined}
         return mode==='line'?<Line key={k} {...path}/>:<Area key={k} {...path} fill={`url(#${id+k})`}/>
       })}
     </Graph>
@@ -84,7 +90,7 @@ function TimelineCard({kind,rows,title}) {
     <div className="plot-head"><h2>{title}</h2>
       <Switch title={title} options={['bar','line','area']}/>
     </div>
-    <div className="plot-legend">{keys.map(k=><span key={k}>
+    <div className="plot-legend" data-mode={mode}>{keys.map(k=><span key={k}>
       <i style={{background:config[k].color}}/>{config[k].label}
     </span>)}</div>
     <TabsContent value={mode} key={mode} className="plot-body">
@@ -120,7 +126,7 @@ function Categories({items,total,title}) {
                 startAngle={90} endAngle={-270} stroke="var(--surface)" strokeWidth={2} isAnimationActive={false}>
                 {items.map(row=><Cell key={row.label} fill={row.color}/>)}
               </Pie>
-              <ChartTooltip content={({active,payload})=>active && payload?.length?
+              <ChartTooltip isAnimationActive={false} content={({active,payload})=>active && payload?.length?
                 <div className="plot-tip">{payload[0].name}<strong>{vnd(payload[0].value)}</strong></div>:null}/>
             </PieChart>
           </ChartContainer>
