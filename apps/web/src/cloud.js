@@ -26,7 +26,7 @@ function credentials(create,signup) {
     (create?button('login','Đã có tài khoản'):signup?button('register','Tạo tài khoản Nautilus'):'')+notice
 }
 
-async function api(path,{id,body,signal}={}) {
+export async function api(path,{id,body,signal}={}) {
   const headers={'X-Nautilus':'1'}
   if(id) headers['X-Account']=id
   if(body) headers['Content-Type']='application/json'
