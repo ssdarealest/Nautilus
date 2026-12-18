@@ -23,8 +23,7 @@ export function partField(b,i,p={}) {
   ${field('Số tiền','partAmount'+i,p.amount,'inputmode="numeric" placeholder="0"')}</div>`
 }
 export function extraFields(b,t) {
-  return field('Thẻ','tags',t.tags?.join(', '),'placeholder="Du lịch, Đà Lạt" maxlength="255"')+
-    `<details class="parts" ${t.parts?'open':''} ${t.kind==='in'?'hidden':''}><summary>Chia theo danh mục</summary>
+  return `<details class="parts" ${t.parts?'open':''} ${t.kind==='in'?'hidden':''}><summary>Chia theo danh mục</summary>
     <p>Nhập ít nhất hai phần bằng tổng giao dịch. Xóa hết số tiền để bỏ chia.</p>
     <div id="parts">${(t.parts||[{},{}]).map((p,i)=>partField(b,i,p)).join('')}</div>
     ${action('part','+ Thêm phần')}</details>`
