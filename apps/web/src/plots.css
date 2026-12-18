@@ -6,19 +6,23 @@
 .plot-head,.rank-total{justify-content:space-between}
 .plot-head [data-slot=tabs-list]{
   display:inline-flex;align-items:center;flex:none;gap:2px;height:auto;
-  background:var(--track);border-radius:9px;padding:3px;
+  background:var(--track);border-radius:12px;padding:4px;
 }
 .plot-head button{
   color:var(--muted);background:transparent;box-shadow:none;
-  border:1px solid transparent;padding:0;min-height:40px;min-width:40px;border-radius:6px;
+  border:1px solid transparent;padding:0;min-height:44px;min-width:44px;border-radius:6px;
 }
 .plot-head button[data-state=active]{
-  background:var(--surface);color:var(--ink);box-shadow:0 1px 3px #080d1918;border-color:var(--border)
+  background:var(--surface);color:var(--on-tint);box-shadow:0 1px 3px #080d1918;border-color:var(--border)
 }
-.plot-head button:hover{color:var(--ink)}
+.plot-head button:hover{color:var(--on-tint)}
 .plot-head button svg{width:17px;height:17px}
 .plot-legend{gap:16px;flex-wrap:wrap;color:var(--muted);font-size:.8125rem}
 .plot-legend i,.plot-tip i,.category-row i{height:9px;width:9px;flex:none;border-radius:3px}
+.plot-legend i{width:18px;height:12px}
+.plot-legend[data-mode=bar] span+span i{background-image:repeating-linear-gradient(135deg,transparent 0 3px,var(--surface) 3px 4.4px)!important}
+.plot-legend:not([data-mode=bar]) i{height:3px;width:24px}
+.plot-legend:not([data-mode=bar]) span+span i{mask:repeating-linear-gradient(90deg,#000 0 6px,transparent 6px 10px)}
 .plot-body{min-width:0;margin:0}
 .plot{min-width:0;aspect-ratio:auto;width:100%;height:clamp(190px,38cqw,260px);font-family:inherit}
 .plot .recharts-surface:focus-visible{outline:2px solid var(--sea);outline-offset:1px}
@@ -29,7 +33,7 @@
 }
 .plot-tip b{margin-left:auto}
 .private-plot p{justify-content:center;min-height:130px}
-.numbers{border-top:1px solid var(--border);padding-top:8px}
+.numbers{border-top:var(--divider);padding-top:4px}
 .numbers summary{font-weight:500;font-size:.8125rem;color:var(--muted);padding:10px 0}
 .table-scroll{overflow-x:auto}
 .numbers table{font-size:.8125rem;width:100%;border-collapse:collapse;white-space:nowrap}
@@ -62,7 +66,7 @@
 .rank>div{margin-top:12px}
 @container(max-width:21rem){
   .plot-head h2{font-size:.9375rem}
-  .plot-head{gap:4px}
+  .plot-head{gap:8px}
   .category-row{gap:6px}
   .category-row.large{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 8px;padding-block:6px}
   .category-row.large b{grid-column:2;margin-left:0;text-align:left}
@@ -72,7 +76,7 @@
   .breakdown .plot-body:has(.donut-frame){display:grid;grid-template-columns:2fr 3fr;gap:24px;align-items:center}
   .donut-frame{max-width:100%;margin:0 auto}
 }
-@container(min-width:22rem){.plot-head button{min-height:44px;min-width:44px}}
+
 @media print{
   .plot-head [data-slot=tabs-list],.numbers summary{display:none}
   .plot{height:180px}
