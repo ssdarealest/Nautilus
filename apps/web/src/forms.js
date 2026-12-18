@@ -12,8 +12,13 @@ const pass=()=>field('Mật khẩu riêng của sổ','pass','','type="password"
 const goalFields=(g={},optional=false)=>`${field('Tên mục tiêu','goalName',g.name,'maxlength="70" '+(optional?'':'required'))}
   <div class="split">${amount('Số tiền mục tiêu','target',g.target,!optional)}
   ${field('Thời hạn','due',g.due,'type="date" '+(optional?'':'required'))}</div>`
-export const form=(type,body,submit)=>`<form data-type="${type}" autocomplete="off">${body}
-  <div role="alert" class="error"></div><div class="form-actions"><button class="primary full" type="submit">${submit}</button></div></form>`
+export function form(type,body,submit) {
+  const fields=body+'<div role="alert" class="error"></div>'
+  const scrollable=['entry','customize','review','service','schedule'].includes(type)
+  return `<form data-type="${type}" autocomplete="off">
+    ${scrollable?`<div class="form-fields">${fields}</div>`:fields}
+    <div class="form-actions"><button class="primary full" type="submit">${submit}</button></div></form>`
+}
 export const modal=(title,body)=>`<div class="line spread"><h2 id="modalTitle">${title}</h2>${small('close','Đóng','close')}</div>${body}`
 export const locked=()=>`<div class="locked"><section>${brand}<h1>Mở sổ cá nhân</h1>
   ${form('unlock',pass(),'Mở khóa')}<p>Dữ liệu sổ được mã hóa trên trình duyệt này. Không nhập mật khẩu ngân hàng hay OTP.</p></section></div>`
@@ -36,28 +41,32 @@ export function limitForm(category,spent) {
 }
 export function transaction(b,t,editing) {
   const kind=t.kind||(!t.bill&&!t.source&&!editing&&localStorage.getItem('nautilus-kind')==='in'?'in':'out')
+  const capture=!editing&&!t.bill
   const review=t.source==='voice'||t.source==='receipt'
   const category=t.category||classify(b,kind,t.note||'')
   return form('entry',`
     ${t.transcript?`<details><summary>Xem nội dung nhận diện</summary><pre>${esc(t.transcript)}</pre></details>`:''}
     <input type="hidden" name="kind" value="${kind}">
-    ${t.bill?'':`<div class="entry-kind" role="group" aria-label="Loại giao dịch">${['out','in'].map(k=>
-      `<button type="button" data-action="entry-kind" data-id="${k}" aria-pressed="${k===kind}">${icon(k)}${k==='out'?'Khoản chi':'Khoản thu'}</button>`).join('')}</div>`}
+    ${t.bill?'':`<div class="entry-tools"><div class="entry-kind" role="group" aria-label="Loại giao dịch">${['out','in'].map(k=>
+      `<button type="button" data-action="entry-kind" data-id="${k}" aria-pressed="${k===kind}">${icon(k)}<span><span class="kind-prefix">Khoản </span>${k==='out'?'chi':'thu'}</span></button>`).join('')}</div>
+      ${capture?small('voice','Giọng nói','mic')+small('scan','Quét hóa đơn','camera'):''}</div>`}
+    ${capture?'<input type="file" accept="image/png,image/jpeg,image/webp" id="image" hidden><small role="status" id="capture"></small>':''}
     <div class="entry-money">
-      <label>Số tiền<span class="currency-input"><input name="amount" inputmode="numeric" placeholder="0" value="${esc(t.amount)}" required><span>₫</span></span></label>
-      <small class="money-preview" aria-live="polite"></small>
+      <label><span class="money-caption">Số tiền<small class="money-preview" aria-live="polite"></small></span><span class="currency-input"><input name="amount" inputmode="numeric" placeholder="0" value="${esc(t.amount)}" required><span>₫</span></span></label>
       ${editing||review||t.bill?'':`<div class="presets">${[20000,50000,100000,500000].map(n=>btn('entry-price',n.toLocaleString('vi-VN'),'','quiet',n)).join('')}</div>`}
     </div>
-    ${field('Ghi chú','note',t.note,'maxlength="160" placeholder="Ví dụ, cà phê sáng"')}
+    <div class="entry-notes">
+      ${field('Ghi chú','note',t.note,'maxlength="160" placeholder="Ví dụ, cà phê sáng"')}
+      ${field('Thẻ','tags',t.tags?.join(', '),'placeholder="Du lịch, Đà Lạt" maxlength="255"')}
+    </div>
     <div class="split">${walletField(b,t.wallet)}<label>Danh mục<select name="category">${options(kind,category,b)}</select></label></div>
     <div class="split">${field('Ngày','date',t.date||localDay(),`type="date" max="${localDay()}" required`)}
     ${field('Giờ','time',t.time||localTime(),'type="time" required')}</div>
     ${extraFields(b,t)}
-    ${!editing&&!t.bill?`<div class="split capture-tools">${btn('voice','Giọng nói','mic') }${btn('scan','Quét hóa đơn','camera')}</div>
-    <input type="file" accept="image/png,image/jpeg,image/webp" id="image" hidden><small role="status" id="capture"></small>`:''}
     ${review?'<label class="confirm"><input name="confirm" type="checkbox" required>Tôi đã kiểm tra số tiền, nội dung và ngày giờ.</label>':''}
+    ${editing?`<div class="entry-options">${refunds(t)}${btn('remove','Xóa giao dịch','','danger full')}</div>`:''}
     ${t.bill?'<p>Chỉ ghi nhận khoản đã thanh toán. Không gửi lệnh chuyển tiền.</p>':''}`,
-    review?'Xác nhận và lưu':'Lưu giao dịch')+refunds(t)+(editing?btn('remove','Xóa giao dịch','','danger full'):'')
+    review?'Xác nhận và lưu':'Lưu giao dịch')
 }
 export function plan(type,t={}) {
   const fields={
