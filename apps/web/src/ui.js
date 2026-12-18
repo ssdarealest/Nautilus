@@ -3,6 +3,7 @@ import {categories,unknown,incomes} from '/packages/protocol/index.js'
 export const esc = value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;')
   .replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 const paths={
+  panel:'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM9 3v18',
   menu:'M4 6h16M4 12h16M4 18h16',
   cloud:'M7 19a5 5 0 1 1 .3-10 6.5 6.5 0 0 1 12.4 1.2 4.5 4.5 0 0 1-1.2 8.8Z',
   up:'M12 20V4m-7 7 7-7 7 7',down:'M12 4v16m-7-7 7 7 7-7',
