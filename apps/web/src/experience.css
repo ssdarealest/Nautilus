@@ -310,7 +310,7 @@ dialog details{overflow-wrap:anywhere}
   dialog[open]::backdrop,.plot-body,.filter-switch[aria-expanded=true]+.advanced{animation:reveal var(--fast) var(--ease)}
   button{transition:background-color var(--fast),color var(--fast),transform var(--fast) var(--ease)}
   button:active:not(:disabled){transform:translateY(1px)}
-  input,select,.transaction,.tag{transition:border-color var(--fast),background-color var(--fast)}
+  input,select,.tag{transition:border-color var(--fast),background-color var(--fast)}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after,dialog::backdrop{animation:none!important;transition:none!important;scroll-behavior:auto!important}
