@@ -15,6 +15,34 @@ dialog form .confirm{background:var(--raised);line-height:1.5;font-weight:450}
 dialog details>summary{color:var(--on-tint)}
 dialog details[open]>summary{margin-bottom:8px}
 dialog input[inputmode=numeric]{font-variant-numeric:tabular-nums}
+/* Keep the heading and submit button outside the scrollable fields. */
+.form-fields,.entry-notes{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
+dialog[open]:has(>form:last-child>.form-fields,>.preferences){
+  display:flex;flex-direction:column;overflow:hidden;padding-bottom:0;scroll-padding:0
+}
+dialog:has(>form:last-child>.form-fields,>.preferences)>.line:first-child{flex:none;margin-bottom:0;position:static}
+dialog>form:last-child:has(>.form-fields){display:flex;flex-direction:column;gap:0;min-height:0}
+dialog>form:last-child>.form-fields{
+  min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  margin-inline:calc(-1 * var(--pad));padding:16px var(--pad);scroll-padding-block:12px
+}
+dialog>form:last-child>.form-fields+.form-actions{
+  flex:none;border-top:var(--divider);margin-inline:calc(-1 * var(--pad));
+  padding:12px var(--pad) calc(12px + var(--safe-bottom))
+}
+.entry-tools,.money-caption{display:flex;align-items:center;gap:8px}
+.money-caption{justify-content:space-between;min-height:22px}
+dialog .entry-tools .square{background:var(--raised);color:var(--secondary);border:var(--divider)}
+dialog .entry-tools .square:hover{background:var(--hover);color:var(--ink)}
+.entry-options{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.entry-options p{flex-basis:100%}
+.entry-options button{flex:1 1 150px;padding:8px}
+.entry-kind{flex:1;min-width:0}
+@media(min-width:500px){.entry-notes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:415px){
+  .entry-tools:has(.square) .kind-prefix{display:none}
+  .entry-kind button>span::first-letter{text-transform:uppercase}
+}
 dialog:has([data-type=entry]){width:min(560px,100%)}
 .entry-kind,.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
 .entry-kind{background:var(--track);padding:4px;border-radius:12px}
@@ -31,21 +59,23 @@ dialog .currency-input input{font-size:clamp(1.375rem,5vw,1.875rem);padding:9px 
 .presets{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .presets button.quiet{padding:6px 2px;font-size:.8125rem;font-weight:550;letter-spacing:-.01em}
 .presets button[aria-pressed=true]{color:var(--on-tint);background:var(--tint);border-color:var(--on-tint)}
-dialog .capture-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.capture-tools button{background:transparent}
-dialog .parts{border-top:var(--divider);border-bottom:var(--divider)}
+dialog .parts{border-top:var(--divider)}
+dialog .parts summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:6px}
+dialog .parts summary::-webkit-details-marker{display:none}
+dialog .parts summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+dialog .parts[open] summary::after{transform:rotate(225deg)}
 dialog form[data-type=entry] .parts[open]{padding-bottom:12px}
 dialog form[data-type=entry] .parts summary{padding-block:12px}
-dialog:has(.preferences){width:min(886px,96vw);padding-bottom:0;scroll-padding-top:88px}
-dialog:has(.preferences)>.line{margin-bottom:0}
-.preferences{display:grid;grid-template-columns:208px minmax(0,1fr);margin-inline:calc(-1 * var(--pad));min-height:min(560px,68dvh)}
+dialog:has(.preferences){width:min(886px,96vw);height:min(760px,94dvh)}
+.preferences{display:grid;grid-template-columns:208px minmax(0,1fr);margin-inline:calc(-1 * var(--pad));flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}
 .mobile-settings{display:none}
-.pref-nav{position:sticky;top:69px;align-self:start;display:grid;gap:4px;padding:16px 12px;max-height:calc(92dvh - 70px);overflow:auto;scrollbar-width:thin}
+.pref-nav{align-self:start;display:grid;gap:4px;padding:16px 12px;max-height:100%;overflow:auto;scrollbar-width:thin}
 .pref-nav button,.pref-path{justify-content:start;text-align:left;background:transparent;border:0;color:var(--muted);font-weight:500;padding:10px 12px;gap:10px}
 .pref-nav button:hover,.pref-path:hover{background:var(--hover);color:var(--ink)}
 .pref-nav button[aria-pressed=true]{background:var(--tint);color:var(--on-tint);font-weight:600}
 .pref-nav svg,.pref-path svg{width:18px;height:18px}
-.pref-body{padding:24px 28px 28px;border-left:var(--divider);display:flex;flex-direction:column;gap:16px;min-width:0;align-items:stretch}
+.pref-body>*{flex-shrink:0}
+.pref-body{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scroll-padding-block:16px;padding:20px 24px 24px;border-left:var(--divider);display:flex;flex-direction:column;gap:16px;min-width:0;align-items:stretch}
 .pref-body>h3{font-size:1.125rem;margin:0}
 .pref-body>h3:not(:first-child){border-top:var(--divider);padding-top:18px}
 .pref-body>.link,.pref-body>.danger{align-self:flex-start}
@@ -70,17 +100,23 @@ dialog:has(.preferences)>.line{margin-bottom:0}
 .pref-body .full{margin-top:0}
 @media(max-width:720px){
   dialog:has(.preferences){width:100%;max-width:100%}
-  .preferences{display:block}
-  .pref-body{border-left:0;padding:18px var(--pad) calc(18px + var(--safe-bottom));gap:14px}
+  .preferences{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
+  .pref-body{grid-row:3;border-left:0;padding:18px var(--pad) calc(18px + var(--safe-bottom));gap:14px}
   .mobile-settings{display:flex;justify-content:flex-start;color:var(--on-tint);font-size:.875rem;padding-inline:var(--pad);background:var(--raised);border:0;border-radius:0;width:100%;gap:10px}
   .mobile-settings svg:last-child{margin-left:auto}
   .mobile-settings[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
   .mobile-settings[aria-expanded=false]+.pref-nav{display:none}
-  .pref-nav{position:relative;top:auto;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px;border-bottom:var(--divider);max-height:none}
+  .pref-nav{grid-template-columns:repeat(2,minmax(0,1fr));padding:8px;border-bottom:var(--divider);max-height:36dvh}
   .pref-nav button{gap:6px;padding-inline:6px;font-size:.8125rem}
   .pref-nav svg{width:16px;height:16px}
-  dialog .pref-body .form-actions{position:static;margin:0;border:0;padding:0}
   dialog .pref-body .pref-path{padding-inline:4px}
+}
+@media(min-width:860px){
+  .pref-body form[data-type=profile] .split:not(:first-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-height:780px){
+  dialog>form[data-type=entry]>.form-fields{gap:10px;padding-block:12px}
+  .pref-body form[data-type=profile]{gap:12px}
 }
 @media(max-width:560px){
   dialog{border-inline:0;border-bottom:0}
@@ -90,17 +126,24 @@ dialog:has(.preferences)>.line{margin-bottom:0}
   .presets{gap:5px}
   .presets button.quiet{font-size:clamp(.71875rem,3.45vw,.8125rem)}
   .pref-body form[data-type=profile] .split{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pref-body form[data-type=profile]{gap:12px}
+  .pref-body form[data-type=profile] h3{padding-top:12px}
+}
+@media(max-width:379px){
   .pref-body form[data-type=profile] .split:first-child{grid-template-columns:1fr}
 }
-@media(prefers-reduced-motion:reduce){dialog input,dialog select{transition:none!important}}
-
-@media(min-width:561px){
-  dialog form[data-type=entry]{gap:12px}
-  dialog form[data-type=entry]:last-child .form-actions{
-    position:sticky;bottom:calc(-1 * var(--pad));margin-bottom:calc(-1 * var(--pad));
-    background:var(--surface);padding:10px 0 16px;z-index:1
-  }
+@media(max-height:460px){
+  dialog>form[data-type=entry]>.form-fields{padding-block:8px;gap:8px}
+  dialog .currency-input input{font-size:1.375rem;padding-block:6px}
+  dialog .entry-money{gap:6px}
+  dialog:has(>.preferences,>form:last-child>.form-fields)>.line:first-child{padding-block:4px}
+  dialog>form:last-child>.form-fields+.form-actions{padding-block:6px calc(6px + var(--safe-bottom))}
 }
+@media(max-width:720px) and (max-height:460px){
+  .mobile-settings[aria-expanded=true]+.pref-nav{grid-row:3;max-height:100%}
+  .mobile-settings[aria-expanded=true]~.pref-body{display:none}
+}
+@media(prefers-reduced-motion:reduce){dialog input,dialog select{transition:none!important}}
 
 .pref-body .saved-note{padding:10px 12px;background:var(--tint);color:var(--on-tint);border-radius:var(--control)}
 .pref-body summary{cursor:pointer}
