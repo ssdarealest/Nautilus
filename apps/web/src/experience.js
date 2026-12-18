@@ -56,10 +56,11 @@ export function widgetGrid(state,b,p,today,cards,reminders='') {
   const standard=layout.join()===defaultLayout.join()
   const render=keys=>keys.map(k=>widgets[k]()).join('')
   if (!standard) return `<div class="dashboard">${render(layout)}</div>${reminders}`
-  // Keep one reading order on mobile. Each desktop column sizes its own cards.
+  // Charts share a row so taller legends cannot offset the transaction and budget headings.
   return `${widgets.balance()}<div class="dashboard standard">
-    <div class="stack">${render(layout.slice(1,4))}</div>
-    <div class="stack">${render(layout.slice(4))}${reminders}</div>
+    ${widgets.pace()}${widgets.mix()}
+    <div class="stack">${widgets.recent()}${widgets.forecast()}</div>
+    <div class="stack">${widgets.budget()}${widgets.goals()}${reminders}</div>
   </div>`
 }
 
