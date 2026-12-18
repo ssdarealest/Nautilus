@@ -1,11 +1,11 @@
 /* Semantic colors used in the Tailwind theme and ledger layouts. */
 :root {
-  --bg:#f2f3f5; --surface:#fff; --ink:#131619; --muted:#555e69;
+  --bg:#f6f7f9; --surface:#fff; --ink:#131619; --muted:#555e69;
   --border:#e2e5e8; --outline:#828995; --track:#eef0f2; --hover:#e9ecf0;
   --sea:#174dc1; --on-primary:#fff; --tint:#e7efff; --on-tint:#1241aa;
   --income:#077250; --expense:#b23142;
   --warning:#73440a; --warning-bg:#fff1d8;
-  --pad:16px; --gap:16px; --hit:44px; --safe-bottom:env(safe-area-inset-bottom,0px); --control:8px; --panel:20px;
+  --pad:16px; --gap:16px; --hit:44px; --safe-bottom:env(safe-area-inset-bottom,0px); --control:8px; --panel:16px;
   --raised:#f4f5f7; --focus:var(--on-tint); --secondary:var(--ink);
   --divider:1px solid var(--border); --section:24px;
   --fast:150ms; --enter:200ms; --ease:cubic-bezier(.22,1,.36,1);
@@ -21,7 +21,7 @@
 }
 @media screen {
   :root.dark {
-    color-scheme:dark; --raised:#1c1e21; --chart-2:#59cbb7; --chart-3:#9ba6b9; --bg:#090a0c; --surface:#121315; --ink:#f6f7f9; --muted:#acb2bc;
+    color-scheme:dark; --raised:#1c1e21; --chart-2:#59cbb7; --chart-3:#9ba6b9; --bg:#0c0d10; --surface:#151619; --ink:#f6f7f9; --muted:#acb2bc;
     --border:#2a2c30; --outline:#737982; --track:#232529; --hover:#292d32;
     --sea:#9bbbff; --on-primary:#0e1a32; --tint:#1c2a46; --on-tint:#bfd4ff;
     --income:#64dab0; --expense:#ff99a5; --warning:#ffdaa2; --warning-bg:#43321f;
@@ -35,7 +35,7 @@ body,h1,h2,h3,p,pre{margin:0}
 html{scroll-padding-block:16px calc(96px + env(safe-area-inset-bottom))}
 body{font-size:.9375rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 h1,h2,h3,.brand{letter-spacing:-.03em;line-height:1.25;text-wrap:balance}
-h1,.brand,.amount{font-variant-numeric:normal;letter-spacing:-.045em}
+h1,.brand,.amount{font-variant-numeric:normal;letter-spacing:-.035em}
 .amount{font-variant-numeric:tabular-nums}
 
 h1{font-size:1.375rem;font-weight:670}
@@ -90,7 +90,7 @@ main .stack>section+section,main>section+section,main>.columns+section{
 }
 main>.columns+section,main>section+section{margin-top:var(--section)}
 @media(max-width:779px){
-  main .columns>:nth-child(n+2),.dashboard>.stack+.stack,.dashboard:not(.standard)>section+section{
+  main .columns>:nth-child(n+2),.dashboard:not(.standard)>section+section{
     padding-top:var(--section);border-top:var(--divider)
   }
 }
@@ -374,7 +374,7 @@ dialog form[data-type=delete] button.primary{background:var(--expense);color:var
 @media(min-width:360px){.split{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:780px){
   :root{--gap:16px;--pad:20px}
-  h1{font-size:clamp(1.75rem,2.35vw,2.125rem)}
+  h1{font-size:clamp(1.5rem,1.75vw,1.75rem)}
   .columns{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
   .line:not(.transaction){column-gap:12px}
   .search{gap:16px;padding:20px 0}
