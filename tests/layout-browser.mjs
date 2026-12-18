@@ -72,6 +72,46 @@ export async function checkLayout(browser,url) {
     assert.equal(positions[0],positions[1])
     await action('next')
   }
+  // The submit bar must never cover a field after choosing an amount or expanding splits.
+  for(const [width,height] of [[320,640],[390,844],[667,375],[740,360],[1366,768]]) {
+    await page.setViewportSize({width,height})
+    await action('home')
+    await action('add')
+    const dlg=page.locator('dialog[open]')
+    const note=dlg.locator('[name=note]')
+    const save=dlg.locator('.form-actions button')
+    const start=await save.boundingBox()
+    assert.ok(start.y+start.height<=height && start.y>=0)
+    const top=(await note.boundingBox()).y
+    await action('entry-price')
+    assert.equal((await note.boundingBox()).y,top,'preset moved fields at '+width)
+    assert.equal((await save.boundingBox()).y,start.y)
+    const reachable=el=>{
+      const r=el.getBoundingClientRect()
+      return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+    }
+    for(const name of ['voice','scan'])assert.ok(await dlg.locator('[data-action='+name+']').evaluate(reachable))
+    await dlg.locator('.parts summary').click()
+    const expanded=await save.boundingBox()
+    for(const name of ['partAmount1','tags','amount']) {
+      const input=dlg.locator('[name='+name+']')
+      await input.evaluate(el=>el.scrollIntoView({block:'center'}))
+      assert.ok(await input.evaluate(reachable),name+' obscured at '+width)
+      assert.equal((await save.boundingBox()).y,expanded.y)
+      assert.ok(await save.evaluate(reachable))
+    }
+    await action('close')
+    await action('profile')
+    const bounds=await dlg.boundingBox()
+    await dlg.locator('.pref-body').evaluate(el=>el.scrollTop=el.scrollHeight)
+    if(width<=720)await action('settings-menu')
+    await dlg.locator('.pref-nav [data-id=device]').click()
+    await dlg.locator('.pref-nav [data-id=device][aria-pressed=true]').waitFor({state:'attached'})
+    assert.deepEqual(await dlg.boundingBox(),bounds,'settings resized at '+width)
+    assert.equal(await dlg.locator('.pref-body').evaluate(el=>el.scrollTop),0)
+    await action('close')
+  }
+  console.log('PASS fixed submit bar, reachable split fields and stable settings at five viewport sizes')
   assert.deepEqual(errors,[])
   await context.close()
   console.log('PASS spacing across five pages, four dialogs and nine screen widths')
