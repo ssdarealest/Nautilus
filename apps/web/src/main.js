@@ -46,9 +46,7 @@ const sync=cloud({
     state.undo=false
     state.deferred.clear()
     state.demo=false
-    state.search={}
-    state.filter=false
-    if(first) state.page='home'
+    if(first) resetLedgerView()
     key=sessionKey
     packet=cipher
     book=data
@@ -63,10 +61,15 @@ function connection() {
   if(banner) banner.hidden=navigator.onLine
 }
 for(const event of ['online','offline']) window.addEventListener(event,connection)
+function applyTheme(){
+  const html=document.documentElement
+  html.classList.toggle('dark',state.dark)
+  document.querySelector('meta[name=theme-color]').content=getComputedStyle(html).getPropertyValue('--bg').trim()
+}
 colorScheme.addEventListener('change',()=>{
   if(state.mode!=='system')return
   state.dark=colorScheme.matches
-  document.documentElement.classList.toggle('dark',state.dark)
+  applyTheme()
   if(book && !document.activeElement?.matches('main input, main select'))render()
 })
 const id=()=>crypto.randomUUID()
@@ -81,7 +84,7 @@ function render() {
   state.dark=state.mode==='system'?colorScheme.matches:state.mode==='dark'
   document.documentElement.dataset.accent=state.accent
   if(book && launchPending && ['entries','reports','goals'].includes(launch.get('page'))) state.page=launch.get('page')
-  document.documentElement.classList.toggle('dark',state.dark)
+  applyTheme()
   const charts={}
   mount(app,book?view(book,today,state,charts):locked(),charts,state.masked)
   connection()
@@ -105,7 +108,11 @@ function show(title,body,info={}) {
   draft=info
   mount(dialog,modal(title,body))
   if (!dialog.open) dialog.showModal()
+  else if(!dialog.contains(document.activeElement))dialog.querySelector('[data-action=close]')?.focus({preventScroll:true})
   dialog.scrollTop=0
+}
+function resetLedgerView(){
+  Object.assign(state,{search:{},filter:false,offset:0,max:50,page:'home'})
 }
 function lock() {
   sync.stop()
@@ -113,12 +120,11 @@ function lock() {
   clearTimeout(idle)
   status.textContent=''
   state.deferred.clear()
-  state.search={}
+  resetLedgerView()
   state.undo=false
   previous=null
   key=null
   book=null
-  state.page='home'
   render()
 }
 function active() {
@@ -170,12 +176,24 @@ async function run(job) {
   try { await job() } catch (err) {
     const target=(dialog.open?dialog:app).querySelector('.error')
     if (target) {
-      target.textContent=err.message
-      target.scrollIntoView({block:'nearest'})
       const input=target.closest('form')?.querySelector('input[name="amount"], input[name="limit"]')
       if (input && err.message.startsWith('Số tiền')) {
+        const label=input.closest('label')
+        if(label){
+          const help=label.querySelector('.field-error')||document.createElement('span')
+          help.className='field-error'
+          help.id='amount-error'
+          help.setAttribute('role','alert')
+          help.textContent=err.message
+          label.append(help)
+          input.setAttribute('aria-describedby',help.id)
+          target.textContent=''
+        } else target.textContent=err.message
         input.setAttribute('aria-invalid','true')
         input.focus()
+      } else {
+        target.textContent=err.message
+        target.scrollIntoView({block:'nearest'})
       }
     } else toast(err.message)
   } finally { busy=false }
@@ -236,14 +254,17 @@ document.addEventListener('click',e=>{
   if (button.closest('.commands,.utility-grid'))hide()
   if (!book) return
   if (['home','entries','budget','goals','reports'].includes(a)) {
-    state.filter=a==='entries' && !!button.closest('.notice')
-    state.search={}
-    state.max=50
+    // Tabs resume the journal. Explicit shortcuts start a fresh view.
+    if(a==='entries'&&!button.closest('nav')){
+      state.filter=!!button.closest('.notice')
+      state.search={}
+      state.max=50
+    }
     state.page=a
-    state.offset=0
     hide()
     render()
     window.scrollTo(0,0)
+    if(e.detail===0)app.querySelector('nav [aria-current=page]')?.focus({preventScroll:true})
     return
   }
   switch(a) {
@@ -401,6 +422,10 @@ document.addEventListener('input',e=>{
   const f=e.target.form
   if (e.target.hasAttribute('aria-invalid')) {
     e.target.removeAttribute('aria-invalid')
+    if(e.target.getAttribute('aria-describedby')==='amount-error'){
+      e.target.removeAttribute('aria-describedby')
+      f.querySelector('.field-error')?.remove()
+    }
     f.querySelector('.error').textContent=''
   }
   if (f?.dataset.type==='review') {
@@ -496,10 +521,9 @@ document.addEventListener('submit',e=>{
       validate(session.book)
       available(session.book)
       if (type!=='unlock') {
-        state.search={}
-        state.page='home'
         const linked=await read('link')
         if(linked && !confirm('Khôi phục sẽ ngắt liên kết đồng bộ. Sổ hiện tại sẽ được giữ riêng trên máy. Tiếp tục?'))return
+        resetLedgerView()
         await commit(session.book,session.key,source.seed,false,true)
       } else {
         sync.bind(base)
@@ -518,7 +542,7 @@ document.addEventListener('submit',e=>{
       const b=newBook(d.opening,d.salary,limits(d))
       if (d.goalName || d.target || d.due) b.goals.push(goal(d))
       const seed=salt(), k=await derive(d.pass,seed)
-      state.page='home'
+      resetLedgerView()
       await commit(b,k,seed)
       return
     }
