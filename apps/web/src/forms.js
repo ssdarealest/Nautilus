@@ -1,6 +1,6 @@
 import {extraFields,refunds} from './ledger.js'
 import {walletField} from './planning.js'
-import {esc,btn,small,brand} from './ui.js'
+import {esc,btn,small,brand,icon} from './ui.js'
 import {options} from './views.js'
 import {groups} from '/packages/protocol/index.js'
 import {classify} from '/packages/finance/classify.js'
@@ -27,8 +27,7 @@ export function profile(b,demo,creating) {
     ${creating?`<details><summary>Thêm mục tiêu đầu tiên</summary>${goalFields({},true)}</details>
     ${pass()}${field('Nhập lại mật khẩu','repeat','','type="password" required autocomplete="off"')}
     <p>Dùng ít nhất 10 ký tự. Không thể khôi phục nếu quên mật khẩu. Sổ được lưu trên thiết bị cho tới khi bạn chủ động bật đồng bộ. Không dùng mật khẩu ngân hàng.</p>`:''}`,creating?'Tạo sổ và mở':'Lưu thiết lập')+
-    (creating?'':btn('install','Cài ứng dụng','phone','full')+btn('cloud','Tài khoản và đồng bộ','lock','full'))+
-    (creating?btn('restore','Khôi phục bản sao','lock','full'):demo?'':btn('backup','Tải bản sao mã hóa','save','full')+btn('previous','Khôi phục bản trước','','full')+btn('restore','Nhập bản sao đã mã hóa','','full')+btn('lock','Khóa sổ','lock','full'))
+    (creating?btn('restore','Khôi phục bản sao','lock','full'):demo?'':'<div class="row-tools">'+btn('backup','Tải bản sao','save','link')+btn('previous','Bản trước','','link')+btn('restore','Khôi phục','','link')+btn('lock','Khóa sổ','lock','link')+'</div>')
 }
 export function limitForm(category,spent) {
   return form('set-limit',`
@@ -36,21 +35,26 @@ export function limitForm(category,spent) {
     ${amount('Hạn mức mỗi tháng (₫)','limit')}`,'Lưu hạn mức')
 }
 export function transaction(b,t,editing) {
-  const kind=t.kind||'out'
+  const kind=t.kind||(!t.bill&&!t.source&&!editing&&localStorage.getItem('nautilus-kind')==='in'?'in':'out')
   const review=t.source==='voice'||t.source==='receipt'
   const category=t.category||classify(b,kind,t.note||'')
   return form('entry',`
-    ${!editing&&!t.bill?`<div class="split capture-tools">${btn('voice','Giọng nói','mic') }${btn('scan','Quét hóa đơn','camera')}</div>
-    <input type="file" accept="image/png,image/jpeg,image/webp" id="image" hidden><small role="status" id="capture"></small>`:''}
     ${t.transcript?`<details><summary>Xem nội dung nhận diện</summary><pre>${esc(t.transcript)}</pre></details>`:''}
-    <div class="split">
-    <label>Loại giao dịch<select name="kind" ${t.bill?'disabled':''}><option value="out">Chi</option><option value="in" ${kind==='in'?'selected':''}>Thu</option></select></label>
-    ${amount('Số tiền (₫)','amount',t.amount)}</div>
+    <input type="hidden" name="kind" value="${kind}">
+    ${t.bill?'':`<div class="entry-kind" role="group" aria-label="Loại giao dịch">${['out','in'].map(k=>
+      `<button type="button" data-action="entry-kind" data-id="${k}" aria-pressed="${k===kind}">${icon(k)}${k==='out'?'Khoản chi':'Khoản thu'}</button>`).join('')}</div>`}
+    <div class="entry-money">
+      <label>Số tiền<span class="currency-input"><input name="amount" inputmode="numeric" placeholder="0" value="${esc(t.amount)}" required><span>₫</span></span></label>
+      <small class="money-preview" aria-live="polite"></small>
+      ${editing||review||t.bill?'':`<div class="presets">${[20000,50000,100000,500000].map(n=>btn('entry-price',n.toLocaleString('vi-VN'),'','quiet',n)).join('')}</div>`}
+    </div>
     ${field('Ghi chú','note',t.note,'maxlength="160" placeholder="Ví dụ, cà phê sáng"')}
     <div class="split">${walletField(b,t.wallet)}<label>Danh mục<select name="category">${options(kind,category,b)}</select></label></div>
     <div class="split">${field('Ngày','date',t.date||localDay(),`type="date" max="${localDay()}" required`)}
     ${field('Giờ','time',t.time||localTime(),'type="time" required')}</div>
     ${extraFields(b,t)}
+    ${!editing&&!t.bill?`<div class="split capture-tools">${btn('voice','Giọng nói','mic') }${btn('scan','Quét hóa đơn','camera')}</div>
+    <input type="file" accept="image/png,image/jpeg,image/webp" id="image" hidden><small role="status" id="capture"></small>`:''}
     ${review?'<label class="confirm"><input name="confirm" type="checkbox" required>Tôi đã kiểm tra số tiền, nội dung và ngày giờ.</label>':''}
     ${t.bill?'<p>Chỉ ghi nhận khoản đã thanh toán. Không gửi lệnh chuyển tiền.</p>':''}`,
     review?'Xác nhận và lưu':'Lưu giao dịch')+refunds(t)+(editing?btn('remove','Xóa giao dịch','','danger full'):'')
