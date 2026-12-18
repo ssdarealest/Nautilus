@@ -1,3 +1,4 @@
+import {preferences,idleMinutes} from './preferences.js'
 import {mount,clear} from './design.js'
 import {cloud} from './cloud.js'
 import {defaultLayout,settings,persist,customize,quick,palette,commandInput,maskAmounts,services,serviceForm} from './experience.js'
@@ -112,6 +113,9 @@ function show(title,body,info={}) {
   if (!dialog.open) dialog.showModal()
   else if(!dialog.contains(document.activeElement))dialog.querySelector('[data-action=close]')?.focus({preventScroll:true})
   dialog.scrollTop=0
+  const entry=dialog.querySelector('[data-type=entry]')
+  if(entry)previewAmount(entry)
+  for(const input of dialog.querySelectorAll('form[data-type=profile] input[inputmode=numeric]'))formatMoney(input)
 }
 function resetLedgerView(){
   Object.assign(state,{search:{},filter:false,offset:0,max:50,page:'home'})
@@ -132,7 +136,7 @@ function lock() {
 function active() {
   if (!key) return
   clearTimeout(idle)
-  idle=setTimeout(()=>{ if (busy) active(); else lock() },600000)
+  idle=setTimeout(()=>{ if (busy) active(); else lock() },idleMinutes()*60000)
 }
 for (const event of ['pointerdown','keydown','scroll']) window.addEventListener(event,active,{passive:true})
 function due(b) {
@@ -176,7 +180,7 @@ async function run(job) {
   if (busy) return
   busy=true
   try { await job() } catch (err) {
-    const target=(dialog.open?dialog:app).querySelector('.error')
+    const target=(dialog.open?dialog:app).querySelector('form:focus-within .error')||(dialog.open?dialog:app).querySelector('.error')
     if (target) {
       const input=target.closest('form')?.querySelector('input[name="amount"], input[name="limit"]')
       if (input && err.message.startsWith('Số tiền')) {
@@ -199,6 +203,24 @@ async function run(job) {
       }
     } else toast(err.message)
   } finally { busy=false }
+}
+function formatMoney(input){
+  const raw=input.value.trim()
+  if(/^\d{4,12}$/.test(raw))input.value=Number(raw).toLocaleString('vi-VN')
+}
+dialog.addEventListener('focusout',e=>{
+  if(e.target.matches('input[inputmode=numeric]')&&e.target.form?.dataset.type==='profile')formatMoney(e.target)
+})
+function previewAmount(f){
+  const el=f.elements.amount
+  let display=''
+  try{if(el.value)display=vnd(money(el.value))}catch{}
+  f.querySelector('.money-preview').textContent=display
+  for(const chip of f.querySelectorAll('.presets button'))
+    chip.setAttribute('aria-pressed',String(display===vnd(Number(chip.dataset.id))))
+}
+function preferenceAction(action,ref,d){
+  return preferences({action,ref,d,ctx:draft?.pref,book,state,show,personal:packet,showRows,active,lock})
 }
 function openEntry(row={}) {
   const edit=!!row.id
@@ -255,6 +277,20 @@ document.addEventListener('click',e=>{
   if (a==='cloud' || a.startsWith('cloud-')) return run(()=>sync.action(a,ref))
   if (button.closest('.commands,.utility-grid'))hide()
   if (!book) return
+  if (a==='settings-menu'){
+    button.setAttribute('aria-expanded',String(button.getAttribute('aria-expanded')!=='true'))
+    return
+  }
+  if (a==='profile'||a.startsWith('pref-')||a.startsWith('fam-'))return run(()=>preferenceAction(a,ref))
+  if (a==='entry-kind'||a==='entry-price'){
+    const f=button.form,kind=a==='entry-kind'
+    const input=kind?f.elements.kind:f.elements.amount
+    if(kind&&input.value===ref)return
+    input.value=ref
+    if(kind)for(const item of f.querySelectorAll('.entry-kind button'))item.setAttribute('aria-pressed',String(item===button))
+    input.dispatchEvent(new Event('input',{bubbles:true}))
+    return
+  }
   if (['home','entries','budget','goals','reports'].includes(a)) {
     // Tabs resume the journal. Explicit shortcuts start a fresh view.
     if(a==='entries'&&!button.closest('nav')){
@@ -402,7 +438,7 @@ document.addEventListener('click',e=>{
     case 'restore': return show('Khôi phục từ bản sao',restore(!!key))
     case 'backup': return backup()
     case 'lock': return lock()
-    case 'profile': return show('Thiết lập sổ',profile(book,state.demo,false))
+
     case 'alerts': return show('Nhắc nhở',notices(advice(book,localDay())))
     case 'later':
       state.deferred.add(month(localDay())+':'+ref)
@@ -450,6 +486,7 @@ document.addEventListener('input',e=>{
     }
     f.querySelector('.error').textContent=''
   }
+  if (f?.dataset.type==='entry'&&e.target.name==='amount')previewAmount(f)
   if (f?.dataset.type==='review') {
     if (e.target.name!=='confirm') f.elements.confirm.checked=false
     if (e.target.name.startsWith('kind')) {
@@ -502,6 +539,7 @@ document.addEventListener('submit',e=>{
   if (f.querySelector('button.primary')?.disabled) return
   run(async()=>{
     const d=Object.fromEntries(new FormData(f))
+    if(type.startsWith('pref-')||type.startsWith('fam-'))return preferenceAction(type,null,d)
     if(type==='account' || type==='cloud-pull') return sync.submit(type,d)
     if(type==='customize') {
       const layout=new FormData(f).getAll('widget')
