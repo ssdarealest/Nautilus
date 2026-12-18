@@ -670,7 +670,7 @@ document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k') {
     e.preventDefault()
     show('Tìm thao tác',palette())
-  } else if(e.key==='+' || e.key==='=') {
+  } else if(!e.ctrlKey && !e.metaKey && !e.altKey && (e.key==='+' || e.key==='=')) {
     e.preventDefault()
     show('Ghi nhanh',quick(book))
   }
