@@ -49,7 +49,7 @@ function budgets(b,p,compact) {
     ${Object.entries(b.limits).map(([cat,limit])=>{
       const n=p.by[cat]||0, pct=n/limit*100
       return `<div class="budget">${line(`<b>${esc(cat)}</b>`,`<span>${vnd(n)} / ${vnd(limit)}</span>`)}
-        <div class="line">${bar(pct,pct>=100?'#cc5555':color(cat))}<b>${esc(budgetPercent(n,limit))}</b></div></div>`
+        <div class="line">${bar(pct,pct>=100?'var(--expense)':color(cat))}<b>${esc(budgetPercent(n,limit))}</b></div></div>`
     }).join('')||empty('Bạn muốn thiết lập ngân sách tháng này không?')+btn('profile','Thiết lập ngân sách','budget','quiet full')}
     ${compact?'':`<p>Thu nhập dự kiến mỗi tháng <b>${vnd(b.salary)}</b>. Hạn mức đã phân bổ <b>${vnd(Object.values(b.limits).reduce((s,n)=>s+n,0))}</b>.</p>`}
     </section>`
@@ -84,7 +84,7 @@ function plans(b,today) {
   return `<div class="columns"><section>${heading('Mục tiêu tiết kiệm',btn('goal','Thêm','plus'))}
     ${b.goals.map(g=>`<div class="plan">${line(`<h3>${esc(g.name)}</h3>`,small('goal','Sửa mục tiêu','edit',g.id))}
       <p>${g.saved===g.target?'Đã đạt mục tiêu':(g.due<today?'Quá hạn':'Hạn')+' · '+shortDate(g.due)}</p>
-      ${bar(g.saved/g.target*100,'#0c9b86')}
+      ${bar(g.saved/g.target*100,'var(--sea)')}
       ${line(`<span>${vnd(g.saved)} / ${vnd(g.target)}</span>`,`<b>${Math.floor(g.saved/g.target*100)}%</b>`)}
       ${pace(g,today)}${g.saved<g.target?btn('fund','Ghi khoản để dành','plus','quiet',g.id):''}</div>`).join('')||empty('Thêm một mục tiêu để theo dõi tiến độ mỗi tháng.')}
     <p>Tiền để dành giảm số dư khả dụng và không tính vào chi tiêu. Nautilus chỉ ghi sổ, không chuyển tiền.</p>
@@ -142,6 +142,7 @@ export function view(b,today,state,charts={}) {
   const first=alerts.find(a=>a.type!=='setup')
   const review=b.entries.filter(e=>e.category===unknown)
   const matches=page==='entries'?filtered(b,state):[]
+  const hasFilters=filter||Object.values(state.search||{}).some(Boolean)
   const reminders=page==='home'?(first?notices([first]):'')+(setup?notices([setup]):''):''
   const now=month(today).split('-')
   const content={
@@ -153,7 +154,7 @@ export function view(b,today,state,charts={}) {
     entries:()=>`<section class="journal">${heading('Sổ giao dịch',btn('filter',filter?'Xem tất cả':'Chưa phân loại ('+review.length+')','','quiet'))}
       ${shortcuts(b)}${search(b,state.search)}
       ${line('<p>'+matches.length+' giao dịch</p>',btn('exchange','Nhập / xuất','save','link'))}
-      ${matches.length?entries(matches,today,state.max,b):empty('Không có giao dịch phù hợp.')}
+      ${matches.length?entries(matches,today,state.max,b):(hasFilters?empty('Không có giao dịch phù hợp.')+link('reset','Xóa bộ lọc'):empty('Chưa có giao dịch nào.')+link('add','Thêm giao dịch đầu tiên'))}
       ${matches.length>state.max?btn('more','Xem thêm','','quiet full'):''}</section>`,
     budget:()=>`<div class="columns"><div class="stack">${budgets(b,p,false)}${btn('category','Thêm danh mục','plus')}</div><div class="stack">${outlook(b,today)}<section><h2>Gợi ý ngân sách</h2>${notices(visible.filter(a=>a.action==='budget'||a.type==='setup'))}</section></div></div>`,
     reports:()=>reports(b,today,state,charts),
@@ -169,10 +170,10 @@ export function view(b,today,state,charts={}) {
   return `<aside>${brand}<nav aria-label="Điều hướng chính">${navigation}</nav>
     <div class="desk-tools"><small>Tiện ích</small>${btn('wallets','Ví của tôi','budget')}${btn('debts','Công nợ','book')}${btn('subscriptions','Dịch vụ','calendar')}${btn('assistant','Trợ lý','spark')}</div>
     <div class="foot">${btn('install','Cài ứng dụng','phone')}${btn('profile','Thiết lập','settings')}${demo?'':btn('lock','Khóa sổ','lock')}</div></aside>
-    <main>${demo?`<div class="demo"><span>Sổ mẫu · Tải lại sẽ mất thay đổi</span>${btn('create','Tạo sổ riêng'+icon('next'),'','link')}</div>`:''}
+    <main>${demo?`<div class="demo"><span><img src="/shell.svg" width="20" height="20" alt="Nautilus">Sổ mẫu · Tải lại sẽ mất thay đổi</span>${btn('create','Tạo sổ riêng'+icon('next'),'','link')}</div>`:''}
     <header>
       <div class="page-title"><div class="mobile">${small('utilities','Mở tiện ích','menu')}</div>
-        <div><h1>${pages[page]}</h1><small>Tháng ${Number(now[1])}, ${now[0]}</small></div>
+        <div><h1>${pages[page]}</h1><small>Tháng ${Number(now[1])} năm ${now[0]}</small></div>
       </div>
       <div class="actions">
         ${btn('cloud','<span data-sync-label aria-live="polite">'+esc(state.syncLabel||'Đồng bộ')+'</span>','cloud','sync')}
