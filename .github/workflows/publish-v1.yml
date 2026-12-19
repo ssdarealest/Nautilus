@@ -1,0 +1,52 @@
+name: Publish Nautilus v1.0.0
+on:
+  push:
+    branches: [maintenance/publish-v1.0.0]
+    paths: [.github/workflows/publish-v1.yml]
+permissions:
+  actions: read
+  contents: write
+concurrency: publish-nautilus-v1
+jobs:
+  publish:
+    if: github.repository == 'ssdarealest/Nautilus' && github.event.before == '69968e7fc78675dbc7b786cd494e04e5573a4bf8'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: 69968e7fc78675dbc7b786cd494e04e5573a4bf8
+          fetch-depth: 0
+      - name: Validate the checked artifact and publish the stable release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_SHA: 69968e7fc78675dbc7b786cd494e04e5573a4bf8
+          CHECK_RUN: "50481461029"
+          ARTIFACT: "17306859509"
+          DIGEST: "9ec966072e2f1ef5da50a65b10bd94c351d5ba19e1ba5f92b68b8c95e7b19204"
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$RELEASE_SHA"
+          test "$(node -p "require('./package.json').version")" = 1.0.0
+          test "$(gh api "$repo/actions/runs/$CHECK_RUN" --jq '.head_sha + "/" + .conclusion')" = "$RELEASE_SHA/success"
+          test "$(gh api "$repo/actions/artifacts/$ARTIFACT" --jq '.workflow_run.id')" = "$CHECK_RUN"
+          test "$(gh api "$repo/releases" --jq 'length')" = 0
+          bundle=Nautilus-v1.0.0.zip
+          gh api "$repo/actions/artifacts/$ARTIFACT/zip" > "$bundle"
+          printf '%s  %s\n' "$DIGEST" "$bundle" > "$bundle.sha256"
+          sha256sum --check "$bundle.sha256"
+          unzip -tq "$bundle"
+          unzip -p "$bundle" CHANGELOG.md | cmp - CHANGELOG.md
+          unzip -p "$bundle" dist/index.html | grep -F '<title>Nautilus v1.0.0 '
+          sed -n '/^## v1\.0\.0 /,/^## Beta history/{ /^## /d; p; }' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          grep -q '### Highlights' "$RUNNER_TEMP/notes.md"
+          test "$(git rev-parse 'v1.0.0^{commit}')" = 6c46ad4a4966347db24cf877385d285db08966b7
+          test "$(git rev-parse refs/tags/v1.0.0)" = ce3fef966b8411c66d52ff3560f08aff5362f6f5
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git tag -fa v1.0.0 "$RELEASE_SHA" -m 'Nautilus v1.0.0' -m 'First stable release with encrypted personal ledgers, shared households and optional sync.'
+          git push --force-with-lease=refs/tags/v1.0.0:ce3fef966b8411c66d52ff3560f08aff5362f6f5 origin refs/tags/v1.0.0:refs/tags/v1.0.0
+          gh release create v1.0.0 "$bundle" "$bundle.sha256" --verify-tag --latest --title 'Nautilus v1.0.0' --notes-file "$RUNNER_TEMP/notes.md"
