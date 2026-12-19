@@ -1,0 +1,84 @@
+name: Tag Nautilus beta history and v1.0.0
+on:
+  push:
+    branches: [maintenance/tag-history-v1]
+    paths: [.github/workflows/tag-history-v1.yml]
+permissions:
+  contents: write
+jobs:
+  tag:
+    if: github.repository == 'ssdarealest/Nautilus' && github.event.before == '6c46ad4a4966347db24cf877385d285db08966b7'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Verify the exact main tip and publish annotated tags atomically
+        shell: bash
+        run: |
+          set -euo pipefail
+          head=6c46ad4a4966347db24cf877385d285db08966b7
+          test "$(git rev-parse refs/remotes/origin/main)" = "$head"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$head"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          refs=()
+          while read -r tag sha milestone; do
+            git merge-base --is-ancestor "$sha" "$head"
+            case "$milestone" in
+              stable) title="Nautilus $tag" ;;
+              beta) title="Nautilus Beta $tag" ;;
+              *) title="Nautilus Beta $tag ($milestone)" ;;
+            esac
+            git tag -a "$tag" "$sha" -m "$title" -m "$(git log -1 --format=%s "$sha")"
+            refs+=("refs/tags/$tag:refs/tags/$tag")
+          done <<\END_TAGS
+          v0.0.1 90dedaaf12420c30049d2fb3563c974b1d2dfa3e beta
+          v0.0.2 b5348ec54be846ebfcde03d8210ca1154e8f0957 beta
+          v0.0.3 85409c29da4fcf2fd5212a336f0271435e61c6c3 beta
+          v0.1.0 f1257531cb471de8e6067875d3cb541bcbcd4c14 MVP-v1
+          v0.1.1 5d9856229b9b8e970da90998dec68507ee1d0cf9 beta
+          v0.2.0 7d27b89ef952416cbe76f839f53456b94fc65ef1 MVP-v2
+          v0.2.1 689e74f04311befb5a27dec13604f94dae560d3f beta
+          v0.3.0 770e10af09a16be4efcc4f3644696dcf25c7cd12 MVP-v3
+          v0.3.1 d950a94ce7d1a567a2f2d8a43d0f74a927ec1521 beta
+          v0.4.0 f22f8771b5da23f6f70da12fb84961082f3821ba MVP-v3.1
+          v0.4.1 414f19d2ad0469b39dbcd4a5d2b223e877f2cbf9 beta
+          v0.4.2 f3b9f166ba32e26e7074ede257c7fb387c8a30ff beta
+          v0.4.3 05ce3a7b0f458739b5f74be2d13438c9cd0505f6 beta
+          v0.4.4 6346a9fe947144a28965e582bc77ef67a07bb8f1 beta
+          v0.4.5 a4f59540d92ea31ab8f043046ba862de9aed4add beta
+          v0.5.0 44ae580f9fbfab76e16053e1152400a604d4ba77 MVP-v3.5
+          v0.5.1 22a5c6ab035045cce23283772b1fe1e7ed4d34c0 beta
+          v0.5.2 33ed7d4c4662b7e4366971173d83ff24ded26ff4 beta
+          v0.5.3 5aa11a852f497815889e6401d0ab71f1389f95c7 beta
+          v0.5.4 030bcf8afe2042c60072c25af06fa386c230c08e beta
+          v0.6.0 64dc19202113c38f97a009476277f20ed723be31 MVP-v4
+          v0.6.1 78aa0df2a446a295d771738e2ccf54ca6afe5b51 beta
+          v0.6.2 4a3c78ab256b75c876251db23568b0c801aa5809 beta
+          v0.6.3 0598886d15383dc94cd2125fb34f0141c2a5f219 beta
+          v0.7.0 d3e1ce5354e32342ed6bf2c50bf8b52a4907efe0 MVP-v4.1
+          v0.8.0 bd1561578b8d1e3ee0ff7d5ed27ce5bef8a338f9 MVP-v5
+          v0.8.1 c2f39d1206100d777e22ca0462b366dc30e0e4b5 beta
+          v0.8.2 798c6adbe69cce9b9c0b25d0707a6fc88d3fc494 beta
+          v0.8.3 872d94d1cd2509fbadda024a587ae3362a62106f beta
+          v0.8.4 12a8b945587f7b6dbbf181f7ce4334ad7bc1d06a beta
+          v0.8.5 0814b780a71836bf99b68ec073a8a29ea6d80d23 beta
+          v0.8.6 9b2a1f8664f8e947fc3d6bb89212b7b929040757 beta
+          v0.9.0 613e4a7f50ce9af6708ad490eb39eac185396342 MVP-v5.1
+          v0.9.1 a92887e36efdc06959895103cc1d0497f86d681b beta
+          v0.9.2 9d9a1045bc93f335e2178b227111c0e0229fed6d beta
+          v0.9.3 d5751b64ebe7a556300af4a6bf7183e32dcfe72b beta
+          v0.9.4 45e2f5ba0192f3716e95dbb1170fb353ec1443df beta
+          v0.10.0 60e178e23f0dac3c2cb166550eaa69dec4b10472 MVP-v5.2
+          v0.11.0 74bc1441cea0401abb38ecec2590625727ad0716 MVP-v5.3
+          v0.11.1 aee662a22973053c49716c03d07676ec51359d9e beta
+          v0.12.0 1c037fb4e8b941a2d4969e2e411bf7ae889a4da3 MVP-v6
+          v0.12.1 628b7d72801caa9cf48989a646a0b5576b245ef8 beta
+          v0.12.2 9cf90580061cbd3d48da5bdb41c293bef0f7869d beta
+          v0.12.3 332d0a6fe86daeadb48d59de9e9ee46269096876 beta
+          v0.12.4 9446379e14d9131bc9bba9265cc254cc31bf3d46 beta
+          v1.0.0 6c46ad4a4966347db24cf877385d285db08966b7 stable
+          END_TAGS
+          git push --atomic origin "${refs[@]}"
