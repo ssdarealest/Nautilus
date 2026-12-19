@@ -1,6 +1,6 @@
 ---
 name: Nautilus
-description: Giao diện V5.3 cho sổ thu chi tiếng Việt
+description: Responsive design tokens for the Vietnamese ledger
 colors:
   background: "#F6F7F9"
   surface: "#FFFFFF"
@@ -58,31 +58,36 @@ components:
     rounded: "{rounded.control}"
 ---
 
-## Kiến trúc V5.3
+# Interface guidelines
 
-Nautilus tích hợp [shadcn/ui theo hướng dẫn thủ công](https://ui.shadcn.com/docs/installation/manual) với Tailwind CSS 4, React 19 và các gói Radix riêng. Các thành phần chuẩn trong `apps/web/components/ui` lấy từ registry New York v4 của shadcn/ui và được lưu cùng giấy phép MIT. Dùng `components.json` và bí danh `@/` khi bổ sung thành phần.
+The balance is the first number to read. Keep income, spending and goal reserves nearby, with short labels. Use the blue spiral for brand recognition. Give interactive controls a visible focus state and leave transaction text on the row surface.
 
-- `design.jsx` chuyển các mẫu giao diện đã thoát ký tự thành thành phần React. Card giữ thẻ `section`, NativeSelect giữ thao tác đổi danh mục tại dòng, Input giữ kiểm tra và FormData của trình duyệt. Hộp thoại dùng phần tử `dialog` để giữ hành vi bàn phím gốc.
-- Thông báo và lỗi dùng Alert. `form-controls.tsx` giữ checkbox và bộ chọn tệp gốc bên trong nhãn tùy chỉnh để biểu mẫu vẫn hỗ trợ bàn phím, xác thực và FormData. Bộ chọn tệp dùng kiểu nút phụ của shadcn/ui.
-- `theme.css` liên kết màu của Tailwind với lựa chọn nền và màu nhấn. Các tệp CSS trong `src` quy định bố cục riêng cho sổ, biểu mẫu và biểu đồ.
-- `build.mjs` trong thư mục web đóng gói JavaScript, CSS và Inter tiếng Việt vào `dist` trước khi tính mã phiên bản ngoại tuyến. Không tải mã hay phông từ CDN khi chạy.
+## Layout
 
-## Nhận diện
+- Share the same rail width between navigation and the desktop workspace. Preserve equal gutters when the rail collapses. In the default layout, align the chart panels and the start of the lists below them.
+- On phones, place quick actions below the balance. Keep the bottom navigation clear of safe areas. A long amount may wrap onto a separate line. Never shorten its digits to make a row fit.
+- Keep the dialog heading and save action outside a long form's scrollable fields. Reserve space for the formatted amount before a preset is pressed. Check the expanded split editor with the keyboard open.
+- Keep the settings frame steady across sections. Scroll the section body independently and reset its position on navigation.
 
-Liner UI gợi ý giữ nội dung ở trung tâm, giảm khung lồng nhau và dùng một màu nhấn. Nautilus dùng Inter Variable có dấu tiếng Việt, biểu tượng vỏ ốc hiện có và xanh biển `#174DC1`. Người dùng vẫn có thể chọn màu rừng xanh hoặc tím. Họa tiết `tide.svg` do dự án dựng bằng các đường cong lặp xoắn, chỉ xuất hiện cạnh số dư trên điện thoại và máy tính bảng và tự ẩn khi số dài. Hạn chế màu riêng cho nút phụ. Màu thu, chi và biểu đồ có ý nghĩa dữ liệu riêng.
+## Type and interaction
 
-Trên máy tính, lề hai bên vùng làm việc bằng nhau, từ 24 đến 40 px. Các khối cách nhau 16–20 px, đệm bên trong 16–24 px. Trên điện thoại, dùng đường phân cách và khoảng trống 24 px giữa các phần. Phản hồi nút kéo dài 150 ms, mở hộp thoại 200 ms. Khi người dùng chọn giảm chuyển động, tắt hiệu ứng chuyển động và vẫn hiển thị phản hồi văn bản.
+Use Inter with tabular figures. Keep editable fields at least 16 px on phones. Target 44 px touch controls. Preserve keyboard focus through navigation and error recovery. Respect reduced motion and system appearance. Use a concise Vietnamese verb on actions.
 
-## Bố cục
+Use an explicit sign and a label in addition to color. Distinguish comparison series with dashed lines or hatching. Provide exact values in a table, allow wide tables to scroll, and distinguish a missing date from a recorded zero.
 
-Trên máy tính, số dư, thu và chi nằm cùng hàng. Từ 780 px, hai biểu đồ mặc định chung một hàng, giao dịch và ngân sách cùng bắt đầu ở hàng kế tiếp. Thanh điều hướng chuyển sang trái từ 1001 px. Trên điện thoại, ưu tiên số dư, thao tác nhanh và biểu đồ lũy kế. Ở 390 px, lề trang là 16 px. Nhóm ví và danh mục dùng hai cột từ 360 px. Thanh tiêu đề hộp thoại giữ nguyên khi cuộn. Dưới 680 px, chỉ hiện tìm kiếm nhanh và nút mở bộ lọc chi tiết. Menu tiện ích nằm ở đầu trang khi chưa có thanh bên.
+The component layer lives in `apps/web/components/ui`. Keep the shadcn/ui primitives and their upstream license together. Use the shared semantic colors in `apps/web/src/style.css` and form metrics in `controls.css` before introducing a local override.
 
-Ô nhập và chọn có cỡ chữ ít nhất 16 px. Ưu tiên vùng chạm 44 px. Với chuột trên máy tính, nút chuyển biểu đồ cao 34 px, các dòng danh mục cao tối thiểu 36 px. Với bảng nhiều chữ số, chỉ vùng bảng được cuộn ngang.
+## Layout regression reference
 
-## Dữ liệu
+These historical measurements compare beta snapshots in Chromium at 1845 × 956, in dark mode with the navigation expanded. They document the sample dashboard on December 18, 2026, in Vietnam time. Treat them as a regression reference, not fixed heights for other text sizes.
 
-[Chart của shadcn/ui](https://ui.shadcn.com/docs/components/radix/chart) dùng Recharts 3. Các biểu đồ nhận dữ liệu trực tiếp từ hàm tính trong sổ. Mẫu HTML chỉ chứa tên biểu đồ. Không đưa dữ liệu sổ vào thuộc tính cấu hình CSS. Khi ẩn số tiền, bỏ cả biểu đồ, bảng và chú thích tương tác khỏi DOM.
+| Measurement | v0.10.0 | v0.11.0 |
+| --- | ---: | ---: |
+| Rail to workspace gap | 107 px | 0 px |
+| Left and right balance gutters | 155 / 167 px | 40 / 40 px |
+| Balance panel height | 264 px | 146 px |
+| Chart bottom mismatch | 42 px | 0 px |
+| Recent activity top | 903 px | 674 px |
+| Budget list top | 945 px | 674 px |
 
-Cột so sánh số tiền trong từng kỳ. Cột thứ hai có vạch chéo. Đường và vùng cho thấy biến động, với nét đứt cho chuỗi thứ hai. Tròn và thanh ngang thể hiện tỷ trọng. Nhãn trục dùng số rút gọn theo tiếng Việt, bảng và chú thích dùng đồng Việt Nam. Ngày chưa tới không được đưa vào số chi tháng này.
-
-Xem [kết quả rà soát V5.3](docs/ui-audit-v5.3.md). Khi thay đổi giao diện, chạy `pnpm test`, `pnpm build`, `pnpm test:browser` và `pnpm test:mobile`. Kiểm tra chín chiều rộng từ 320 đến 1440 px, cả hai chế độ sáng tối, bàn phím, sổ trống, số liệu mẫu, ẩn số tiền, chuyển kỳ, lưu bố cục và mở lại khi ngoại tuyến.
+Run the [browser checks](CONTRIBUTING.md) at mobile, tablet and desktop sizes. Check both orientations, dark and light appearance, large amounts, hidden balances, empty states and system font scaling. Capture only sample data. Test real keyboards and safe areas separately from browser emulation.
