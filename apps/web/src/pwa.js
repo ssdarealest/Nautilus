@@ -26,7 +26,8 @@ export function register(notify) {
 export function installPanel() {
   const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone
   const offline=!!registration?.active
-  return `<div class="stack"><p>${offline?'Đã có bộ nhớ đệm ngoại tuyến.':'Cần kết nối mạng để lưu ứng dụng lần đầu.'} ${navigator.onLine?'Đang trực tuyến.':'Đang ngoại tuyến.'}</p>
+  const version=document.querySelector('meta[name="application-version"]').content
+  return `<div class="stack"><strong>Nautilus v${version}</strong><p>${offline?'Đã có bộ nhớ đệm ngoại tuyến.':'Cần kết nối mạng để lưu ứng dụng lần đầu.'} ${navigator.onLine?'Đang trực tuyến.':'Đang ngoại tuyến.'}</p>
     ${installed?'<b>Đã mở ở chế độ ứng dụng.</b>':promptEvent?btn('install-now','Cài Nautilus','save','primary'):'<p>Trên iPhone, mở bằng Safari, chọn Chia sẻ → Thêm vào Màn hình chính. Trên Chrome hoặc Edge, chọn Cài đặt ứng dụng trong trình đơn nếu có.</p>'}
     <p>Dữ liệu nằm trong trình duyệt trên thiết bị này. Hãy tạo bản sao mã hóa trước khi đổi trình duyệt hoặc xóa ứng dụng.</p>
     ${registration?.waiting?btn('update-now','Tải lại bằng phiên bản mới','next','quiet'):btn('check-update','Kiểm tra cập nhật','next','quiet')}
