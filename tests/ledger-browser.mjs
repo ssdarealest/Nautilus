@@ -111,6 +111,6 @@ export async function checkLedger(browser,url,width) {
   assert.equal(await page.locator('.transaction').count(),1)
   assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
   assert.deepEqual(errors,[])
-  console.log('PASS V3.1 TC21 TC22 TC23 TC27 TC31, undo, backup, bulk, wallet archive',width)
+  console.log('PASS TC21 TC22 TC23 TC27 TC31, undo, backup, bulk, wallet archive',width)
   await ctx.close()
 }

@@ -133,6 +133,6 @@ export async function checkExperience(browser,url,width) {
   await page.locator('.offline').waitFor()
   assert.equal(await page.locator('.amount').textContent(),'8.385.000 ₫')
   assert.deepEqual(errors,[])
-  console.log('PASS V4 hover, navigation, layouts, theme, masking, subscription, heatmap, chat, PWA manifest and offline shortcuts',width)
+  console.log('PASS hover, navigation, layouts, theme, masking, subscription, heatmap, chat, PWA manifest and offline shortcuts',width)
   await context.close()
 }

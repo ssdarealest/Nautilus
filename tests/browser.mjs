@@ -17,6 +17,14 @@ let browser
 try {
   await Promise.race([once(server.stdout,'data'),pause(3000,null,{ref:false})])
   browser=await chromium.launch()
+  const release=JSON.parse(await readFile('package.json','utf8')).version
+  const about=await browser.newPage({viewport:{width:390,height:844}})
+  await about.goto(url)
+  assert.equal(await about.title(),'Nautilus v'+release+' · Tài chính cá nhân')
+  await about.locator('[data-action=utilities]:visible').first().click()
+  await about.locator('[data-action=install]:visible').first().click()
+  await about.locator('dialog').getByText('Nautilus v'+release,{exact:true}).waitFor()
+  await about.close()
   await checkLayout(browser,url)
   await checkPresentation(browser,url)
   await checkWorkspace(browser,url)
@@ -356,6 +364,6 @@ async function checkPlanning(browser,width) {
   await second.locator('dialog form .primary').click()
   await second.getByText(/đã thay đổi ở tab khác/).waitFor()
   assert.deepEqual(errors,[])
-  console.log('PASS V3 wallets, drafts, recurrence, dark mode, filters, CSV, XLSX, duplicates and TC15',width)
+  console.log('PASS wallets, drafts, recurrence, dark mode, filters, CSV, XLSX, duplicates and TC15',width)
   await context.close()
 }
