@@ -7,7 +7,7 @@ permissions:
   contents: write
 jobs:
   tag:
-    if: github.repository == 'ssdarealest/Nautilus' && github.event.before == '6c46ad4a4966347db24cf877385d285db08966b7'
+    if: github.repository == 'ssdarealest/Nautilus' && github.event.before == '5a9a098941236c679abb067de313585816abb0fc'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -34,7 +34,6 @@ jobs:
             git tag -a "$tag" "$sha" -m "$title" -m "$(git log -1 --format=%s "$sha")"
             refs+=("refs/tags/$tag:refs/tags/$tag")
           done <<\END_TAGS
-          v0.0.1 90dedaaf12420c30049d2fb3563c974b1d2dfa3e beta
           v0.0.2 b5348ec54be846ebfcde03d8210ca1154e8f0957 beta
           v0.0.3 85409c29da4fcf2fd5212a336f0271435e61c6c3 beta
           v0.1.0 f1257531cb471de8e6067875d3cb541bcbcd4c14 MVP-v1
