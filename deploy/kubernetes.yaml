@@ -46,7 +46,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: nautilus
-          image: registry.example.com/nautilus:v4
+          image: registry.example.com/nautilus:v1.0.0
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
